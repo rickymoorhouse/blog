@@ -1,8 +1,6 @@
 ---
-title: '{{ .File.TranslationBaseName | replaceRE "-" " " | title }}'
-date: {{ now }}
-tags: 
- - apiconnect
-type: blog
+title: "{{ .Name | replaceRE `[-_]+` ` ` | title }}"
+date: {{ .Date }}
 draft: true
-------
+---
+
