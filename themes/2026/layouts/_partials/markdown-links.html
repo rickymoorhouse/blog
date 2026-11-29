@@ -1,8 +1,8 @@
 {{- /* Low-key link to the page's Markdown version, plus a copy button when the Clipboard API is available. */ -}}
 {{ with .OutputFormats.Get "markdown" }}
 <p class="post-meta markdown-links">
-    <a href="{{ .RelPermalink }}" type="text/markdown">Markdown</a>
-    <span class="copy-markdown-wrap" hidden>· <button type="button" class="copy-markdown" data-src="{{ .RelPermalink }}">Copy as Markdown</button></span>
+    See this post in <a href="{{ .RelPermalink }}" type="text/markdown">Markdown</a>
+    <span class="copy-markdown-wrap" hidden>(<button type="button" class="copy-markdown" data-src="{{ .RelPermalink }}">Copy</button>)</span>
 </p>
 <script>
 (function () {
@@ -18,7 +18,7 @@
             : text.then(function (t) { return navigator.clipboard.writeText(t); }))
             .then(function () { btn.textContent = 'Copied'; },
                   function () { btn.textContent = 'Copy failed'; })
-            .finally(function () { setTimeout(function () { btn.textContent = 'Copy as Markdown'; }, 2000); });
+            .finally(function () { setTimeout(function () { btn.textContent = 'Copy'; }, 2000); });
     });
 })();
 </script>

@@ -6,5 +6,7 @@ mb/
 .hugo_build.lock
 node_modules/
 package-lock.json
-content/blog/drafts/
 .kilo/
+.opencode/
+# Audio versions of posts (scripts/audio)
+audio/
