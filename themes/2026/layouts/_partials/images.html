@@ -1,5 +1,5 @@
 {{ with .Resources.ByType "image" }}
 {{ range . }}
-    {{ partial "photo" .}}
+    {{ if ne .Name "featured-card.png" }}{{ partial "photo" . }}{{ end }}
 {{ end }}
 {{ end }}

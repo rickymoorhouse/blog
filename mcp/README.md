@@ -56,12 +56,18 @@ The blog advertises the server in an [AI Catalog](https://github.com/Agent-Card/
 
 The name `uk.rickymoorhouse/blog` is in the reverse-DNS form, so the registry checks that you control `rickymoorhouse.uk` using HTTP domain authentication:
 
-1. Generate an Ed25519 key pair with `openssl genpkey -algorithm Ed25519 -out key.pem`, and keep `key.pem` out of the repository. On macOS this needs OpenSSL 3 (`brew install openssl@3`), because the system LibreSSL can't make Ed25519 keys.
+1. Generate an Ed25519 key pair with `openssl genpkey -algorithm Ed25519 -out key.pem`, and keep `key.pem` out of the repository. On macOS this needs OpenSSL 3 (`brew install openssl@3`), because the system LibreSSL at `/usr/bin/openssl` can't make Ed25519 keys. Homebrew's `openssl@3` is keg-only, so it isn't on your `PATH` and plain `openssl` still runs LibreSSL. Call it by its full path instead: `/opt/homebrew/opt/openssl@3/bin/openssl` on Apple silicon, or `/usr/local/opt/openssl@3/bin/openssl` on Intel. `$(brew --prefix openssl@3)/bin/openssl` works on both:
+
+   ```bash
+   "$(brew --prefix openssl@3)/bin/openssl" genpkey -algorithm Ed25519 -out key.pem
+   ```
+
 2. Publish the public key at `https://rickymoorhouse.uk/.well-known/mcp-registry-auth` by adding it as `static/.well-known/mcp-registry-auth`, then deploy the site. The file is one line, `v=MCPv1; k=ed25519; p=<base64 public key>`. The [registry's authentication guide](https://modelcontextprotocol.io/registry/authentication) has the command to make it.
-3. Log in and publish from this folder. Passing the key in `MCP_PRIVATE_KEY` keeps it off the command line:
+3. Log in and publish from this folder. `mcp-publisher` only takes the key through its `--private-key` flag, as 64 hex characters. It doesn't read any environment variable, so setting `MCP_PRIVATE_KEY` on its own gives `ed25519 private key (hex) is required`. The command below pulls the hex key out of `key.pem` with the Homebrew OpenSSL, since LibreSSL can't read Ed25519 keys, and passes it to the flag. Login prints the `v=MCPv1; k=ed25519; p=…` line it expects, which should match `static/.well-known/mcp-registry-auth`:
 
 ```bash
-MCP_PRIVATE_KEY="$(openssl pkey -in key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n')" mcp-publisher login http --domain rickymoorhouse.uk
+MCP_PRIVATE_KEY="$("$(brew --prefix openssl@3)/bin/openssl" pkey -in key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n')"
+mcp-publisher login http --domain rickymoorhouse.uk --private-key "$MCP_PRIVATE_KEY"
 ```
 
 ```bash

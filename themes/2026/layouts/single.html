@@ -40,7 +40,7 @@
     <div class="featuredPhotos">
         {{ with .Resources.ByType "image" }}
             {{ range . }}
-                {{ partial "photo.html" . }}
+                {{ if ne .Name "featured-card.png" }}{{ partial "photo.html" . }}{{ end }}
             {{ end }}
         {{ end }}
     </div>
