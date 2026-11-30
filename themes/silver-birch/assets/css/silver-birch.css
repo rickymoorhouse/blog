@@ -199,3 +199,42 @@ main.walk .featuredPhotos,main.walk .text-left { margin-top:0; }
 .map-controls input { accent-color:var(--colour-primary); }
 #map .mapboxgl-popup-content { background:var(--bg-surface); color:var(--text-primary); }
 @media(max-width:600px) { main.single .journal-metadata { column-gap:1rem; } .map-page-content { right:12px; bottom:12px; } }
+
+/* Travel map respects the same page frame as the masthead; route maps are compact. */
+main.journal-travel-map {
+  position:relative;
+  box-sizing:border-box;
+  width:auto;
+  max-width:var(--journal-width);
+  min-height:0;
+  margin:18px var(--journal-right) 24px var(--journal-left);
+  padding:0;
+}
+main.journal-travel-map #map {
+  width:100%;
+  box-sizing:border-box;
+  border:1px solid var(--journal-line);
+  border-radius:6px;
+}
+main.journal-travel-map .map-page-content {
+  position:absolute;
+  inset:auto 16px 38px auto;
+  margin:0;
+  max-width:calc(100% - 32px);
+  font-size:.85rem;
+}
+main.walk.single #map.journal-route-map {
+  height:clamp(200px,23vw,270px);
+  margin-bottom:1rem;
+}
+@media(max-width:600px) {
+  main.journal-travel-map { margin-top:12px; }
+  main.journal-travel-map .map-page-content {
+    position:relative;
+    inset:auto;
+    width:100%;
+    max-width:none;
+    margin:10px 0 0;
+  }
+  main.walk.single #map.journal-route-map { height:220px; }
+}
