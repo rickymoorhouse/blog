@@ -1,0 +1,49 @@
+{{- $groups := dict -}}
+{{- $topics := slice "Technology" "Work" "Reading" "Photos" "Travel" "Life" -}}
+{{- range .pages -}}
+  {{- $p := . -}}
+  {{- $category := lower (partial "short-list-category" $p | string | strings.TrimSpace) -}}
+  {{- $tags := slice -}}
+  {{- range $p.Params.tags -}}{{- $tags = $tags | append (lower (string .)) -}}{{- end -}}
+  {{- $reading := or (in (slice "reading" "books" "book" "book review") $category) (gt (len (intersect $tags (slice "reading" "books" "book" "book-review"))) 0) -}}
+  {{- if and (eq $p.Type "microblog") (not $reading) -}}
+    {{- $reading = gt (len (findRE "(?i)finished reading|currently reading|started reading|📚|📖" $p.Plain)) 0 -}}
+  {{- end -}}
+  {{- $photo := or (eq $p.Type "photos") (in (slice "photos" "visual" "photography") $category) (gt (len (intersect $tags (slice "photos" "photography"))) 0) -}}
+  {{- $travel := or (eq $p.Type "flights") (eq $category "travel") (gt (len (intersect $tags (slice "travel" "walk" "walking" "holiday" "flights"))) 0) -}}
+  {{- $work := or (in (slice "work" "speaking") $category) (eq $p.Type "talks") (in $tags "work") -}}
+  {{- $tech := or (in (slice "technical" "technology") $category) (eq $p.Type "projects") (gt (len (intersect $tags (slice "apiconnect" "api" "apis" "coding" "technology" "technical" "ai" "architecture"))) 0) -}}
+  {{- $life := or (in (slice "personal" "life" "shows") $category) (eq $p.Type "shows") (eq $p.Section "shows") (not (or $reading $photo $travel $work $tech)) -}}
+  {{- range $topic, $matches := dict "Technology" $tech "Work" $work "Reading" $reading "Photos" $photo "Travel" $travel "Life" $life -}}
+    {{- if $matches -}}
+      {{- $items := index $groups $topic | default (slice) -}}
+      {{- if lt (len $items) 30 -}}
+        {{- $groups = merge $groups (dict $topic ($items | append $p)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<div class="journal-filter-widget" data-journal-filters>
+  <div class="journal-browse journal-filter-buttons" role="group" aria-label="Filter recent journal entries" hidden>
+    <button type="button" data-topic="all" aria-pressed="true">All</button>
+    {{ range $topics }}
+      <button type="button" data-topic="{{ lower . }}" aria-pressed="false">{{ . }}</button>
+    {{ end }}
+  </div>
+  <p class="journal-filter-status" role="status" aria-live="polite"></p>
+  <div data-journal-all>
+    <ul class="post-list h-feed" typeof="Blog">
+      {{ range .paginator.Pages }}{{ .Render "list-item" }}{{ end }}
+    </ul>
+    {{ partial "paginator" .page }}
+  </div>
+  <ul class="post-list h-feed" data-journal-results hidden></ul>
+  <button type="button" class="journal-more" data-journal-more hidden>Show more entries</button>
+  {{ range $topics }}
+    <template data-journal-topic="{{ lower . }}">
+      {{ range (index $groups .) }}{{ .Render "list-item" }}{{ end }}
+    </template>
+  {{ end }}
+</div>
+{{ $js := resources.Get "js/journal-filters.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}"></script>
