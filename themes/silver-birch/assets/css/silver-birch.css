@@ -314,3 +314,24 @@ html body .chroma .gi { color:var(--snippet-name); background:var(--snippet-adde
 html body .chroma .lntable { width:auto; max-width:none; border:0; }
 html body .chroma .lntd pre { border:0; padding:0; margin:0; overflow:visible; }
 html body .chroma .lntd { background:transparent; }
+
+/* Inline journal topic controls and understated masthead search. */
+.journal-filter-widget [hidden] { display:none !important; }
+.journal-filter-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; margin:0 0 12px; }
+.journal-filter-buttons button { appearance:none; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--text-muted); font:inherit; padding:5px 0; cursor:pointer; }
+.journal-filter-buttons button:hover { color:var(--link-color); }
+.journal-filter-buttons button[aria-pressed="true"] { color:var(--text-primary); border-bottom-color:var(--link-color); font-weight:600; }
+.journal-filter-status { color:var(--text-muted); font:.7rem/1.5 var(--font-mono); margin:0 0 8px; }
+.journal-filter-status:empty { display:none; }
+.journal-more { appearance:none; background:transparent; border:1px solid var(--journal-line); border-radius:4px; color:var(--link-color); font:.8rem var(--font-sans); padding:8px 12px; margin-top:16px; cursor:pointer; }
+.journal-more:hover { background:var(--bg-surface); }
+.side.journal-masthead pagefind-modal-trigger { display:flex; align-items:center; --pagefind-ui-primary:var(--text-primary); }
+.side.journal-masthead #theme-toggle,
+.side.journal-masthead pagefind-modal-trigger :is(*, #\\#):is(*, #\\#):is(*, #\\#) .pf-trigger-btn,
+.side.journal-masthead :is(*, #\\#):is(*, #\\#):is(*, #\\#) button.pf-trigger-btn {
+  display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; min-width:36px; padding:0; margin:0; border:0; border-radius:4px; background:transparent; color:var(--text-primary); box-shadow:none;
+}
+.side.journal-masthead :is(*, #\\#):is(*, #\\#):is(*, #\\#) button.pf-trigger-btn:hover,
+.side.journal-masthead #theme-toggle:hover { background:var(--bg-surface); color:var(--link-color); }
+.side.journal-masthead .pf-trigger-icon { color:inherit; background:transparent; }
+@media(max-width:600px) { .journal-filter-buttons { gap:4px 12px; } }
