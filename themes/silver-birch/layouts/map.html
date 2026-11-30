@@ -121,11 +121,11 @@ sizeTravelMap();
 mapboxgl.accessToken = '{{ .Site.Params.mapboxAccessToken }}';
 
 var theme = document.documentElement.getAttribute('data-theme') || localStorage.getItem('theme');
-var style = theme === 'dark' ? 'mapbox://styles/mapbox/dark-v10' : 'mapbox://styles/mapbox/light-v10';
+var style = theme === 'dark' ? {{ site.Params.mapboxStyles.dark | default "mapbox://styles/mapbox/dark-v10" }} : {{ site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }};
 
 // Rebuild custom layers on style.load rather than after a fixed timeout.
 function updateMapTheme(theme) {
-  var newStyle = theme === 'dark' ? 'mapbox://styles/mapbox/dark-v10' : 'mapbox://styles/mapbox/light-v10';
+  var newStyle = theme === 'dark' ? {{ site.Params.mapboxStyles.dark | default "mapbox://styles/mapbox/dark-v10" }} : {{ site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }};
   if (style !== newStyle) { style = newStyle; map.setStyle(newStyle); }
 }
 // Listen for theme changes
@@ -231,7 +231,7 @@ document.getElementById('toggle-places').addEventListener('change', function(e) 
 function insertMap(geojson_url) {
   var map = new mapboxgl.Map({
       container: 'map', // container id
-      style: 'mapbox://styles/mapbox/light-v9', //'mapbox://styles/rickymoorhouse/cih6ouins00f3bnm500a1d3dl',
+      style: {{ site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }}, //'mapbox://styles/rickymoorhouse/cih6ouins00f3bnm500a1d3dl',
       center: [-53, 20], // starting position
       zoom: 1.5 // starting zoom
   });
