@@ -1,0 +1,17 @@
+{{ partial "header" . }}
+{{ .Scratch.Set "template" "single" }}
+<main class="walk {{ .Type }} single" data-pagefind-body >
+  <article class="h-entry">
+
+    {{ partial "item-header" . }} 
+    {{ partial "map" . }}
+      <!-- site-content -->
+    <div class="text-left e-content">{{ .Content }}</div>
+    {{ if .Params.hideImages }}<!-- no images -->
+    {{ else }}
+    {{ partial "images" . }}
+    {{ end }}
+    {{ partial "markdown-links.html" . }}
+    </article>
+</main>
+{{ partial "footer.html" . }}
