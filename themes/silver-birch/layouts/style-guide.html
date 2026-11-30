@@ -1,0 +1,45 @@
+{{ partial "header" . }}
+<main class="single journal-style-guide" data-style-guide>
+  <h1>{{ .Title }}</h1>
+  <p class="sg-intro">A living reference for Silver Birch: colour tokens, icons, map overlays and resources. Use the site theme switch to inspect daylight and dusk. Swatches read the actual computed CSS values, including inherited colours.</p>
+  <nav class="sg-nav" aria-label="Style guide sections"><a href="#colours">Colours</a><a href="#icons">Icons</a><a href="#maps">Maps</a><a href="#examples">Examples</a><a href="#resources">Resources</a></nav>
+  <div id="colours">
+  <section class="sg-section"><h2>Journal palette</h2><div class="sg-palette">{{ range (slice "bg-body" "bg-surface" "bg-code" "text-primary" "text-secondary" "text-muted" "link-color" "colour-primary" "colour-primary-bright" "journal-line" "journal-dot") }}<div class="sg-token" data-token="{{ . }}"><span class="sg-swatch" style="background:var(--{{ . | safeCSS }})"></span><code>--{{ . }}</code><output>Current theme</output><button type="button" class="sg-copy" data-copy-token="{{ . }}">Copy colour</button></div>{{ end }}</div></section>
+<section class="sg-section"><h2>Syntax highlighting</h2><div class="sg-palette">{{ range (slice "snippet-bg" "snippet-ink" "snippet-keyword" "snippet-name" "snippet-string" "snippet-number" "snippet-function" "snippet-comment" "snippet-border" "snippet-highlight" "snippet-error" "snippet-deleted" "snippet-added") }}<div class="sg-token" data-token="{{ . }}"><span class="sg-swatch" style="background:var(--{{ . | safeCSS }})"></span><code>--{{ . }}</code><output>Current theme</output><button type="button" class="sg-copy" data-copy-token="{{ . }}">Copy colour</button></div>{{ end }}</div></section>
+<section class="sg-section"><h2>Inherited 2026 tokens</h2><div class="sg-palette">{{ range (slice "colour-primary-dark" "colour-primary-light" "bg-selection" "colour-side-text" "colour-sage" "colour-seafoam" "colour-slate" "colour-secondary" "colour-secondary-bright" "colour-gray" "colour-gray-light" "colour-tag" "colour-code" "colour-chart" "bg-tag" "link-hover" "bsky-muted-color" "bsky-link-color" "bsky-link-hover" "bsky-link-underline" "bsky-link-underline-hover" "bsky-border-color" "pf-border" "pf-border-focus" "pf-background" "pf-text" "pf-text-muted" "pf-text-secondary" "pf-mark" "pf-hover" "pf-outline-focus") }}<div class="sg-token" data-token="{{ . }}"><span class="sg-swatch" style="background:var(--{{ . | safeCSS }})"></span><code>--{{ . }}</code><output>Current theme</output><button type="button" class="sg-copy" data-copy-token="{{ . }}">Copy colour</button></div>{{ end }}</div></section>
+  </div>
+  <section class="sg-section" id="icons"><h2>Icon library</h2><p>Reusable outline SVGs; decorative icons inherit the current theme's link colour. Copy the name for front matter or the SVG for design work.</p>
+  <div class="sg-palette sg-icons">
+  {{ range (slice "calendar" "map-pin" "camera" "aperture" "distance" "tag" "external" "file" "clock" "mountain" "cloud" "book") }}
+    <div class="sg-token" data-icon="{{ . }}">{{ partial "journal-icon" . }}<code>{{ . }}</code><button type="button" class="sg-copy" data-copy-icon="{{ . }}">Copy name</button><button type="button" class="sg-copy" data-copy-svg>Copy SVG</button></div>
+  {{ end }}
+  </div>
+  <h3>Automatic metadata mapping</h3>
+  <dl class="sg-mappings">
+  {{ range $label, $name := dict "date" "calendar" "category" "tag" "location" "map-pin" "locality" "map-pin" "destination" "map-pin" "camera" "camera" "lens" "camera" "aperture" "aperture" "duration" "clock" "reading time" "clock" "elevation" "mountain" "ascent" "mountain" "conditions" "cloud" "weather" "cloud" "distance" "distance" "author" "book" }}
+    <div><dt>{{ $label }}</dt><dd>{{ partial "journal-icon" $name }} <code>{{ $name }}</code></dd></div>
+  {{ end }}
+  </dl>
+  <h3>Other interface icons</h3><p>Sun and moon: theme toggle. Magnifier: Pagefind search. Pagination arrows, gallery indicators, site logo and flight symbols are supplied by the underlying theme or its components, not by the journal icon partial.</p>
+  </section>
+  <section class="sg-section" id="maps"><h2>Cartographic colours</h2><p>Overlay values from the walking and travel templates. The basemap itself is managed in Mapbox Studio.</p>
+  <div class="sg-map-scroll"><table class="sg-map-table"><thead><tr><th>Layer</th><th>Daylight</th><th>Dusk</th></tr></thead><tbody>
+  {{ range (slice (slice "Walking route" "#526b47" "#b3c99a") (slice "Flight routes" "#657e72" "#a4c1b0") (slice "Visited places" "#a48142" "#dfbc75") (slice "Marker outline" "#f8f6ef" "#202720")) }}
+  <tr><th scope="row">{{ index . 0 }}</th>{{ range after 1 . }}<td><span class="sg-map-swatch" style="background:{{ . | safeCSS }}"></span><code>{{ . }}</code></td>{{ end }}</tr>{{ end }}
+  </tbody></table></div>
+  {{ with site.Params.mapboxStyles }}<dl class="sg-style-urls"><dt>Daylight style</dt><dd><code>{{ .light }}</code></dd><dt>Dusk style</dt><dd><code>{{ .dark }}</code></dd></dl>{{ end }}
+  </section>
+  <section class="sg-section" id="examples"><h2>Usage examples</h2>
+  <h3>Article metadata</h3><dl class="journal-metadata journal-icon-metadata"><div><dt class="journal-visually-hidden">Date</dt><dd>{{ partial "journal-icon" "calendar" }} 14 Nov 2026</dd></div><div><dt>Location</dt><dd>{{ partial "journal-icon" "map-pin" }} New Forest</dd></div><div><dt>Lens</dt><dd>{{ partial "journal-icon" "camera" }} 23mm</dd></div><div><dt>Aperture</dt><dd>{{ partial "journal-icon" "aperture" }} f/5.6</dd></div></dl>
+  <p>Date is added automatically. Unknown labels retain their text; specify a library icon explicitly if desired.</p>
+  {{ highlight "metadata:\n  - label: Location\n    value: New Forest\n    icon: map-pin\n  - label: Lens\n    value: 23mm\n    icon: camera\n  - label: Aperture\n    value: f/5.6\n    icon: aperture" "yaml" "" }}
+  <h3>Typography and links</h3><p class="sg-type-heading">The places in between</p><p>Body text uses the transitional serif stack. <a href="{{ site.Home.RelPermalink }}">This is a journal link.</a></p><p class="sg-type-sans">Navigation and interface text use the system sans-serif stack.</p><p><code>Monospace is used for dates, labels and code.</code></p>
+  <h3>Syntax sample</h3>{{ highlight "# A field journal example\ndef describe(name, distance=6.95):\n    return f'{name}: {distance} km'\n\nprint(describe('Selborne'))" "python" "" }}
+  </section>
+  <section class="sg-section" id="resources"><h2>Resources</h2>
+  <ul><li>Theme stylesheet: <code>assets/css/silver-birch.css</code></li><li>Icon partial: <code>layouts/_partials/journal-icon.html</code></li><li>Metadata partial: <code>layouts/_partials/journal-metadata.html</code></li><li><a href="https://github.com/rickymoorhouse/blog/tree/feature/silver-birch-theme/themes/silver-birch">Silver Birch source</a></li><li><a href="https://studio.mapbox.com/">Mapbox Studio</a> · <a href="https://gohugo.io/">Hugo</a> · <a href="https://modernfontstacks.com/">Modern Font Stacks</a> · <a href="https://pagefind.app/">Pagefind</a></li>{{ with resources.Get "images/birch.webp" }}{{ $art := . | fingerprint }}<li><a href="{{ $art.RelPermalink }}" download="birch.webp">Transparent botanical artwork (WebP)</a></li>{{ end }}</ul>
+  <p><a href="{{ "colophon/" | relURL }}">Site colophon</a></p></section>
+  <p class="sg-status" role="status" aria-live="polite"></p>
+</main>
+{{ $js := resources.Get "js/style-guide.js" | minify | fingerprint }}<script defer src="{{ $js.RelPermalink }}"></script>
+{{ partial "footer.html" . }}
