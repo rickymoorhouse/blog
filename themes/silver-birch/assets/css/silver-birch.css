@@ -1,0 +1,42 @@
+/* Overlay for the 2026 theme. Keep its specialised renderers and outputs. */
+:root { --bg-body:#f8f6ef; --bg-surface:#eeece2; --bg-code:#ebe9df; --text-primary:#293229; --text-secondary:#4e594d; --text-muted:#626e5c; --link-color:#405c37; --colour-primary:#526b47; --colour-primary-bright:#405c37; --font-heading:var(--font-transitional); --colour-side-text:var(--text-primary); --journal-line:#d3d4c8; --journal-gutter:clamp(30px,11vw,175px); }
+[data-theme="dark"] { color-scheme:dark; --bg-body:#202720; --bg-surface:#2e382e; --bg-code:#303a30; --text-primary:#e9e5d8; --text-secondary:#c5cdbd; --text-muted:#b8c4ae; --link-color:#c0d4ae; --colour-primary-bright:#c0d4ae; --journal-line:#4b5849; }
+body { background-image:radial-gradient(var(--journal-line) .55px,transparent .55px); background-size:19px 19px; }
+body:before { content:"";position:fixed;inset:0 auto 0 0;width:var(--journal-gutter);background:url("../images/birch.webp") left top/auto 100vh no-repeat;pointer-events:none;z-index:-1; }
+body { isolation:isolate; }
+body[class] { --colour-primary: #526b47; }
+.side { position:relative; width:auto; height:auto; margin:0 4vw 0 var(--journal-gutter); padding:1.5rem 0 1rem; background:transparent; box-shadow:none; display:flex; flex-direction:row; flex-wrap:wrap; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--journal-line); box-sizing:border-box; }
+.side .logo { display:none; }
+.side #sitetitle { writing-mode:horizontal-tb; margin:0; font-family:var(--font-heading); font-size:clamp(1.2rem,2.5vw,2rem); text-transform:uppercase; }
+.side #sitetitle:after { content:"Notes from work, life and the places in between"; display:block; font: .62rem var(--font-mono); letter-spacing:.09em; text-transform:uppercase; color:var(--text-muted); white-space:normal; }
+.side nav { margin:0; }
+.side nav ul { flex-direction:row; align-items:center; flex-wrap:wrap; padding:0; margin:0; gap:.35rem; max-width:none; }
+.side nav a { writing-mode:horizontal-tb; color:var(--text-primary); padding:.35rem; }
+.side nav a:hover,.side nav a[aria-current="page"] { color:var(--link-color); text-decoration:underline; text-underline-offset:.4em; }
+.side nav button { width:auto; margin:0; }
+.side pagefind-modal-trigger { position:static; }
+main { margin:1.5rem 4vw 0 var(--journal-gutter); padding:0; min-height:60vh; max-width:none; }
+footer { margin-left:var(--journal-gutter); }
+main h1,main h2,main h3,main h4 { color:var(--text-primary); line-height:1.2; font-weight:600; }
+main.single h1 { font-size:clamp(2rem,4vw,3.2rem); }
+main .hero { text-align:left; padding:0; height:auto; }
+main .hero .bio { background:none; padding:0; margin:0 0 1.25rem; max-width:80ch; font-size:1rem; font-style:italic; }
+main .featured-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+main .featured-card { border:1px solid var(--journal-line); border-radius:6px; overflow:hidden; background:var(--bg-surface); box-shadow:none; min-width:0; height:auto; }
+main .featured-card a { display:block; color:var(--text-primary); text-decoration:none; }
+main .featured-card img { width:100%; height:86px; object-fit:cover; }
+main .featured-card h3 { font-size:1.05rem; margin:.35rem 0; }
+main .featured-card .journal-feature-copy { padding:.65rem .8rem; }
+.journal-feature-copy time { font:.7rem var(--font-mono); color:var(--text-muted); }
+main .post-list { max-width:85ch; }
+main .post-list > li { border-bottom:1px solid var(--journal-line); padding:.85rem 0; grid-template-columns:7em minmax(0,1fr); }
+main .post-list > li li { display:list-item; }
+main .post-date { font-family:var(--font-mono); }
+main .post-list .microblog { min-width:0; overflow-wrap:anywhere; }
+main pre:hover { width:auto; }
+.journal-metadata { display:flex; flex-wrap:wrap; gap:.75rem 1.3rem; background:var(--bg-surface); border:1px solid var(--journal-line); border-radius:6px; padding:.8rem 1rem; margin:0 0 1.25rem; font: .8rem/1.45 var(--font-mono); }
+.journal-metadata div { flex:1 1 8rem; min-width:0; }
+.journal-metadata dt { color:var(--text-muted); text-transform:uppercase; font-size:.66rem; letter-spacing:.08em; }
+.journal-metadata dd { margin:0; overflow-wrap:anywhere; }
+@media(max-width:1150px) { main .featured-grid {grid-template-columns:repeat(2,minmax(0,1fr));} main .featured-card:nth-child(n+3){display:none;} }
+@media(max-width:600px) { :root{--journal-gutter:24px;} .side,main{margin-right:1rem;} main .featured-grid{grid-template-columns:1fr;} main .post-list > li{grid-template-columns:1fr;} main .post-list > li > *{grid-column:1;} footer{padding:1rem;} }
