@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Locale | default "en" }}">
+  <head>
+    <meta name="theme-color" content="{{ .Site.Params.header | default "#354F52" }}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ .Title }}</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="512x512" href="/rmlogo-512.png">
+    <link rel="me" href="https://sifa.id/p/rickymoorhouse.uk">
+    <link rel="pgpkey" href="/key.pub">
+    <link rel="blogroll" type="text/x-opml" title="Feeds I follow" href="/.well-known/following.opml">
+    <link rel="following" type="text/x-opml" href="/.well-known/following.opml">
+    {{- /* HyperTexting profile metadata (no email: contact is via the Letterbird form) */}}
+    <meta name="hypergraph:site_name" content="{{ site.Title }}">
+    <meta name="hypergraph:name" content="{{ site.Params.author }}">
+    <meta name="hypergraph:favicon" content="{{ "rmlogo-512.png" | absURL }}">
+    <meta name="hypergraph:cover" content="{{ "images/social-share.png" | absURL }}">
+    <link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json">
+    <link rel="site.standard.publication" href="at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.publication/3mos5q3a7jf2w">
+    {{ if .Params.atUri }}
+        {{ with .Params.atUri }}
+        <link rel="site.standard.document" href="{{ . | safeURL }}">
+        {{ end }}
+    {{ end }}
+    {{- /* Site feeds on every page for auto-discovery; home's own feed formats are skipped below to avoid duplicates */}}
+    {{- with site.Home.OutputFormats.Get "feedxml" }}
+    <link rel="alternate" {{ printf "type=%q" .MediaType.Type | safeHTMLAttr }} title="{{ site.Title }}" href="{{ .Permalink | safeURL }}">
+    {{- end }}
+    {{- with site.Home.OutputFormats.Get "feedjson" }}
+    <link rel="alternate" {{ printf "type=%q" .MediaType.Type | safeHTMLAttr }} title="{{ site.Title }}" href="{{ .Permalink | safeURL }}">
+    {{- end }}
+    {{ range .AlternativeOutputFormats -}}
+    {{- if and $.IsHome (in (slice "feedxml" "feedjson") .Name) }}{{ continue }}{{ end }}
+    <link rel="{{ .Rel }}" {{ printf "type=%q" .MediaType.Type | safeHTMLAttr }} href="{{ .Permalink | safeURL }}">
+    {{- end -}}
+    {{ partial "css" . }}
+    {{- hugo.Generator -}}
+    {{- if .Resources.ByType "image" -}}
+        {{- if .Params.featured -}}
+        {{- with .Resources.Match .Params.featured -}}
+            {{- range first 1 . -}}
+            {{- $image := .Fit "1200x630" -}}
+                <meta name="twitter:card" content="summary_large_image">
+                <meta property="og:image" content="{{ $image.Permalink }}" />
+                <meta property="og:image:width" content="{{ $image.Width }}" />
+                <meta property="og:image:height" content="{{ $image.Height }}" />
+            {{- end -}}
+        {{- end -}}
+        {{- else -}}
+            {{- with .Resources.ByType "image" -}}
+            {{- range first 1 . -}}
+                <meta name="twitter:card" content="summary_large_image">
+                <meta property="og:image" content="{{ .Permalink }}" />
+                <meta property="og:image:width" content="{{ .Width }}" />
+                <meta property="og:image:height" content="{{ .Height }}" />
+            {{- end -}}
+            {{- end -}}
+        {{ end }}
+    {{- else -}}
+    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://rickymoorhouse.uk/images/social-share.png" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content="1200" />
+    {{- end -}}
+    <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . }}{{ else }}{{ site.Params.metaDescription | default site.Params.description }}{{ end }}{{ end }}" />
+    <meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . }}{{ else }}{{ site.Params.metaDescription | default site.Params.description }}{{ end }}{{ end }}" />
+    <meta property="og:title" content="{{ .Title }}" />
+    <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}" />
+    <meta property="og:url" content="{{ .Permalink }}" />
+    <meta property="og:site_name" content="{{ .Site.Title }}" />
+    <meta name="twitter:site" content="@rickymoorhouse" />
+    {{ if .Params.keywords }}
+    <meta name="keywords" content="{{ delimit .Params.keywords ", " }}" />
+    {{ end }}
+    <link rel="canonical" href="{{ .Permalink }}" />
+    <link rel="apple-touch-icon" href="https://rickymoorhouse.uk/images/siteicon.png" />
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    {{ if .Params.bsky }}<script type="module" src="{{ "js/bskycomments.js" | relURL }}"></script>{{ end }}
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="82e79ef7-d0f5-4488-83a8-c357ace64f06"></script>
+  </head>
+  <body id="top" class="{{ .Site.Params.build }} y{{ .Params.Date.Year }}">
+      <div class="side journal-masthead">
+        <a href="/" class="logo u-logo" aria-label="Home">
+            <svg id="logo" viewBox="0 0 7 7" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                <path d="M2.847,3.045c-0.013,0.708 0.079,2.467 0.079,2.467l0.858,0.005c0,-0 -0.311,-3.08 0.615,-3.088c0.914,-0.007 0.719,3.094 0.719,3.094l0.897,-0.003c-0,-0 0.275,-4.119 -1.227,-4.162c-1.289,-0.037 -1.93,1.101 -1.941,1.687Z" style="fill-opacity:0.6;"/>
+                <path d="M2.842,3.056c-0.124,-0.375 -0.276,-0.639 -0.457,-0.634c-0.98,0.028 -0.71,3.131 -0.71,3.131l-0.857,0.001l-0.004,-4.167l0.756,-0.008l0.002,0.331c-0,-0 0.346,-0.334 0.977,-0.323c0.611,0.011 0.955,0.709 1.009,0.827l-0.716,0.842Z" />
+            </svg>
+        </a>
+        <div id="sitetitle"><a href="{{ site.Home.RelPermalink }}" class="h-card p-name">{{ .Site.Title }}</a><span class="journal-tagline">Notes from work, life and the places in between</span></div>
+        <nav aria-label="Main navigation">
+            
+            <ul class="nav navbar-nav navbar-left">
+                {{ range sort .Site.Menus.main }}
+                <li><a href="{{ .URL }}"{{ if or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+                {{ end }}
+                <li>
+                    <button id="theme-toggle" aria-label="Toggle dark/light mode">
+                        <span class="theme-icon">&#9781;</span>
+                    </button>
+                </li>
+                <li>
+                    <pagefind-modal-trigger compact="true" hide-shortcut="true" shortcut="/" ></pagefind-modal-trigger>
+                    <pagefind-modal>
+                        <pagefind-modal-header>
+                            <pagefind-input></pagefind-input>
+                        </pagefind-modal-header>
+                        <pagefind-modal-body>
+                            <pagefind-summary></pagefind-summary>
+                            <pagefind-results show-images="true"></pagefind-results>
+                        </pagefind-modal-body>
+                        <pagefind-modal-footer>
+                            <pagefind-keyboard-hints></pagefind-keyboard-hints>
+                        </pagefind-modal-footer>
+                        </pagefind-modal>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <link href="/pagefind/pagefind-component-ui.css" rel="stylesheet">
+    <script src="/pagefind/pagefind-component-ui.js" type="module"></script>
+    <script>
+      (() => {
+        const root = document.documentElement, media = matchMedia('(prefers-color-scheme: dark)');
+        const saved = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
+        const apply = theme => {
+          root.dataset.theme = theme; root.dataset.pfTheme = theme;
+          const button = document.getElementById('theme-toggle');
+          if (button) { button.querySelector('.theme-icon').textContent = theme === 'dark' ? '☀' : '☾'; button.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' mode'); }
+        };
+        apply(saved() || (media.matches ? 'dark' : 'light'));
+        document.getElementById('theme-toggle')?.addEventListener('click', () => {
+          const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          try { localStorage.setItem('theme', theme); } catch {}
+          apply(theme);
+        });
+        media.addEventListener('change', e => { if (!saved()) apply(e.matches ? 'dark' : 'light'); });
+      })();
+    </script>
