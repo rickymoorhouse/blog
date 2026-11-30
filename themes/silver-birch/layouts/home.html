@@ -1,0 +1,69 @@
+{{ partial "header" . }}
+	{{ $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
+  {{ $paginator := .Paginate $pages 10 }}
+  {{ if eq $paginator.PageNumber 1 }}
+<main class="landing" vocab="https://schema.org/" typeof="WebSite">
+  <meta property="name" content="{{ .Site.Title }}">
+  <meta property="abstract" content="Ricky's personal website - where you'll find photos, writing about technology and life.">
+  <meta property="description" content="Ricky's personal site that mixes technical writing about API product and developer experience, API architecture and management (IBM API Connect), SRE, observability and AI agents with personal posts about travel, photography and walking.">
+  <!-- Hero Section -->
+  <section class="hero">
+    <p class="bio p-note" vocab="https://schema.org/" property="author" typeof="Person">
+      <meta property="name" content="Ricky Moorhouse">
+      <span property="description">I’m a Technical Product Manager at IBM working on API Connect, with a background in integration, SRE and architecture. Outside of work, I enjoy spending time with family, walking with the dog and being behind a camera.</span>
+      Welcome to my corner of the web - I hope you find something interesting or useful here.
+    </p>
+  </section>
+  <!-- Featured Posts -->
+  {{- $featured := where (where site.RegularPages "Type" "in" site.Params.mainSections) "Params.sticky" "==" true -}}
+  {{- if $featured -}}
+  <section class="featured" aria-labelledby="selected-heading">
+    <div class="journal-section-heading"><h2 id="selected-heading">Selected entries</h2><span>From the journal</span></div>
+    <div class="featured-grid">
+      {{ range first 3 $featured }}
+      {{ $page := . }}
+      <article class="featured-card">
+        <a href="{{ .RelPermalink }}">
+          {{ $image := false }}
+          {{ with .Params.featured }}{{ $image = $page.Resources.GetMatch . }}{{ end }}
+          {{ if not $image }}{{ with .Resources.ByType "image" }}{{ $image = index . 0 }}{{ end }}{{ end }}
+          {{ with $image }}
+            {{ if in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") .MediaType.SubType }}
+              {{ $thumb := .Fill "600x172 Center" }}
+              <img src="{{ $thumb.RelPermalink }}" alt="" width="600" height="172">
+            {{ else }}<img src="{{ .RelPermalink }}" alt="">{{ end }}
+          {{ else }}<div class="journal-feature-placeholder" aria-hidden="true">{{ $page.Type }}</div>{{ end }}
+          <div class="journal-feature-copy">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+            <h3>{{ .Title }}</h3>
+          </div>
+        </a>
+      </article>
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+
+  <!-- Recent Posts -->
+  <section class="recent-posts">
+    <div class="journal-section-heading"><h2>Recent entries</h2><a href="/stream/">All entries →</a></div>
+    <nav class="journal-browse" aria-label="Browse journal sections"><a href="/stream/">All</a>{{ range site.Params.mainSections }}{{ with site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}</nav>
+  	{{ partial "paginator" . }}
+    <ul class="post-list h-feed" typeof="Blog">
+      {{ range $paginator.Pages }}
+        {{ .Render "list-item" }}
+      {{ end }}
+    </ul>
+    {{ partial "paginator" . }}
+    <a href="/stream/" class="view-all">View all posts →</a>
+  </section>
+  {{ else }}
+  <main class="unified-feed">
+    <ul class="post-list">
+  	{{ partial "paginator" . }}
+      {{ range $paginator.Pages }} {{ .Render "list-item" }} {{ end }}
+    {{ partial "paginator" . }}
+    </ul>
+  {{ end }}
+</main>
+{{ partial "footer" . }}
