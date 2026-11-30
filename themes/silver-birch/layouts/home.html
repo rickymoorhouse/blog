@@ -47,13 +47,7 @@
   <!-- Recent Posts -->
   <section class="recent-posts">
     <div class="journal-section-heading"><h2>Recent entries</h2><a href="/stream/">All entries →</a></div>
-    <nav class="journal-browse" aria-label="Browse journal sections"><a href="/stream/">All</a>{{ range site.Params.mainSections }}{{ with site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}</nav>
-    <ul class="post-list h-feed" typeof="Blog">
-      {{ range $paginator.Pages }}
-        {{ .Render "list-item" }}
-      {{ end }}
-    </ul>
-    {{ partial "paginator" . }}
+    {{ partial "journal-filters.html" (dict "pages" $pages "paginator" $paginator "page" .) }}
     <a href="/stream/" class="view-all">View all posts →</a>
   </section>
   {{ else }}
