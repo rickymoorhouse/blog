@@ -48,7 +48,6 @@
   <section class="recent-posts">
     <div class="journal-section-heading"><h2>Recent entries</h2><a href="/stream/">All entries →</a></div>
     <nav class="journal-browse" aria-label="Browse journal sections"><a href="/stream/">All</a>{{ range site.Params.mainSections }}{{ with site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}</nav>
-  	{{ partial "paginator" . }}
     <ul class="post-list h-feed" typeof="Blog">
       {{ range $paginator.Pages }}
         {{ .Render "list-item" }}
@@ -60,10 +59,9 @@
   {{ else }}
   <main class="unified-feed">
     <ul class="post-list">
-  	{{ partial "paginator" . }}
       {{ range $paginator.Pages }} {{ .Render "list-item" }} {{ end }}
-    {{ partial "paginator" . }}
     </ul>
+    {{ partial "paginator" . }}
   {{ end }}
 </main>
 {{ partial "footer" . }}
