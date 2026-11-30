@@ -3,3 +3,8 @@
 {{ $birch := resources.Get "css/silver-birch.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $birch.RelPermalink }}" media="all">
 {{ range .Site.Params.css }}<link rel="stylesheet" href="{{ . | relURL }}">{{ end }}
+
+{{ with resources.Get "images/birch.webp" }}
+  {{ $art := . | fingerprint }}
+  <style>:root{--journal-birch:url("{{ $art.RelPermalink | safeCSS }}")}</style>
+{{ end }}
