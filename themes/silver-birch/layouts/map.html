@@ -89,7 +89,7 @@
           color: inherit;
         }
   </style>
-    <div class="site">
+    <main class="site journal-travel-map" aria-label="{{ .Title }}">
       <div class="site-content" id="map">
         <span class="mapbox-maplogo"></span>
       </div>
@@ -114,7 +114,8 @@
 
 function sizeTravelMap() {
   const el = document.getElementById('map');
-  el.style.height = Math.max(360, window.innerHeight - el.getBoundingClientRect().top - window.scrollY) + 'px';
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  el.style.height = Math.max(360, window.innerHeight - top - 24) + 'px';
 }
 sizeTravelMap();
 mapboxgl.accessToken = '{{ .Site.Params.mapboxAccessToken }}';
@@ -147,6 +148,12 @@ var map = new mapboxgl.Map({
   projection: 'equalEarth',
   zoom: 2 // starting zoom
 });
+
+window.addEventListener('resize', () => { sizeTravelMap(); map.resize(); });
+if (window.ResizeObserver) {
+  const masthead = document.querySelector('.journal-masthead');
+  if (masthead) new ResizeObserver(() => { sizeTravelMap(); map.resize(); }).observe(masthead);
+}
 
 var allFlightData = null;
 var allPlacesData = null;
@@ -249,6 +256,6 @@ function insertMap(geojson_url) {
 }
 
 </script>
-    </div>
+    </main>
   </body>
 </html>
