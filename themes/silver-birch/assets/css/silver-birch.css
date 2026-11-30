@@ -56,7 +56,7 @@ main.landing .featured-grid { margin:0; }
 main.landing .featured-card { transform:none; }
 main.landing .featured-card a { height:100%; }
 .journal-feature-placeholder { height:86px; display:grid; place-items:center; background:linear-gradient(125deg,#34493b,#64765b); color:#fff; font: .75rem var(--font-mono); text-transform:uppercase; letter-spacing:.2em; }
-.journal-section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--journal-line); margin:0 0 .85rem; padding-bottom:.4rem; }
+.journal-section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; margin:0 0 .85rem; padding-bottom:.4rem; }
 .journal-section-heading h2 { margin:0; font-size:1.35rem; }
 .journal-section-heading span,.journal-section-heading a { font:.68rem var(--font-mono); text-transform:uppercase; }
 .journal-browse { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin:.5rem 0 1rem; font:.78rem var(--font-sans); }

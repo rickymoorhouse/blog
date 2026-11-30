@@ -19,7 +19,7 @@
   {{- $featured := where (where site.RegularPages "Type" "in" site.Params.mainSections) "Params.sticky" "==" true -}}
   {{- if $featured -}}
   <section class="featured" aria-labelledby="selected-heading">
-    <div class="journal-section-heading"><h2 id="selected-heading">Selected entries</h2><span>From the journal</span></div>
+    <div class="journal-section-heading"><h2 id="selected-heading"></h2><span>From the journal</span></div>
     <div class="featured-grid">
       {{ range first 3 $featured }}
       {{ $page := . }}
