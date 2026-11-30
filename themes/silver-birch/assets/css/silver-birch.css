@@ -238,3 +238,79 @@ main.walk.single #map.journal-route-map {
   }
   main.walk.single #map.journal-route-map { height:220px; }
 }
+
+/* Silver Birch syntax highlighting: Chroma token classes, independent of the
+   inherited GitHub palettes. Keep language semantics and line-number layout. */
+:root {
+  --snippet-bg:#EEEADF;
+  --snippet-ink:#30382E;
+  --snippet-keyword:#87452F;
+  --snippet-name:#4A623D;
+  --snippet-string:#3E5E53;
+  --snippet-number:#79551F;
+  --snippet-function:#694C70;
+  --snippet-comment:#62695B;
+  --snippet-border:#D8D1C0;
+  --snippet-highlight:#E1DDCE;
+  --snippet-error:#8A3026;
+  --snippet-deleted:#F0D8D0;
+  --snippet-added:#DDE7D2;
+}
+:root[data-theme="dark"] {
+  --snippet-bg:#293329;
+  --snippet-ink:#E9E5D8;
+  --snippet-keyword:#E9AA8B;
+  --snippet-name:#BBD09D;
+  --snippet-string:#B1D0C0;
+  --snippet-number:#E5C17E;
+  --snippet-function:#D6B9D9;
+  --snippet-comment:#ABB5A2;
+  --snippet-border:#455345;
+  --snippet-highlight:#394639;
+  --snippet-error:#F5B0A1;
+  --snippet-deleted:#4B302E;
+  --snippet-added:#344B34;
+}
+html body pre, html body .highlight .chroma, html body .highlight .bg {
+  background:var(--snippet-bg);
+  color:var(--snippet-ink);
+}
+html body pre {
+  border:1px solid var(--snippet-border);
+  border-radius:6px;
+  max-width:100%;
+  box-sizing:border-box;
+  overflow-x:auto;
+  tab-size:2;
+}
+html body pre:hover { width:auto; }
+html body pre code {
+  background:transparent;
+  color:inherit;
+  font-weight:400;
+  font-size:.78rem;
+  line-height:1.6;
+}
+html body :not(pre) > code {
+  background:var(--snippet-bg);
+  color:var(--snippet-name);
+  border-radius:3px;
+  padding:.08em .24em;
+  overflow-wrap:anywhere;
+}
+html body .chroma :is(.line,.cl,.na,.nc,.nn,.nx,.n,.p,.ge,.go,.w) { color:var(--snippet-ink); }
+html body .chroma :is(.k,.kd,.kn,.kr,.kt,.o,.ow) { color:var(--snippet-keyword); }
+html body .chroma :is(.na,.nt,.no,.nv,.vc,.vg,.vi,.vm,.py,.nl,.kc,.kp) { color:var(--snippet-name); }
+html body .chroma :is(.s,.sa,.sb,.sc,.dl,.sd,.s2,.sh,.sx,.sr,.s1,.ss) { color:var(--snippet-string); }
+html body .chroma :is(.m,.mb,.mf,.mh,.mi,.il,.mo,.l,.ld,.se,.si) { color:var(--snippet-number); }
+html body .chroma :is(.nf,.fm,.nb,.ni,.nd,.ne,.bp) { color:var(--snippet-function); }
+html body .chroma :is(.c,.ch,.cm,.c1,.cs,.cp,.cpf,.gp,.ln,.lnt) { color:var(--snippet-comment); }
+html body .chroma :is(.gh,.gu) { color:var(--snippet-name); }
+html body .chroma :is(.err,.gr,.gt) { color:var(--snippet-error); background:transparent; }
+html body .chroma .hl { background:var(--snippet-highlight); }
+html body .chroma .gd { color:var(--snippet-error); background:var(--snippet-deleted); }
+html body .chroma .gi { color:var(--snippet-name); background:var(--snippet-added); }
+/* Chroma's optional line-number tables contain nested pre elements. */
+html body .chroma .lntable { width:auto; max-width:none; border:0; }
+html body .chroma .lntd pre { border:0; padding:0; margin:0; overflow:visible; }
+html body .chroma .lntd { background:transparent; }
