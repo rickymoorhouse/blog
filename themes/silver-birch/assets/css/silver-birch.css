@@ -244,12 +244,12 @@ main.walk.single #map.journal-route-map {
 :root {
   --snippet-bg:#EEEADF;
   --snippet-ink:#30382E;
-  --snippet-keyword:#87452F;
-  --snippet-name:#4A623D;
-  --snippet-string:#3E5E53;
-  --snippet-number:#79551F;
-  --snippet-function:#694C70;
-  --snippet-comment:#62695B;
+  --snippet-keyword:#A03328;
+  --snippet-name:#245B89;
+  --snippet-string:#37652B;
+  --snippet-number:#8A4B12;
+  --snippet-function:#773C88;
+  --snippet-comment:#66675C;
   --snippet-border:#D8D1C0;
   --snippet-highlight:#E1DDCE;
   --snippet-error:#8A3026;
