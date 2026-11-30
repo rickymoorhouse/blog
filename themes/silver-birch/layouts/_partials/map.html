@@ -11,11 +11,11 @@
   const map = new mapboxgl.Map({container:'map',zoom:{{ .Params.zoom }},pitch:30,center:[{{ .Params.lng }},{{ .Params.lat }}],style:activeStyle});
   map.on('style.load', () => {
     if (!map.getSource('route')) map.addSource('route',{type:'geojson',data:route});
-    if (!map.getLayer('route')) map.addLayer({id:'route',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':dark()?'#b3c99a':'#526b47','line-width':3,'line-opacity':.95}});
+    if (!map.getLayer('route')) map.addLayer({id:'route',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':dark()?'#b3c99a':'#526b47','line-width':3,'line-opacity':.95,'line-emissive-strength':1}});
   });
   new MutationObserver(() => {
     const next=style();
-    if(next!==activeStyle){activeStyle=next;map.setStyle(next);}
+    if(next!==activeStyle){activeStyle=next;map.setStyle(next,{diff:false});}
   }).observe(root,{attributes:true,attributeFilter:['data-theme']});
   if(window.ResizeObserver) new ResizeObserver(()=>map.resize()).observe(map.getContainer());
 })();
