@@ -1,0 +1,22 @@
+{{ partial "mapbox-assets" . }}
+<div class="site-content journal-route-map" id="map"></div>
+<script>
+(() => {
+  const root = document.documentElement;
+  const dark = () => root.dataset.theme === 'dark';
+  const style = () => dark() ? 'mapbox://styles/mapbox/dark-v10' : 'mapbox://styles/mapbox/light-v10';
+  const route = {type:'Feature',geometry:{type:'LineString',coordinates:{{ .Params.coordinates }}}};
+  mapboxgl.accessToken = '{{ .Site.Params.mapboxAccessToken }}';
+  let activeStyle = style();
+  const map = new mapboxgl.Map({container:'map',zoom:{{ .Params.zoom }},pitch:30,center:[{{ .Params.lng }},{{ .Params.lat }}],style:activeStyle});
+  map.on('style.load', () => {
+    if (!map.getSource('route')) map.addSource('route',{type:'geojson',data:route});
+    if (!map.getLayer('route')) map.addLayer({id:'route',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':dark()?'#b3c99a':'#526b47','line-width':3,'line-opacity':.95}});
+  });
+  new MutationObserver(() => {
+    const next=style();
+    if(next!==activeStyle){activeStyle=next;map.setStyle(next);}
+  }).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  if(window.ResizeObserver) new ResizeObserver(()=>map.resize()).observe(map.getContainer());
+})();
+</script>
