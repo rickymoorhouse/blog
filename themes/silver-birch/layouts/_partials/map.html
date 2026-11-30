@@ -4,7 +4,7 @@
 (() => {
   const root = document.documentElement;
   const dark = () => root.dataset.theme === 'dark';
-  const style = () => dark() ? 'mapbox://styles/mapbox/dark-v10' : 'mapbox://styles/mapbox/light-v10';
+  const style = () => dark() ? {{ site.Params.mapboxStyles.dark | default "mapbox://styles/mapbox/dark-v10" }} : {{ site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }};
   const route = {type:'Feature',geometry:{type:'LineString',coordinates:{{ .Params.coordinates }}}};
   mapboxgl.accessToken = '{{ .Site.Params.mapboxAccessToken }}';
   let activeStyle = style();
