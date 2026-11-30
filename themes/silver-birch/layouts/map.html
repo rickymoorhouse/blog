@@ -1,0 +1,254 @@
+{{ partial "header" . }}
+  {{ partial "mapbox-assets" . }}
+  <style>
+        #map {
+        height: 100%;
+        min-height: 360px;
+        }
+        img {
+          width: 150pt;
+          height: auto;
+        }
+        [data-theme="dark"] {
+          div.page-content {
+            background-color: #222;
+            color: #ccc;
+          }
+          .mapboxgl-popup-anchor-left .mapboxgl-popup-tip { border-right-color: #222;}
+          .mapboxgl-popup-anchor-right .mapboxgl-popup-tip { border-left-color: #222;}
+          .mapboxgl-popup-anchor-top .mapboxgl-popup-tip { border-bottom-color: #222;}
+          .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip { border-top-color: #222;}
+          .mapboxgl-popup-content {
+            background: #222;
+            color: #ccc;
+          }
+          .year-filter {
+            border-top-color: #444;
+          }
+          .timeline-slider {
+            --track-color: #444;
+          }
+        }
+
+        footer { display: none;}
+
+        .timeline-slider {
+          position: relative;
+          width: 200px;
+          height: 30px;
+          --track-color: #ccc;
+        }
+
+        .timeline-slider input[type="range"] {
+          position: absolute;
+          width: 100%;
+          height: 4px;
+          top: -4px;
+          z-index: 99;
+          background: transparent;
+          pointer-events: none;
+          -webkit-appearance: none;
+        }
+
+        .timeline-slider input[type="range"]::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: #657e72;
+          cursor: pointer;
+          pointer-events: auto;
+          margin-top: -6px;
+        }
+
+        .timeline-slider input[type="range"]::-moz-range-thumb {
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: #657e72;
+          cursor: pointer;
+          pointer-events: auto;
+          border: none;
+        }
+
+        .timeline-track {
+          position: absolute;
+          top: -3px;
+          width: 100%;
+          height: 2px;
+          background: var(--track-color);
+          border-radius: 2px;
+        }
+
+        .timeline-labels {
+          display: flex;
+          justify-content: space-between;
+          font-size: 12px;
+          line-height: 30px;
+          margin-top: 8px;
+          color: inherit;
+        }
+  </style>
+    <div class="site">
+      <div class="site-content" id="map">
+        <span class="mapbox-maplogo"></span>
+      </div>
+
+      <!-- site-content -->
+        <div class="map-page-content">
+        {{ .Content }}
+          <!-- Map layer controls -->
+          <div class="map-controls">
+            Show: 
+            <label>
+              <input type="checkbox" id="toggle-flights" checked>
+              Flights
+            </label>
+            <label>
+              <input type="checkbox" id="toggle-places" checked>
+              Places
+            </label>
+          </div>        
+        </div>
+<script type="text/javascript">
+
+function sizeTravelMap() {
+  const el = document.getElementById('map');
+  el.style.height = Math.max(360, window.innerHeight - el.getBoundingClientRect().top - window.scrollY) + 'px';
+}
+sizeTravelMap();
+mapboxgl.accessToken = '{{ .Site.Params.mapboxAccessToken }}';
+
+var theme = document.documentElement.getAttribute('data-theme') || localStorage.getItem('theme');
+var style = theme === 'dark' ? 'mapbox://styles/mapbox/dark-v10' : 'mapbox://styles/mapbox/light-v10';
+
+// Rebuild custom layers on style.load rather than after a fixed timeout.
+function updateMapTheme(theme) {
+  var newStyle = theme === 'dark' ? 'mapbox://styles/mapbox/dark-v10' : 'mapbox://styles/mapbox/light-v10';
+  if (style !== newStyle) { style = newStyle; map.setStyle(newStyle); }
+}
+// Listen for theme changes
+var themeObserver = new MutationObserver(function(mutations) {
+  mutations.forEach(function(mutation) {
+    if (mutation.attributeName === 'data-theme') {
+      var theme = document.documentElement.getAttribute('data-theme');
+      if (theme) {
+        updateMapTheme(theme);
+      }
+    }
+  });
+});
+themeObserver.observe(document.documentElement, { attributes: true });
+
+var map = new mapboxgl.Map({
+  container: 'map', // container id
+  style: style, // stylesheet location
+  center: [-20, 20], // starting position [lng, lat]
+  projection: 'equalEarth',
+  zoom: 2 // starting zoom
+});
+
+var allFlightData = null;
+var allPlacesData = null;
+var allYears = new Set();
+
+map.on('style.load', function() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  if (!map.getSource('points')) map.addSource('points',{type:'geojson',data:allPlacesData || '{{ .Params.geojson }}',cluster:false});
+  if (!map.getLayer('points')) map.addLayer({id:'points',type:'circle',source:'points',layout:{visibility:document.getElementById('toggle-places').checked?'visible':'none'},paint:{'circle-color':dark?'#dfbc75':'#a48142','circle-radius':4,'circle-stroke-width':1,'circle-stroke-color':dark?'#202720':'#f8f6ef'}});
+  if (!map.getSource('flights')) map.addSource('flights',{type:'geojson',data:allFlightData || '/flights.json'});
+  if (!map.getLayer('flight-routes')) map.addLayer({id:'flight-routes',type:'line',source:'flights',layout:{'line-join':'round','line-cap':'round',visibility:document.getElementById('toggle-flights').checked?'visible':'none'},paint:{'line-color':dark?'#a4c1b0':'#657e72','line-width':1.6,'line-opacity':.85,'line-dasharray':[2,2]}});
+});
+map.on('load', function() {
+  // Load all flight data and populate year filter
+  Promise.all([
+      fetch('/flights.json').then(r => r.json()),
+      fetch('{{ .Params.geojson }}').then(r => r.json())
+    ])
+    .then(([flightData, placesData]) => {
+      allFlightData = flightData;
+      allPlacesData = placesData;
+      if (typeof initTimelineSlider === 'function') initTimelineSlider(flightData, placesData);
+    })
+    .catch(error => console.error('Error loading map data:', error));
+
+  var popup = new mapboxgl.Popup({closeButton: true, closeOnClick: true});
+
+  map.on('mouseenter', 'points', function(e) {
+    map.getCanvas().style.cursor = 'pointer';
+  });
+  map.on('click', 'points', function(e) {
+    var coordinates = e.features[0].geometry.coordinates.slice();
+    var properties = e.features[0].properties;
+    var content = '';
+
+    if (properties.url) {
+      content = content + '<a href="'+e.features[0].properties.url+'">';
+    }
+    if (properties.image) {
+      content = content + '<img src="' + properties.image + '"/><br />';
+    }
+    content = content + properties.title;
+    if (properties.url) {
+      content = content + '</a>';
+    }
+
+  
+    // Ensure that if the map is zoomed out such that
+    // multiple copies of the feature are visible, the
+    // popup appears over the copy being pointed to.
+    while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
+      coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
+    }
+
+    popup.setLngLat(coordinates)
+      .setHTML(content)
+      .addTo(map);
+  });
+  map.on('mouseleave', 'points', function() {
+      map.getCanvas().style.cursor = '';
+      popup.remove();
+  });
+});
+
+// Toggle flight routes
+document.getElementById('toggle-flights').addEventListener('change', function(e) {
+  if (map.getLayer('flight-routes')) map.setLayoutProperty('flight-routes', 'visibility', e.target.checked ? 'visible' : 'none');
+});
+// Toggle flight routes
+document.getElementById('toggle-places').addEventListener('change', function(e) {
+  if (map.getLayer('points')) map.setLayoutProperty('points', 'visibility', e.target.checked ? 'visible' : 'none');
+});
+
+
+function insertMap(geojson_url) {
+  var map = new mapboxgl.Map({
+      container: 'map', // container id
+      style: 'mapbox://styles/mapbox/light-v9', //'mapbox://styles/rickymoorhouse/cih6ouins00f3bnm500a1d3dl',
+      center: [-53, 20], // starting position
+      zoom: 1.5 // starting zoom
+  });
+  map.on('load', function() {
+    map.addSource("visited", {
+      type: 'geojson',
+      data: geojson_url
+    });
+    map.addLayer({
+       "id": "points",
+       "type": "symbol",
+       "source": "visited",
+       "layout": {
+           "icon-image": "star-11",
+           //"text-field": "{name}",
+           "text-font": ["Open Sans Semibold", "Arial Unicode MS Bold"],
+           "text-offset": [0, 0.6],
+           "text-anchor": "top"
+       }
+     });
+  });
+}
+
+</script>
+    </div>
+  </body>
+</html>
