@@ -1,0 +1,6 @@
+{{ if and (not .Date.IsZero) (ne .Params.showmetadata false) }}
+<dl class="journal-metadata">
+  <div><dt>Date</dt><dd><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (site.Params.dateFormat | default "2 Jan 2006") }}</time></dd></div>
+  {{ with .Params.metadata }}{{ range . }}{{ if and .label .value }}<div><dt>{{ .label }}</dt><dd>{{ .value }}</dd></div>{{ end }}{{ end }}{{ end }}
+</dl>
+{{ end }}
