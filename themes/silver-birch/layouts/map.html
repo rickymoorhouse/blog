@@ -126,7 +126,7 @@ var style = theme === 'dark' ? {{ site.Params.mapboxStyles.dark | default "mapbo
 // Rebuild custom layers on style.load rather than after a fixed timeout.
 function updateMapTheme(theme) {
   var newStyle = theme === 'dark' ? {{ site.Params.mapboxStyles.dark | default "mapbox://styles/mapbox/dark-v10" }} : {{ site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }};
-  if (style !== newStyle) { style = newStyle; map.setStyle(newStyle); }
+  if (style !== newStyle) { style = newStyle; map.setStyle(newStyle,{diff:false}); }
 }
 // Listen for theme changes
 var themeObserver = new MutationObserver(function(mutations) {
@@ -162,9 +162,9 @@ var allYears = new Set();
 map.on('style.load', function() {
   const dark = document.documentElement.dataset.theme === 'dark';
   if (!map.getSource('points')) map.addSource('points',{type:'geojson',data:allPlacesData || '{{ .Params.geojson }}',cluster:false});
-  if (!map.getLayer('points')) map.addLayer({id:'points',type:'circle',source:'points',layout:{visibility:document.getElementById('toggle-places').checked?'visible':'none'},paint:{'circle-color':dark?'#dfbc75':'#a48142','circle-radius':4,'circle-stroke-width':1,'circle-stroke-color':dark?'#202720':'#f8f6ef'}});
+  if (!map.getLayer('points')) map.addLayer({id:'points',type:'circle',source:'points',layout:{visibility:document.getElementById('toggle-places').checked?'visible':'none'},paint:{'circle-color':dark?'#dfbc75':'#a48142','circle-radius':4,'circle-emissive-strength':1,'circle-stroke-width':1,'circle-stroke-color':dark?'#202720':'#f8f6ef'}});
   if (!map.getSource('flights')) map.addSource('flights',{type:'geojson',data:allFlightData || '/flights.json'});
-  if (!map.getLayer('flight-routes')) map.addLayer({id:'flight-routes',type:'line',source:'flights',layout:{'line-join':'round','line-cap':'round',visibility:document.getElementById('toggle-flights').checked?'visible':'none'},paint:{'line-color':dark?'#a4c1b0':'#657e72','line-width':1.6,'line-opacity':.85,'line-dasharray':[2,2]}});
+  if (!map.getLayer('flight-routes')) map.addLayer({id:'flight-routes',type:'line',source:'flights',layout:{'line-join':'round','line-cap':'round',visibility:document.getElementById('toggle-flights').checked?'visible':'none'},paint:{'line-color':dark?'#a4c1b0':'#657e72','line-width':1.6,'line-emissive-strength':1,'line-opacity':.85,'line-dasharray':[2,2]}});
 });
 map.on('load', function() {
   // Load all flight data and populate year filter
