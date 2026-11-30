@@ -22,6 +22,9 @@ params:
     highlightLanguages: ["python", "javascript", "yaml"]
     mapboxAccessToken: "pk.eyJ1Ijoicmlja3ltb29yaG91c2UiLCJhIjoiY21vcmN6cWJ0MXBtbzJzczR2cHNhN2lpZiJ9.UgJJKGt2mZMkN-LcW-1tug"
     mapboxVersion: "3.28.1"
+    mapboxStyles:
+      light: "mapbox://styles/rickymoorhouse/cmx3aopqe002e01s8ey1l7895"
+      dark: "mapbox://styles/rickymoorhouse/cmx3aqet4002j01s6evrxexp0"
 menu:
   icon:
   - url: "https://github.com/rickymoorhouse/"
