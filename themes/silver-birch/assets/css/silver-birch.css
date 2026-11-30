@@ -416,3 +416,45 @@ main.journal-style-guide { max-width:var(--journal-width); }
 .sg-type-sans { font-family:var(--font-sans); }
 .sg-status { position:sticky; bottom:12px; width:fit-content; background:var(--bg-surface); color:var(--text-primary); padding:6px 12px; border:1px solid var(--journal-line); border-radius:4px; }
 .sg-status:empty { display:none; }
+
+/* Responsive journal rows: explicitly place visible children, never rely on
+   grid auto-placement when hidden structured-data elements are present. */
+main.landing .post-list > li,
+main.unified-feed .post-list > li {
+  grid-template-columns: minmax(0,105px) minmax(0,1fr);
+  grid-auto-flow:row;
+  align-items:start;
+}
+main.landing .post-list > li > .post-date,
+main.unified-feed .post-list > li > .post-date {
+  grid-column:1; grid-row:1; min-width:0;
+}
+main.landing .post-list > li > :is(.post,.microblog),
+main.unified-feed .post-list > li > :is(.post,.microblog) {
+  grid-column:2; grid-row:1; min-width:0; width:auto; overflow-wrap:anywhere;
+}
+main .post-list .post .journal-external-source {
+  flex-direction:row; align-items:center; justify-content:flex-start;
+  max-width:100%; width:fit-content; overflow-wrap:anywhere;
+}
+main .post-list .journal-external-source .journal-icon { flex:0 0 1em; }
+main.journal-gallery > .journal-article-header {
+  width:100%; max-width:76ch; margin:0 0 24px; box-sizing:border-box;
+}
+main.journal-gallery > .journal-gallery-intro { margin:0 0 20px; max-width:76ch; }
+main.journal-gallery > .photo-list { width:100%; min-width:0; }
+main.archive .archive-list .count { background:#b9c7a7; color:#293229; border-radius:2px; }
+[data-theme="dark"] main.archive .archive-list .count { background:#a4b78f; color:#202720; }
+main.archive pagefind-modal-trigger { max-width:100%; }
+@media(max-width:700px) {
+  main.landing .post-list > li,main.unified-feed .post-list > li {
+    grid-template-columns:minmax(0,1fr); gap:8px; padding:18px 0;
+  }
+  main.landing .post-list > li > .post-date,main.unified-feed .post-list > li > .post-date,
+  main.landing .post-list > li > :is(.post,.microblog),main.unified-feed .post-list > li > :is(.post,.microblog) {
+    grid-column:1; grid-row:auto; min-width:0;
+  }
+  main.landing .post-list > li > *,main.unified-feed .post-list > li > * { grid-column:1; min-width:0; }
+  main.archive .archive-list { column-count:2; }
+}
+@media(max-width:420px) { main.archive .archive-list { column-count:1; } }
