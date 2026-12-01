@@ -1,0 +1,22 @@
+{
+  "builtIn": {
+    "date": "calendar",
+    "category": "tag"
+  },
+  "labels": {
+    "location": "map-pin",
+    "locality": "map-pin",
+    "destination": "map-pin",
+    "camera": "camera",
+    "lens": "camera",
+    "aperture": "aperture",
+    "duration": "clock",
+    "reading time": "clock",
+    "elevation": "mountain",
+    "ascent": "mountain",
+    "conditions": "cloud",
+    "weather": "cloud",
+    "distance": "distance",
+    "author": "book"
+  }
+}

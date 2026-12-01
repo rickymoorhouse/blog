@@ -1,12 +1,12 @@
 {{ if and (not .Date.IsZero) (ne .Params.showmetadata false) }}
+{{ $icons := hugo.Data.silverBirch.metadata }}
 <dl class="journal-metadata journal-icon-metadata">
-  <div><dt class="journal-visually-hidden">Date</dt><dd>{{ partial "journal-icon" "calendar" }}<time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format (site.Params.dateFormat | default "2 Jan 2006") }}</time></dd></div>
-  {{ with .Params.category }}<div><dt class="journal-visually-hidden">Category</dt><dd>{{ partial "journal-icon" "tag" }}{{ . }}</dd></div>{{ end }}
-  {{ with .Params.distance }}<div><dt>Distance</dt><dd>{{ partial "journal-icon" "distance" }}{{ . }}</dd></div>{{ end }}
-  {{ $icons := dict "location" "map-pin" "locality" "map-pin" "destination" "map-pin" "camera" "camera" "lens" "camera" "aperture" "aperture" "duration" "clock" "reading time" "clock" "elevation" "mountain" "ascent" "mountain" "conditions" "cloud" "weather" "cloud" "distance" "distance" "author" "book" }}
+  <div><dt class="journal-visually-hidden">Date</dt><dd>{{ partialCached "journal-icon" $icons.builtIn.date $icons.builtIn.date }}<time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format (site.Params.dateFormat | default "2 Jan 2006") }}</time></dd></div>
+  {{ with .Params.category }}<div><dt class="journal-visually-hidden">Category</dt><dd>{{ partialCached "journal-icon" $icons.builtIn.category $icons.builtIn.category }}{{ . }}</dd></div>{{ end }}
+  {{ with .Params.distance }}<div><dt>Distance</dt><dd>{{ partialCached "journal-icon" $icons.labels.distance $icons.labels.distance }}{{ . }}</dd></div>{{ end }}
   {{ with .Params.metadata }}{{ range . }}{{ if and .label (isset . "value") }}
-    {{ $icon := .icon | default (index $icons (lower .label)) | default "" }}
-    <div><dt>{{ .label }}</dt><dd>{{ with $icon }}{{ partial "journal-icon" . }}{{ end }}{{ .value }}</dd></div>
+    {{ $icon := .icon | default (index $icons.labels (lower .label)) | default "" }}
+    <div><dt>{{ .label }}</dt><dd>{{ with $icon }}{{ partialCached "journal-icon" . . }}{{ end }}{{ .value }}</dd></div>
   {{ end }}{{ end }}{{ end }}
 </dl>
 {{ end }}
