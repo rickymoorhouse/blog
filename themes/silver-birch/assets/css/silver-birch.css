@@ -152,7 +152,7 @@ main.single .journal-metadata { margin-bottom:28px; }
 :root { --journal-left:clamp(145px,12.7vw,205px); --journal-right:clamp(20px,4vw,64px); --journal-width:1380px; --journal-dot:rgba(82,107,71,.12); }
 [data-theme="dark"] { --journal-dot:rgba(184,196,174,.10); }
 body { background-image:radial-gradient(var(--journal-dot) .45px,transparent .45px); background-size:22px 22px; }
-body:before { width:var(--journal-left); background-size:auto max(115vh,950px); }
+body:before { width:max(var(--journal-left), min(100vw, max(115vh,950px)/3)); background-size:auto max(115vh,950px); }
 .side.journal-masthead { padding:24px 0 16px; gap:14px; }
 main.landing,main.unified-feed { margin-top:22px; }
 main.landing .hero { margin:0 0 19px; }
@@ -473,3 +473,11 @@ main.archive pagefind-modal-trigger { max-width:100%; }
 }
 .sg-brand-logo { width:64px; height:64px; color:var(--link-color); padding:9px; box-sizing:border-box; }
 .sg-brand-logo svg { width:100%; height:100%; }
+
+/* Keep the transparent monogram unboxed, and let the botanical image end naturally. */
+.side.journal-masthead .journal-brand,
+.side.journal-masthead .journal-brand .logo,
+.side.journal-masthead .journal-brand .logo:hover,
+.side.journal-masthead .journal-brand .logo svg,
+.sg-brand-logo { background:transparent; border:0; box-shadow:none; }
+@media(min-width:601px) { body:before { width:max(var(--journal-left), calc(max(115vh, 950px) / 3)); } }
