@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import json
 import re
-import os
+import sys
 from pathlib import Path
 
 # Load airports
@@ -55,7 +55,7 @@ output = {
     "features": features
 }
 
-with open('public/flights.json', 'w') as f:
+with open(sys.argv[1] if len(sys.argv) > 1 else 'public/flights.json', 'w') as f:
     json.dump(output, f, indent=2)
 
 print(f"Generated flights.json with {len(features)} flights")

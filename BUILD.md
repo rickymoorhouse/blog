@@ -34,6 +34,8 @@ For an opt-in Silver Birch build, pass the theme order to Hugo through the build
 
 See the [Silver Birch theme guide](themes/silver-birch/README.md) for preview and validation details.
 
+For the Silver Birch overlay, run `mise run preview-birch`. See the [theme README](themes/silver-birch/README.md) for browser checks and screenshot reports.
+
 ## Blogroll
 
 `data/blogroll.yaml` drives `/blogroll/` and `/.well-known/following.opml`. Import feed reader OPML exports (several at once is fine) with:

@@ -1,0 +1,91 @@
+const path = require('node:path');
+const { test, expect } = require('@playwright/test');
+
+const article = '/blog/2026/gitops-deployment-of-api-connect/';
+const guide = '/style-guide/';
+const walk = '/blog/2025/selborne/';
+
+async function openPage(page, route) {
+  const response = await page.goto(route);
+  expect(response?.ok(), `HTTP response for ${route}`).toBeTruthy();
+}
+
+test.beforeEach(async ({ page, baseURL }) => {
+  const origin = new URL(baseURL).origin;
+  await page.route(url => url.origin !== origin, route => {
+    const url = new URL(route.request().url());
+    if (url.hostname === 'api.mapbox.com' && url.pathname.endsWith('/mapbox-gl.js')) {
+      return route.fulfill({ path: path.join(__dirname, 'mapbox-fixture.js'), contentType: 'text/javascript' });
+    }
+    return route.abort();
+  });
+});
+
+for (const [name, route, ready] of [
+  ['home', '/', '[data-journal-filters] button[data-topic="all"]'],
+  ['article', article, '.journal-metadata'],
+  ['walk', walk, '#map svg'],
+  ['style-guide', guide, '[data-style-guide] .sg-swatch'],
+]) {
+  for (const [label, theme] of [['daylight', 'light'], ['dusk', 'dark']]) {
+    test(`${name} in ${label} @visual`, async ({ page }, info) => {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await openPage(page, route);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(page.locator(ready).first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(info.project.use.viewport.width);
+      await page.evaluate(() => document.fonts.ready);
+      const nameWithTheme = `${name}-${label}.png`;
+      await expect(page).toHaveScreenshot(nameWithTheme, {
+        animations: 'disabled',
+        fullPage: name === 'style-guide',
+      });
+    });
+  }
+}
+
+test('loads theme assets and the design guide', async ({ page, request }) => {
+  await openPage(page, guide);
+  await expect(page.locator('[data-style-guide]')).toBeVisible();
+  const stylesheet = await page.locator('link[rel="stylesheet"][href*="silver-birch.min."]').getAttribute('href');
+  const artwork = await page.getByRole('link', { name: 'Transparent botanical artwork (WebP)' }).getAttribute('href');
+  for (const asset of [stylesheet, artwork]) expect((await request.get(asset)).ok()).toBeTruthy();
+  const flights = await request.get('/flights.json');
+  expect(flights.ok()).toBeTruthy();
+  expect((await flights.json()).features.length).toBeGreaterThan(0);
+});
+
+test('filters recent entries and restores the full feed', async ({ page }) => {
+  await openPage(page, '/');
+  const filters = page.getByRole('group', { name: 'Filter recent journal entries' });
+  const technology = filters.getByRole('button', { name: 'Technology' });
+  await technology.click();
+  await expect(technology).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-journal-results] > li').first()).toBeVisible();
+  await expect(page.locator('[data-journal-all]')).toBeHidden();
+  await filters.getByRole('button', { name: 'All', exact: true }).click();
+  await expect(page.locator('[data-journal-all]')).toBeVisible();
+  await expect(page.locator('[data-journal-results]')).toBeHidden();
+});
+
+test('persists the theme selection across pages and reloads', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await openPage(page, '/');
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await openPage(page, walk);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#map polyline')).toHaveAttribute('stroke', '#b3c99a');
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await expect(page.locator('#map polyline')).toHaveAttribute('stroke', '#526b47');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('finds an indexed article in Pagefind', async ({ page }) => {
+  await openPage(page, '/');
+  await page.locator('pagefind-modal-trigger').getByRole('button').click();
+  await page.getByRole('searchbox', { name: 'Search this site' }).fill('GitOps Deployment of API Connect');
+  const result = page.getByRole('list', { name: 'Search results' })
+    .getByRole('link', { name: 'From Architect to Product Manager' });
+  await expect(result).toHaveAttribute('href', '/blog/2026/from-architect-to-product-manager/');
+});

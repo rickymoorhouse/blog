@@ -22,25 +22,28 @@ require_command "$JQ_BIN"
 
 cd "$ROOT_DIR"
 
+destination="${SITE_DESTINATION:-public}"
+
 "$HUGO_BIN" \
     --gc \
     --minify \
     --cleanDestinationDir \
     --printPathWarnings \
-    "$@"
+    "$@" \
+    --destination "$destination"
 
-mkdir -p public/.well-known
-cp public/about/index.md public/.well-known/about.md
-mv public/following.opml public/.well-known/following.opml
+mkdir -p "$destination/.well-known"
+cp "$destination/about/index.md" "$destination/.well-known/about.md"
+mv "$destination/following.opml" "$destination/.well-known/following.opml"
 
-"$PYTHON_BIN" scripts/generate_flights.py
+"$PYTHON_BIN" scripts/generate_flights.py "$destination/flights.json"
 
-"$PAGEFIND_BIN"
+"$PAGEFIND_BIN" --site "$destination"
 
-"$JQ_BIN" -e . public/feed.json >/dev/null
-"$JQ_BIN" -e . public/activitypub/index.json >/dev/null
-"$JQ_BIN" -e . public/map/index.json >/dev/null
-"$JQ_BIN" -e . public/flights.json >/dev/null
-"$PYTHON_BIN" -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' public/.well-known/following.opml
+"$JQ_BIN" -e . "$destination/feed.json" >/dev/null
+"$JQ_BIN" -e . "$destination/activitypub/index.json" >/dev/null
+"$JQ_BIN" -e . "$destination/map/index.json" >/dev/null
+"$JQ_BIN" -e . "$destination/flights.json" >/dev/null
+"$PYTHON_BIN" -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' "$destination/.well-known/following.opml"
 
 printf 'Build and output validation completed successfully.\n'
