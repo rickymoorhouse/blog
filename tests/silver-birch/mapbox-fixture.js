@@ -1,10 +1,16 @@
 // The walk template still supplies the coordinates and route paint. Render them
 // over a plain background so screenshots are independent of tiles and WebGL.
 window.mapboxgl = {
+  LngLatBounds: class {
+    points = [];
+    extend(point) { this.points.push(point); return this; }
+  },
   Map: class {
-    constructor({ container, style }) {
+    constructor({ container, style, bounds, fitBoundsOptions }) {
       this.container = document.getElementById(container);
       this.setStyle(style);
+      if (bounds) this.container.dataset.fittedPoints = String(bounds.points.length);
+      if (fitBoundsOptions) this.container.dataset.routePadding = String(fitBoundsOptions.padding);
     }
 
     on(event, callback) {

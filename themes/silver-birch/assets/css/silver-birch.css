@@ -269,7 +269,7 @@ html body .chroma :is(.na,.nt,.no,.nv,.vc,.vg,.vi,.vm,.py,.nl,.kc,.kp) { color:v
 html body .chroma :is(.s,.sa,.sb,.sc,.dl,.sd,.s2,.sh,.sx,.sr,.s1,.ss) { color:var(--snippet-string); }
 html body .chroma :is(.m,.mb,.mf,.mh,.mi,.il,.mo,.l,.ld,.se,.si) { color:var(--snippet-number); }
 html body .chroma :is(.nf,.fm,.nb,.ni,.nd,.ne,.bp) { color:var(--snippet-function); }
-html body .chroma :is(.c,.ch,.cm,.c1,.cs,.cp,.cpf,.gp,.ln,.lnt) { color:var(--snippet-comment); }
+html[data-theme] body .chroma :is(.c,.ch,.cm,.c1,.cs,.cp,.cpf,.gp,.ln,.lnt) { color:var(--snippet-comment); }
 html body .chroma :is(.gh,.gu) { color:var(--snippet-name); }
 html body .chroma :is(.err,.gr,.gt) { color:var(--snippet-error); background:transparent; }
 html body .chroma .hl { background:var(--snippet-highlight); }
@@ -401,6 +401,17 @@ main.journal-gallery > .journal-article-header {
 }
 main.journal-gallery > .journal-gallery-intro { margin:0 0 20px; max-width:76ch; }
 main.journal-gallery > .photo-list { width:100%; min-width:0; }
+main.archive .archive-list li {
+  max-width:calc(100% - 2 * var(--space-sm));
+  box-sizing:border-box;
+  break-inside:avoid;
+}
+main.archive .archive-list a { min-width:0; overflow-wrap:anywhere; }
+main.archive .archive-list .count {
+  margin-left:var(--space-xs);
+  padding-right:min(var(--archive-count-width, 0px), 25%);
+}
+main iframe { max-width:100%; }
 main.archive .archive-list .count { background:#b9c7a7; color:#293229; border-radius:2px; }
 [data-theme="dark"] main.archive .archive-list .count { background:#a4b78f; color:#202720; }
 main.archive pagefind-modal-trigger { max-width:100%; }

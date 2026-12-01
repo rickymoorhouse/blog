@@ -80,7 +80,7 @@
     <script defer src="https://cloud.umami.is/script.js" data-website-id="82e79ef7-d0f5-4488-83a8-c357ace64f06"></script>
   </head>
   <body id="top" class="{{ .Site.Params.build }} y{{ .Params.Date.Year }}">
-      <div class="side journal-masthead">
+      <header class="side journal-masthead">
         <div class="journal-brand"><a href="{{ site.Home.RelPermalink }}" class="logo u-logo" aria-label="Home">{{ partial "journal-logo.html" . }}</a><div id="sitetitle"><a href="{{ site.Home.RelPermalink }}" class="h-card p-name">{{ .Site.Title }}</a><span class="journal-tagline">Notes from work, life and the places in between</span></div></div>
         <nav aria-label="Main navigation">
             
@@ -112,7 +112,7 @@
                 </li>
             </ul>
         </nav>
-    </div>
+    </header>
     <link href="/pagefind/pagefind-component-ui.css" rel="stylesheet">
     <script src="/pagefind/pagefind-component-ui.js" type="module"></script>
     <script>

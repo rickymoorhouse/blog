@@ -9,7 +9,8 @@
   const route = {type:'Feature',geometry:{type:'LineString',coordinates:{{ .Params.coordinates }}}};
   mapboxgl.accessToken = '{{ .Site.Params.mapboxAccessToken }}';
   let activeStyle = style();
-  const map = new mapboxgl.Map({container:'map',zoom:{{ .Params.zoom }},pitch:30,center:[{{ .Params.lng }},{{ .Params.lat }}],style:activeStyle});
+  const bounds = route.geometry.coordinates.reduce((extent, [lng, lat]) => extent.extend([lng, lat]), new mapboxgl.LngLatBounds());
+  const map = new mapboxgl.Map({container:'map',bounds,fitBoundsOptions:{padding:24,maxZoom:17},style:activeStyle});
   map.on('style.load', () => {
     if (!map.getSource('route')) map.addSource('route',{type:'geojson',data:route});
     if (!map.getLayer('route')) map.addLayer({id:'route',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':dark()?{{ $overlays.walking.dark }}:{{ $overlays.walking.light }},'line-width':3,'line-opacity':.95,'line-emissive-strength':1}});

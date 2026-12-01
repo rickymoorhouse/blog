@@ -33,7 +33,7 @@
         {{ $caption := $.Scratch.Get "title" }}
         {{ $label := $caption | default (printf "%s, photo %d" $.Title (add $index 1)) }}
         <div class="photo-image-wrapper">
-          <a class="glightbox" aria-label="Open photo: {{ $label }}" data-title="{{ $caption }}" href="{{ .RelPermalink }}">
+          <a class="glightbox" aria-label="Open photo: {{ $label }}{{ with $.Scratch.Get "exif_stats" }}. {{ . }}{{ end }}" data-title="{{ $caption }}" href="{{ .RelPermalink }}">
             <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" loading="lazy" decoding="async" alt="{{ $caption }}" />
             <div class="photo-overlay">
               <p>{{ $.Scratch.Get "title" }}{{ with $.Scratch.Get "exif_stats" }}<br /><span class="post-date">{{ . }}</span>{{ end }}</p>
