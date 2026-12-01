@@ -1,9 +1,53 @@
 /* Overlay for the 2026 theme. Keep its specialised renderers and outputs. */
-:root { --bg-body:#f8f6ef; --bg-surface:#eeece2; --bg-code:#ebe9df; --text-primary:#293229; --text-secondary:#4e594d; --text-muted:#626e5c; --link-color:#405c37; --colour-primary:#526b47; --colour-primary-bright:#405c37; --font-heading:var(--font-transitional); --colour-side-text:var(--text-primary); --journal-line:#d3d4c8; --journal-gutter:clamp(30px,11vw,175px); }
-[data-theme="dark"] { color-scheme:dark; --bg-body:#202720; --bg-surface:#2e382e; --bg-code:#303a30; --text-primary:#e9e5d8; --text-secondary:#c5cdbd; --text-muted:#b8c4ae; --link-color:#c0d4ae; --colour-primary-bright:#c0d4ae; --journal-line:#4b5849; }
-body { background-image:radial-gradient(var(--journal-line) .55px,transparent .55px); background-size:19px 19px; }
-body:before { content:"";position:fixed;inset:0 auto 0 0;width:var(--journal-gutter);background:var(--journal-birch,none) left top/auto 100vh no-repeat;pointer-events:none;z-index:-1; }
-body { isolation:isolate; }
+:root {
+  --bg-body:#f8f6ef;
+  --bg-surface:#eeece2;
+  --bg-code:#ebe9df;
+  --text-primary:#293229;
+  --text-secondary:#4e594d;
+  --text-muted:#626e5c;
+  --link-color:#405c37;
+  --colour-primary:#526b47;
+  --colour-primary-bright:#405c37;
+  --font-heading:var(--font-transitional);
+  --colour-side-text:var(--text-primary);
+  --journal-line:#d3d4c8;
+  --journal-gutter:clamp(95px,15vw,240px);
+  --journal-inset:24px;
+  --journal-left:clamp(145px,12.7vw,205px);
+  --journal-right:clamp(20px,4vw,64px);
+  --journal-width:1380px;
+  --journal-dot:rgba(82,107,71,.12);
+}
+[data-theme="dark"] { color-scheme:dark;
+  --bg-body:#202720;
+  --bg-surface:#2e382e;
+  --bg-code:#303a30;
+  --text-primary:#e9e5d8;
+  --text-secondary:#c5cdbd;
+  --text-muted:#b8c4ae;
+  --link-color:#c0d4ae;
+  --colour-primary-bright:#c0d4ae;
+  --journal-line:#4b5849;
+  --journal-dot:rgba(184,196,174,.10);
+}
+/* The botanical artwork is anchored to the viewport behind the content. */
+body {
+  isolation:isolate;
+  background-image:radial-gradient(var(--journal-dot) .45px,transparent .45px);
+  background-size:22px 22px;
+}
+body:before {
+  content:"";
+  position:fixed;
+  inset:0 auto 0 0;
+  width:max(var(--journal-left),calc(max(115vh,950px) / 3));
+  background:var(--journal-birch,none) left top / auto max(115vh,950px) no-repeat;
+  pointer-events:none;
+  z-index:0;
+  opacity:.95;
+}
+[data-theme="dark"] body:before { filter:brightness(.72) saturate(.78); }
 body[class] { --colour-primary: #526b47; }
 .side { position:relative; width:auto; height:auto; margin:0 4vw 0 var(--journal-gutter); padding:1.5rem 0 1rem; background:transparent; box-shadow:none; display:flex; flex-direction:row; flex-wrap:wrap; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--journal-line); box-sizing:border-box; }
 .side .logo { display:none; }
@@ -42,10 +86,6 @@ main pre:hover { width:auto; }
 @media(max-width:600px) { :root{--journal-gutter:24px;} .side,main{margin-right:1rem;} main .featured-grid{grid-template-columns:1fr;} main .post-list > li{grid-template-columns:1fr;} main .post-list > li > *{grid-column:1;} footer{padding:1rem;} }
 
 /* Editorial refinements; scoped so specialist maps and galleries retain their layout. */
-:root { --journal-gutter:clamp(35px,14vw,210px); --journal-width:1120px; }
-body { background-size:22px 22px; }
-body:before { z-index:0; opacity:.95; }
-[data-theme="dark"] body:before { filter:brightness(.72) saturate(.78); }
 .side.journal-masthead { position:relative; display:flex; flex-wrap:wrap; flex-direction:row; align-items:center; width:auto; height:auto; top:auto; left:auto; margin:0 max(4vw,calc((100vw - var(--journal-gutter) - var(--journal-width))/2)) 0 var(--journal-gutter); padding:1.6rem 0 .9rem; }
 .side #sitetitle a { color:var(--text-primary); font-weight:600; letter-spacing:.045em; }
 main.landing,main.unified-feed,main.single { position:relative; max-width:var(--journal-width); margin-left:var(--journal-gutter); margin-right:4vw; }
@@ -59,8 +99,6 @@ main.landing .featured-card a { height:100%; }
 .journal-section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; margin:0 0 .85rem; padding-bottom:.4rem; }
 .journal-section-heading h2 { margin:0; font-size:1.35rem; }
 .journal-section-heading span,.journal-all-entries { font:.68rem var(--font-mono); text-transform:uppercase; }
-.journal-browse { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin:.5rem 0 1rem; font:.78rem var(--font-sans); }
-.journal-browse a { text-decoration:none; }
 main .recent-posts { margin:0; padding:0; }
 main .recent-posts .post-list { margin:0; width:100%; max-width:85ch; }
 main .post-list > li { gap:.75rem; align-items:start; }
@@ -82,7 +120,6 @@ main.single .e-content pre { max-width:100%; box-sizing:border-box; }
 main.single .e-content table { display:block; overflow-x:auto; max-width:100%; }
 a:focus-visible,button:focus-visible { outline:2px solid var(--link-color); outline-offset:4px; }
 @media(max-width:600px) {
- :root { --journal-gutter:20px; }
  body:before { opacity:.65; }
  .side.journal-masthead { margin-left:var(--journal-gutter); margin-right:1rem; padding-top:1rem; }
  main.landing,main.unified-feed,main.single { margin-left:var(--journal-gutter); margin-right:1rem; }
@@ -93,16 +130,7 @@ a:focus-visible,button:focus-visible { outline:2px solid var(--link-color); outl
  .journal-metadata div { flex-basis:6rem; }
 }
 
-/* V8 geometry: one shared left edge and a stacked homepage.
-   The original 2026 landing grid otherwise puts the feed beside the features. */
-:root {
-  --journal-gutter:clamp(95px,15vw,240px);
-  --journal-inset:24px;
-  --journal-right:clamp(20px,4vw,64px);
-  --journal-left:calc(var(--journal-gutter) + var(--journal-inset));
-  --journal-width:1320px;
-}
-body:before { width:clamp(120px,19vw,270px); z-index:0; }
+/* Shared frame for the masthead, journal feed and article pages. */
 .side.journal-masthead,
 main.landing,main.unified-feed,main.single {
   box-sizing:border-box;
@@ -111,7 +139,7 @@ main.landing,main.unified-feed,main.single {
   margin-left:var(--journal-left);
   margin-right:var(--journal-right);
 }
-.side.journal-masthead { padding:30px 0 22px; gap:18px; }
+.side.journal-masthead { padding:24px 0 16px; gap:14px; }
 .side.journal-masthead #sitetitle { display:block; padding:0; line-height:1.2; white-space:normal; }
 .journal-tagline { margin-top:8px; }
 .side.journal-masthead nav { width:auto; margin:0; }
@@ -135,25 +163,18 @@ main.single .journal-metadata { margin-bottom:28px; }
  :root { --journal-left:max(264px,calc((100vw - 1320px)/2)); }
 }
 @media(max-width:850px) {
- :root { --journal-gutter:110px; --journal-inset:16px; --journal-right:24px; }
- body:before { width:110px; }
+ :root { --journal-gutter:110px; --journal-inset:16px; --journal-left:126px; --journal-right:24px; }
  .side.journal-masthead { align-items:flex-start; }
 }
 @media(max-width:600px) {
- :root { --journal-gutter:24px; --journal-inset:16px; --journal-right:16px; }
- body:before { width:24px; }
- .side.journal-masthead { padding:20px 0 14px; }
+ :root { --journal-gutter:24px; --journal-inset:16px; --journal-left:40px; --journal-right:16px; }
+ body:before { width:24px; background-size:auto 100vh; }
+ .side.journal-masthead { padding:18px 0 12px; }
  main.landing,main.unified-feed,main.single { margin-top:24px; }
  main .post-list > li { grid-template-columns:minmax(0,1fr); gap:5px; }
  main.landing .featured-grid { gap:12px; }
 }
 
-/* Refine against the rendered desktop screenshots, not the legacy layout. */
-:root { --journal-left:clamp(145px,12.7vw,205px); --journal-right:clamp(20px,4vw,64px); --journal-width:1380px; --journal-dot:rgba(82,107,71,.12); }
-[data-theme="dark"] { --journal-dot:rgba(184,196,174,.10); }
-body { background-image:radial-gradient(var(--journal-dot) .45px,transparent .45px); background-size:22px 22px; }
-body:before { width:max(var(--journal-left), min(100vw, max(115vh,950px)/3)); background-size:auto max(115vh,950px); }
-.side.journal-masthead { padding:24px 0 16px; gap:14px; }
 main.landing,main.unified-feed { margin-top:22px; }
 main.landing .hero { margin:0 0 19px; }
 main.landing .hero .bio { max-width:92ch; font-family:var(--font-body); font-size:.86rem; font-style:normal; line-height:1.55; }
@@ -164,7 +185,6 @@ main.landing .featured-card h3 { margin:4px 0 0; font-size:1rem; line-height:1.2
 main.landing .featured-card time { display:block; line-height:1.3; }
 main.landing .featured-card { background:color-mix(in srgb,var(--bg-surface) 60%,var(--bg-body)); }
 .journal-section-heading { margin-bottom:12px; padding-bottom:6px; }
-.journal-browse { margin:0 0 5px; gap:6px 16px; }
 main.landing .recent-posts .post-list { max-width:960px; }
 main.landing .post-list > li,main.unified-feed .post-list > li { padding:11px 0; gap:14px; grid-template-columns:105px minmax(0,1fr); }
 main .post-list > li .post-date { font-size:.7rem; line-height:1.5; }
@@ -176,11 +196,7 @@ main .post-list .item-tag { background:var(--bg-surface); color:var(--text-muted
 main .post-list .microblog { font-size:.88rem; line-height:1.55; font-style:normal; }
 main .recent-posts .pages,main.unified-feed .pages { margin-top:16px; font:.8rem var(--font-sans); }
 @media(min-width:1800px) { :root { --journal-left:max(205px,calc((100vw - 1380px)/2)); } }
-@media(max-width:850px) { :root { --journal-left:126px; --journal-right:24px; } }
 @media(max-width:600px) {
- :root { --journal-left:40px; --journal-right:16px; }
- body:before { width:24px; background-size:auto 100vh; }
- .side.journal-masthead { padding:18px 0 12px; }
  main.landing .featured-card img { height:100%; min-height:72px; }
  main.landing .post-list > li,main.unified-feed .post-list > li { grid-template-columns:minmax(0,1fr); gap:5px; }
 }
@@ -317,7 +333,7 @@ html body .chroma .lntd { background:transparent; }
 
 /* Inline journal topic controls and understated masthead search. */
 .journal-filter-widget [hidden] { display:none !important; }
-.journal-filter-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; margin:0 0 12px; }
+.journal-filter-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; font:.78rem var(--font-sans); }
 .journal-filter-buttons button { appearance:none; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--text-muted); font:inherit; padding:5px 0; cursor:pointer; }
 .journal-filter-buttons button:hover { color:var(--link-color); }
 .journal-filter-buttons button[aria-pressed="true"] { color:var(--text-primary); border-bottom-color:var(--link-color); font-weight:600; }
@@ -325,34 +341,27 @@ html body .chroma .lntd { background:transparent; }
 .journal-filter-status:empty { display:none; }
 .journal-more { appearance:none; background:transparent; border:1px solid var(--journal-line); border-radius:4px; color:var(--link-color); font:.8rem var(--font-sans); padding:8px 12px; margin-top:16px; cursor:pointer; }
 .journal-more:hover { background:var(--bg-surface); }
-.side.journal-masthead pagefind-modal-trigger { display:flex; align-items:center; --pagefind-ui-primary:var(--text-primary); }
-.side.journal-masthead #theme-toggle,
-.side.journal-masthead pagefind-modal-trigger :is(*, #\#):is(*, #\#):is(*, #\#) .pf-trigger-btn,
-.side.journal-masthead :is(*, #\#):is(*, #\#):is(*, #\#) button.pf-trigger-btn {
-  display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; min-width:36px; padding:0; margin:0; border:0; border-radius:4px; background:transparent; color:var(--text-primary); box-shadow:none;
-}
-.side.journal-masthead :is(*, #\#):is(*, #\#):is(*, #\#) button.pf-trigger-btn:hover,
-.side.journal-masthead #theme-toggle:hover { background:var(--bg-surface); color:var(--link-color); }
-.side.journal-masthead :is(*, #\#):is(*, #\#):is(*, #\#) .pf-trigger-icon { background:currentColor; }
 @media(max-width:600px) { .journal-filter-buttons { gap:4px 12px; } }
 
-/* Give both masthead controls identical layout boxes, including the Pagefind host. */
+/* Pagefind raises the specificity of its generated rules with :is(*, #\#). */
 .side.journal-masthead nav ul > li { display:flex; align-items:center; justify-content:center; }
 .side.journal-masthead pagefind-modal-trigger {
   position:static; inset:auto; display:flex; align-items:center; justify-content:center;
   width:36px; height:36px; margin:0; padding:0; flex:none;
+  --pagefind-ui-primary:var(--text-primary);
 }
 .side.journal-masthead #theme-toggle,
 .side.journal-masthead :is(*, #\#):is(*, #\#):is(*, #\#) button.pf-trigger-btn {
   box-sizing:border-box; width:36px; height:36px; min-width:36px; min-height:36px;
   margin:0; padding:0; line-height:1; vertical-align:middle;
   display:inline-flex; align-items:center; justify-content:center;
-  background:transparent; border:0; box-shadow:none;
+  background:transparent; border:0; border-radius:4px; color:var(--text-primary); box-shadow:none;
 }
 .side.journal-masthead #theme-toggle:hover,
 .side.journal-masthead :is(*, #\#):is(*, #\#):is(*, #\#) button.pf-trigger-btn:hover {
-  background:var(--bg-surface);
+  background:var(--bg-surface); color:var(--link-color);
 }
+.side.journal-masthead :is(*, #\#):is(*, #\#):is(*, #\#) .pf-trigger-icon { background:currentColor; }
 .side.journal-masthead .theme-icon { display:block; line-height:1; }
 
 /* Editorial rhythm: keep dates in the margin and put context with the entry. */
@@ -482,7 +491,6 @@ main.archive pagefind-modal-trigger { max-width:100%; }
 .side.journal-masthead .journal-brand .logo:hover,
 .side.journal-masthead .journal-brand .logo svg,
 .sg-brand-logo { background:transparent; border:0; box-shadow:none; }
-@media(min-width:601px) { body:before { width:max(var(--journal-left), calc(max(115vh, 950px) / 3)); } }
 
 /* Scale the trunk to the viewport. The gutter fits the branch spread up to
    a quarter of the page width, cropping only outer twigs on tall tablets. */

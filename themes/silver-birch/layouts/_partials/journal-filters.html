@@ -25,7 +25,7 @@
 {{- end -}}
 <div class="journal-filter-widget" data-journal-filters>
   <div class="journal-filter-bar">
-    <div class="journal-browse journal-filter-buttons" role="group" aria-label="Filter recent journal entries" hidden>
+    <div class="journal-filter-buttons" role="group" aria-label="Filter recent journal entries" hidden>
       <button type="button" data-topic="all" aria-pressed="true">All</button>
       {{ range $topics }}
         <button type="button" data-topic="{{ lower . }}" aria-pressed="false">{{ . }}</button>
@@ -48,5 +48,5 @@
     </template>
   {{ end }}
 </div>
-{{ $js := resources.Get "js/journal-filters.js" | minify | fingerprint }}
-<script defer src="{{ $js.RelPermalink }}"></script>
+{{ $assets := partialCached "journal-resources.html" . }}
+<script defer src="{{ $assets.filtersJS.RelPermalink }}"></script>
