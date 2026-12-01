@@ -84,7 +84,6 @@ main pre:hover { width:auto; }
 .journal-metadata div { flex:1 1 8rem; min-width:0; }
 .journal-metadata dt { color:var(--text-muted); text-transform:uppercase; font-size:.66rem; letter-spacing:.08em; }
 .journal-metadata dd { margin:0; overflow-wrap:anywhere; }
-@media(max-width:1150px) { main .featured-grid {grid-template-columns:repeat(2,minmax(0,1fr));} main .featured-card:nth-child(n+3){display:none;} }
 
 /* Editorial refinements; scoped so specialist maps and galleries retain their layout. */
 .side.journal-masthead { align-items:center; top:auto; left:auto; margin-top:0; margin-bottom:0; }
@@ -456,6 +455,8 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
     --journal-right:24px;
   }
   .side.journal-masthead { align-items:flex-start; }
+  main .featured-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  main .featured-card:nth-child(n+3) { display:none; }
   body:before {
     width:var(--journal-gutter);
     background-size:auto 100vh;
