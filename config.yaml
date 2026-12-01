@@ -87,7 +87,7 @@ mediaTypes:
   text/x-opml:
     suffixes: ["opml"]
 outputFormats:
-  # Home feeds at /feed.xml and /feed.json; section and taxonomy RSS stay at index.xml
+  # Home feeds at /feed.xml and /feed.json; category RSS stays at index.xml
   feedxml:
     mediaType: "application/rss+xml"
     baseName: "feed"
@@ -122,8 +122,18 @@ outputFormats:
 outputs:
   home: ["HTML", "FEEDXML", "MARKDOWN", "FEEDJSON", "LLMS", "LLMSFULL", "SEARCH", "FOLLOWING"]
   page: ["HTML", "MARKDOWN"]
-  # No section RSS (e.g. /blog/index.xml); the only feeds are /feed.xml and /feed.json
+  # No section RSS (e.g. /blog/index.xml)
   section: ["HTML"]
+# Tag listing pages and individual tags only need HTML.
+cascade:
+  - outputs: ["HTML"]
+    _target:
+      kind: taxonomy
+      path: /tags
+  - outputs: ["HTML"]
+    _target:
+      kind: term
+      path: /tags/**
 services:
   rss:
     limit: 10
