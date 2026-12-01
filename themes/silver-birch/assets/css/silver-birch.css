@@ -481,3 +481,13 @@ main.archive pagefind-modal-trigger { max-width:100%; }
 .side.journal-masthead .journal-brand .logo svg,
 .sg-brand-logo { background:transparent; border:0; box-shadow:none; }
 @media(min-width:601px) { body:before { width:max(var(--journal-left), calc(max(115vh, 950px) / 3)); } }
+
+/* Tablet: keep the complete botanical silhouette inside the 126px gutter.
+   The source artwork is 1:3; 110px leaves 16px before the masthead. */
+@media (600px < width <= 850px) {
+  body:before {
+    width:110px;
+    background-size:110px auto;
+    background-repeat:no-repeat;
+  }
+}
