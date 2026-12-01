@@ -8,7 +8,7 @@
   setSeason();
   window.addEventListener('pageshow', setSeason);
 
-  const titleSelector = '.featured-card > a, .post a:has(.post-title), .post-list h4 a';
+  const titleSelector = '.featured-card > a, .post a:has(.post-title), .post-list h4 a, .journal-project-copy h2 a';
   let selectedTitle;
   document.addEventListener('click', event => {
     const link = event.target.closest?.(titleSelector);

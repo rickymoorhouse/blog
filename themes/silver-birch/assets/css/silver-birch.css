@@ -398,6 +398,37 @@ main .post-list .post .journal-external-source {
   max-width:100%; width:fit-content; overflow-wrap:anywhere;
 }
 main .post-list .journal-external-source .journal-icon { flex:0 0 1em; }
+main.journal-projects {
+  box-sizing:border-box;
+  margin:1.5rem var(--journal-right) 0 var(--journal-left);
+  max-width:54rem;
+}
+main.journal-projects h1 { margin:0 0 1rem; }
+.journal-project {
+  display:grid;
+  grid-template-columns:clamp(48px, 12vw, 72px) minmax(0, 1fr);
+  gap:clamp(12px, 3vw, 24px);
+  align-items:start;
+  padding:1.25rem 0;
+  border-top:1px solid var(--journal-line);
+}
+.journal-project-icon { width:100%; height:auto; border-radius:8px; }
+.journal-project-copy { grid-column:2; overflow-wrap:anywhere; }
+.journal-project-copy h2 { font-size:1.25rem; margin:0 0 .4rem; }
+.journal-project-copy h2 a { color:var(--text-primary); text-underline-offset:.18em; }
+.journal-project-copy h2 a:hover { color:var(--link-color); }
+.journal-project-copy p { margin:0 0 .45rem; line-height:1.5; }
+.journal-project-copy .journal-project-date {
+  font: .72rem/1.5 var(--font-mono);
+  color:var(--text-muted);
+}
+.journal-project-copy .journal-project-tech {
+  margin:0;
+  font: .82rem/1.5 var(--font-sans);
+  color:var(--text-secondary);
+}
+.journal-project-tech strong { margin-right:.35em; }
+
 /* Keep the shows index scannable with thumbnails beside the show details. */
 main.shows .photo-image-wrapper {
   display:grid;
