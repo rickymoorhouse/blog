@@ -3,21 +3,6 @@
    Organized by: Variables, Reset, Typography, Layout, Components, Pages, Utils
    ============================================================================= */
 
-/* Keep match text readable against every page accent and result state. */
-pagefind-modal mark {
-  --pf-mark: #172617;
-  background: #e7efd8 !important;
-}
-
-[data-pf-theme="dark"] pagefind-modal mark {
-  background: #293b27 !important;
-  --pf-mark: #f0f6e7;
-}
-
-pagefind-modal .pf-keyboard-key {
-  --pf-text-secondary: #fff;
-}
-
 /* -----------------------------------------------------------------------------
    CSS Custom Properties (Design Tokens)
    -------------------------------------------------------------------------- */
@@ -137,6 +122,26 @@ pagefind-modal .pf-keyboard-key {
   --text-muted: #A8A8A8;
   --link-color: #99ccff;
   --colour-chart: var(--colour-primary-light);
+}
+
+/* Style the dialog with the current theme's surfaces and text colours. */
+pagefind-modal {
+  --pf-background: var(--bg-surface);
+  --pf-text: var(--text-primary);
+  --pf-text-secondary: var(--text-secondary);
+  --pf-text-muted: var(--text-muted);
+  --pf-border: var(--text-muted);
+  --pf-border-focus: var(--link-color);
+  --pf-outline-focus: var(--link-color);
+  --pf-hover: var(--bg-body);
+  --pf-skeleton: var(--bg-code);
+  --pf-skeleton-shine: var(--bg-body);
+  --pf-mark: var(--link-color);
+}
+
+pagefind-modal mark {
+  text-decoration: underline;
+  text-underline-offset: .15em;
 }
 
 /* -----------------------------------------------------------------------------
