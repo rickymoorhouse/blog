@@ -1,17 +1,39 @@
-# Silver Birch (development)
+# Silver Birch
 
-This is an opt-in overlay of the 2026 theme, not a replacement of its specialised templates. Preview using both themes in precedence order:
+Silver Birch is an opt-in Hugo theme layered over the 2026 theme. Hugo loads Silver Birch first and uses 2026 for shared templates, styles and output formats. The production theme is selected in the root `config.yaml`.
 
-    hugo server --theme silver-birch,2026
+## Preview and validate
 
-Keep config.yaml unchanged until validation is complete. Existing sticky posts supply the featured section; existing list-item renderers supply the mixed-format feed.
+```sh
+hugo server --theme silver-birch,2026
+```
 
-Custom article fields are an ordered list:
+For a build with the search index, run the repository build and validation steps from the root with the theme override.
 
-    metadata:
-      - label: Location
-        value: Glen Affric
+```sh
+./scripts/build.sh --theme silver-birch,2026
+python3 scripts/validate.py
+```
 
-Set showMetadata: false to omit the bar. Date is sourced from Hugo. 
+The site’s `/style-guide/` page shows the palette, typography, monogram, icons and article metadata. It also links to the downloadable artwork and favicon.
 
-Before merging: install the approved transparent birch WebP at themes/silver-birch/assets/images/birch.webp (and publish it via Hugo Pipes); run the existing build and validation, compare URLs/feeds and review responsive pages, maps and dark mode. This initial overlay has not been build-tested.
+## Theme resources
+
+- `layouts/_partials/journal-resources.html` resolves and fingerprints the base and theme stylesheets, birch artwork, adaptive favicon and page scripts. The head, topic filters and style guide share this partial.
+- `assets/css/silver-birch.css` contains the journal palette, responsive frame and component overrides. It loads after the 2026 stylesheet. At tablet widths above 600px through 850px, the artwork scales to the viewport height and sits in a responsive gutter.
+- `assets/images/birch.webp` is the transparent botanical artwork. The inline monogram is in `layouts/_partials/journal-logo.html`, and the adaptive favicon is in `assets/images/silver-birch-icon.svg`.
+- `layouts/_partials/journal-icon.html` defines the SVG icons used in entries, metadata and the style guide.
+
+## Content
+
+Sticky posts supply the homepage’s featured cards. The recent feed uses the existing list-item renderers, with topic filters and a link to the full stream.
+
+Custom article metadata is an ordered list in front matter. Hugo supplies the date.
+
+```yaml
+metadata:
+  - label: Location
+    value: Glen Affric
+```
+
+Set `showMetadata: false` to hide the metadata bar.

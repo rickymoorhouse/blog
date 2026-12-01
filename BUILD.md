@@ -26,6 +26,14 @@ The equivalent direct command is:
 ./scripts/build.sh
 ```
 
+For an opt-in Silver Birch build, pass the theme order to Hugo through the build script.
+
+```sh
+./scripts/build.sh --theme silver-birch,2026
+```
+
+See the [Silver Birch theme guide](themes/silver-birch/README.md) for preview and validation details.
+
 ## Blogroll
 
 `data/blogroll.yaml` drives `/blogroll/` and `/.well-known/following.opml`. Import feed reader OPML exports (several at once is fine) with:

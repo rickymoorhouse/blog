@@ -26,7 +26,8 @@ cd "$ROOT_DIR"
     --gc \
     --minify \
     --cleanDestinationDir \
-    --printPathWarnings
+    --printPathWarnings \
+    "$@"
 
 mkdir -p public/.well-known
 cp public/about/index.md public/.well-known/about.md

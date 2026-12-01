@@ -1,10 +1,5 @@
-{{ $css := resources.Get "css/main.css" | minify | fingerprint }}
-<link rel="stylesheet" href="{{ $css.RelPermalink }}" media="all">
-{{ $birch := resources.Get "css/silver-birch.css" | minify | fingerprint }}
-<link rel="stylesheet" href="{{ $birch.RelPermalink }}" media="all">
+{{ $assets := partialCached "journal-resources.html" . }}
+<link rel="stylesheet" href="{{ $assets.baseCSS.RelPermalink }}" media="all">
+<link rel="stylesheet" href="{{ $assets.themeCSS.RelPermalink }}" media="all">
 {{ range .Site.Params.css }}<link rel="stylesheet" href="{{ . | relURL }}">{{ end }}
-
-{{ with resources.Get "images/birch.webp" }}
-  {{ $art := . | fingerprint }}
-  <style>:root{--journal-birch:url("{{ $art.RelPermalink | safeCSS }}")}</style>
-{{ end }}
+<style>:root{--journal-birch:url("{{ $assets.birch.RelPermalink | safeCSS }}")}</style>

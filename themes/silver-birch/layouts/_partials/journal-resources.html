@@ -1,0 +1,9 @@
+{{- /* Keep Hugo Pipes paths and transformations shared by the pages and style guide. */ -}}
+{{- return (dict
+  "baseCSS" (resources.Get "css/main.css" | minify | fingerprint)
+  "themeCSS" (resources.Get "css/silver-birch.css" | minify | fingerprint)
+  "birch" (resources.Get "images/birch.webp" | fingerprint)
+  "favicon" (resources.Get "images/silver-birch-icon.svg" | fingerprint)
+  "filtersJS" (resources.Get "js/journal-filters.js" | minify | fingerprint)
+  "styleGuideJS" (resources.Get "js/style-guide.js" | minify | fingerprint)
+) -}}

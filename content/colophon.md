@@ -7,15 +7,21 @@ This site is primarily written for myself with notes on things that interest me 
 
 ## Technology
 
-This site is built using [Hugo](https://gohugo.io) and custom scripts through Github Actions.  It is hosted on [BunnyCDN](https://bunny.net/). [More details on how the blog is built](/projects/blog).  For analytics I use [Umami](https://umami.is).
+This site is built using [Hugo](https://gohugo.io) and custom scripts through GitHub Actions.  It is hosted on [BunnyCDN](https://bunny.net/). [More details on how the blog is built](/projects/blog).  For analytics I use [Umami](https://umami.is).
 
-## Typography
+## Silver Birch
 
-The font families used are based on [Modern Font Stacks](https://modernfontstacks.com/) from which I use the *Industrial* stack for headings and *Transitional* for body content.For additional elements I use `system-ui`
+Silver Birch is an alternate theme for the journal. Birch artwork runs along the left-hand margin and the original monogram takes its colour from the page. The light palette uses ivory {{< swatch colour="#f8f6ef" >}} and a moss-green link colour {{< swatch colour="#405c37" >}}. In dark mode those become {{< swatch colour="#202720" >}} and {{< swatch colour="#c0d4ae" >}}.
 
-## Colours
+I use the Transitional stack from [Modern Font Stacks](https://modernfontstacks.com/) for both headings and body text in Silver Birch, with system sans-serif and monospace for navigation and metadata. The [style guide](/style-guide/) shows the palette, type, icons and artwork. [Pagefind](https://pagefind.app/) provides search.
 
-The primary colour for the blog is forest green {{< swatch colour="#006646" >}} - in addition to this I use a variety of colours from my colour pallet:  
+## 2026 theme typography
+
+The font families used are based on [Modern Font Stacks](https://modernfontstacks.com/) from which I use the *Industrial* stack for headings and *Transitional* for body content. For additional elements I use `system-ui`
+
+## 2026 theme colours
+
+The 2026 theme uses forest green {{< swatch colour="#006646" >}} as its primary colour, alongside the shades below.
 
 {{< swatch colour="#8FA998" >}}
 {{< swatch colour="#7FC5B4" >}}
