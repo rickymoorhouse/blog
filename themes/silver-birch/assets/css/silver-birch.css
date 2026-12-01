@@ -58,7 +58,7 @@ main.landing .featured-card a { height:100%; }
 .journal-feature-placeholder { height:86px; display:grid; place-items:center; background:linear-gradient(125deg,#34493b,#64765b); color:#fff; font: .75rem var(--font-mono); text-transform:uppercase; letter-spacing:.2em; }
 .journal-section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; margin:0 0 .85rem; padding-bottom:.4rem; }
 .journal-section-heading h2 { margin:0; font-size:1.35rem; }
-.journal-section-heading span,.journal-section-heading a { font:.68rem var(--font-mono); text-transform:uppercase; }
+.journal-section-heading span,.journal-all-entries { font:.68rem var(--font-mono); text-transform:uppercase; }
 .journal-browse { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin:.5rem 0 1rem; font:.78rem var(--font-sans); }
 .journal-browse a { text-decoration:none; }
 main .recent-posts { margin:0; padding:0; }
@@ -124,7 +124,7 @@ main.landing .hero { margin:0 0 24px; }
 main.landing .hero .bio { margin:0; padding:0; line-height:1.6; }
 main.landing .featured { margin:0 0 26px; }
 main.landing .featured-grid { max-width:none; gap:16px; }
-main.landing .recent-posts { margin:0; }
+main.landing .recent-posts { margin:0; padding-top:2.75rem; }
 main.landing .recent-posts .post-list { max-width:880px; }
 main .post-list > li { grid-template-columns:100px minmax(0,1fr); gap:20px; padding:17px 0; }
 main.single article.h-entry > .e-content > :is(p,h2,h3,h4,ul,ol) { margin-left:0; margin-right:0; }
@@ -362,7 +362,9 @@ main.unified-feed .post-list > li {
   padding:24px 0; gap:20px;
 }
 main.landing .journal-filter-widget .post-list { border-top:1px solid var(--journal-line); }
-.journal-filter-buttons { margin-bottom:20px; }
+.journal-filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-bottom:20px; }
+.journal-filter-bar .journal-filter-buttons { flex:1; margin:0; }
+.journal-all-entries { margin-inline-start:auto; white-space:nowrap; }
 .journal-entry-kicker {
   display:flex; flex-wrap:wrap; align-items:center; gap:.4em;
   color:var(--text-muted); font:.69rem/1.5 var(--font-sans);

@@ -24,11 +24,14 @@
   {{- end -}}
 {{- end -}}
 <div class="journal-filter-widget" data-journal-filters>
-  <div class="journal-browse journal-filter-buttons" role="group" aria-label="Filter recent journal entries" hidden>
-    <button type="button" data-topic="all" aria-pressed="true">All</button>
-    {{ range $topics }}
-      <button type="button" data-topic="{{ lower . }}" aria-pressed="false">{{ . }}</button>
-    {{ end }}
+  <div class="journal-filter-bar">
+    <div class="journal-browse journal-filter-buttons" role="group" aria-label="Filter recent journal entries" hidden>
+      <button type="button" data-topic="all" aria-pressed="true">All</button>
+      {{ range $topics }}
+        <button type="button" data-topic="{{ lower . }}" aria-pressed="false">{{ . }}</button>
+      {{ end }}
+    </div>
+    <a href="/stream/" class="journal-all-entries">All entries →</a>
   </div>
   <p class="journal-filter-status" role="status" aria-live="polite"></p>
   <div data-journal-all>
