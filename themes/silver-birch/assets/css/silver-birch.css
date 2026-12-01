@@ -499,3 +499,10 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
   .side.journal-masthead .journal-brand .logo svg { width:26px; height:26px; }
   .side.journal-masthead .journal-brand #sitetitle { font-size:clamp(1rem,4vw,1.3rem); }
 }
+
+/* Only the selected title animates across documents. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation:auto; }
+  :root { view-transition-name:none; }
+  ::view-transition-group(journal-post-title) { animation-duration:240ms; }
+}
