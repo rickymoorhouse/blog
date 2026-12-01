@@ -1,0 +1,26 @@
+{{ partial "header" . }}
+<main class="projects journal-projects">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  <div class="journal-project-list">
+    {{ range (.Paginator 12).Pages }}
+      <article class="journal-project">
+        {{ $page := . }}
+        {{ with .Params.featured }}
+          {{ with $page.Resources.GetMatch . }}
+            {{ $icon := .Fit "144x144" }}
+            <img class="journal-project-icon" src="{{ $icon.RelPermalink }}" width="{{ $icon.Width }}" height="{{ $icon.Height }}" alt="">
+          {{ end }}
+        {{ end }}
+        <div class="journal-project-copy">
+          <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+          {{ with .Description }}<p>{{ . }}</p>{{ end }}
+          <p class="journal-project-date">Updated <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "2 Jan 2006" }}</time></p>
+          {{ with .Params.technology }}<p class="journal-project-tech"><strong>Technology</strong> {{ . }}</p>{{ end }}
+        </div>
+      </article>
+    {{ end }}
+  </div>
+  {{ partial "paginator" . }}
+</main>
+{{ partial "footer" . }}
