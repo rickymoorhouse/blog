@@ -1135,7 +1135,7 @@ main.archive pagefind-modal-trigger {
 
 .archive :is(*,#\#):is(*,#\#):is(*,#\#) .pf-trigger-btn {
 border: 1px solid var(--colour-primary);
-margin-left: var(--space-md);
+margin-left: var(--archive-search-offset, var(--space-md));
 }
 .archive :is(*, #\#):is(*, #\#):is(*, #\#) .pf-trigger-btn {
   background: var(--colour-bg-code);
