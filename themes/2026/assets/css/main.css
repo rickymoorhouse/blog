@@ -130,7 +130,7 @@ pagefind-modal {
   --pf-text: var(--text-primary);
   --pf-text-secondary: var(--text-secondary);
   --pf-text-muted: var(--text-muted);
-  --pf-border: var(--text-muted);
+  --pf-border: var(--journal-line, var(--text-muted));
   --pf-border-focus: var(--link-color);
   --pf-outline-focus: var(--link-color);
   --pf-hover: var(--bg-body);
