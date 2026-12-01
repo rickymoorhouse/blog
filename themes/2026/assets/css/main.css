@@ -1121,6 +1121,7 @@ main.archive pagefind-modal-trigger {
     font-size: var(--text-2xs);
     margin-left: var(--space-md);
     padding-left: var(--space-xs);
+    padding-right: var(--archive-count-width, 0);
     background: var(--colour-seafoam);
     color: black;
     align-content: right;

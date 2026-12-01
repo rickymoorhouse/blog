@@ -75,6 +75,8 @@ test('persists the theme selection across pages and reloads', async ({ page }) =
   await openPage(page, walk);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('#map polyline')).toHaveAttribute('stroke', '#b3c99a');
+  await expect(page.locator('#map')).toHaveAttribute('data-fitted-points', /^[1-9]\d+$/);
+  await expect(page.locator('#map')).toHaveAttribute('data-route-padding', '24');
   await page.getByRole('button', { name: 'Switch to light mode' }).click();
   await expect(page.locator('#map polyline')).toHaveAttribute('stroke', '#526b47');
   await page.reload();
@@ -88,4 +90,13 @@ test('finds an indexed article in Pagefind', async ({ page }) => {
   const result = page.getByRole('list', { name: 'Search results' })
     .getByRole('link', { name: 'From Architect to Product Manager' });
   await expect(result).toHaveAttribute('href', '/blog/2026/from-architect-to-product-manager/');
+});
+
+test('archive fits tablet columns and links to a published tag', async ({ page, request }) => {
+  await page.setViewportSize({ width: 601, height: 900 });
+  await openPage(page, '/archive/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(601);
+  const tag = await page.locator('.tags-list a').first().getAttribute('href');
+  expect(tag).toMatch(/^\/tags\/[^/]+\/$/);
+  expect((await request.get(tag)).ok()).toBeTruthy();
 });

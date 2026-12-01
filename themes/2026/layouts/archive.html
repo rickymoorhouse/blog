@@ -12,7 +12,7 @@
                     {{ range $group := $pages.GroupByDate "2006" }}{{ if gt $group.Key 1981}}
                     <li>
                         <a href="{{ $.Site.BaseURL }}blog/{{ $group.Key }}/">{{ $group.Key }}</a>
-                        <span class="count" style="padding-right: calc({{ (len $group.Pages) }} * 2pt);">{{ len $group.Pages }}</span>
+                        <span class="count" style="--archive-count-width: calc({{ (len $group.Pages) }} * 2pt);">{{ len $group.Pages }}</span>
                     </li>
                     {{ end }}{{ end }}
                 </ul>
@@ -21,11 +21,11 @@
             <div class="archive-section">
                 <h2>Tags</h2>
                 <ul class="archive-list tags-list">
-                    {{ range $name, $taxonomy := .Site.Taxonomies.tags.ByCount | first 50 }}
+                    {{ range $taxonomy := .Site.Taxonomies.tags.ByCount | first 50 }}
                     {{ if gt $taxonomy.Count 1 }}
                     <li>
-                        <a href="{{ $.Site.BaseURL }}tags/{{ $name | urlize }}/">{{ $taxonomy.Name }}</a>
-                        <span class="count" style="padding-right: min(calc({{ $taxonomy.Count }} * 2pt), 35pt);">{{ $taxonomy.Count }}</span>
+                        <a href="{{ $taxonomy.Page.RelPermalink }}">{{ $taxonomy.Name }}</a>
+                        <span class="count" style="--archive-count-width: min(calc({{ $taxonomy.Count }} * 2pt), 35pt);">{{ $taxonomy.Count }}</span>
                     </li>
                     {{ end }}
                     {{ end }}

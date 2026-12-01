@@ -90,13 +90,14 @@
           color: inherit;
         }
   </style>
-    <main class="site journal-travel-map" aria-label="{{ .Title }}">
+    <main class="site journal-travel-map" aria-labelledby="travel-title">
       <div class="site-content" id="map">
         <span class="mapbox-maplogo"></span>
       </div>
 
       <!-- site-content -->
         <div class="map-page-content">
+        <h1 id="travel-title">{{ .Title }}</h1>
         {{ .Content }}
           <!-- Map layer controls -->
           <div class="map-controls">
