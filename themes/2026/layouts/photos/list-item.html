@@ -10,7 +10,7 @@
         {{ if eq "single" $number }}<a class="glightbox" href="{{ .Permalink }}">{{ else }}<a href="{{ $.RelPermalink }}">{{ end }}
           {{ $image := .Fill "560x350 Center" }}
           <div class="photo-image-wrapper">
-            <img src="{{ $image.Permalink }}" class="featured-image" />
+            <img src="{{ $image.Permalink }}" class="featured-image" alt="" />
             <div class="photo-overlay"><p>{{ $.Title }}</p></div>
           </div>
         </a>

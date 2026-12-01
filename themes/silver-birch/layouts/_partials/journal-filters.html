@@ -23,12 +23,17 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
+<script>document.documentElement.classList.add("journal-filters-enabled");</script>
 <div class="journal-filter-widget" data-journal-filters>
   <div class="journal-filter-bar">
     <div class="journal-filter-buttons" role="group" aria-label="Filter recent journal entries" hidden>
       <button type="button" data-topic="all" aria-pressed="true">All</button>
       {{ range $topics }}
-        <button type="button" data-topic="{{ lower . }}" aria-pressed="false">{{ . }}</button>
+        {{ $topic := lower . }}
+        {{ $entries := slice }}
+        {{ range (index $groups .) }}{{ $entries = $entries | append (.Render "list-item") }}{{ end }}
+        {{ $fragment := resources.FromString (printf "journal-topics/%s.html" $topic) (delimit $entries "\n") | minify | fingerprint }}
+        <button type="button" data-topic="{{ $topic }}" data-topic-source="{{ $fragment.RelPermalink }}" aria-pressed="false">{{ . }}</button>
       {{ end }}
     </div>
     <a href="/stream/" class="journal-all-entries">All entries →</a>
@@ -42,11 +47,6 @@
   </div>
   <ul class="post-list h-feed" data-journal-results hidden></ul>
   <button type="button" class="journal-more" data-journal-more hidden>Show more entries</button>
-  {{ range $topics }}
-    <template data-journal-topic="{{ lower . }}">
-      {{ range (index $groups .) }}{{ .Render "list-item" }}{{ end }}
-    </template>
-  {{ end }}
 </div>
 {{ $assets := partialCached "journal-resources.html" . }}
 <script defer src="{{ $assets.filtersJS.RelPermalink }}"></script>

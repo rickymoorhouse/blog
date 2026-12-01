@@ -27,17 +27,3 @@
     </a>
     {{ end }}  
 {{ end }}
-    {{ with .Resources.ByType "image" }}
-      {{ range (after 1  .) }}
-        {{ if reflect.IsImageResourceWithMeta . }}
-          {{ with .Meta }}
-            {{ with .Exif }}
-            {{ if (.Tags.ImageDescription) }}
-            {{ $title = .Tags.ImageDescription}}
-            {{ end }}
-          {{ end }}
-          {{ end }}
-        {{ end}}  
-        <a class="glightbox" data-title="{{ $title }}" href="{{ .RelPermalink }}"></a>
-      {{ end }}
-    {{ end }}
