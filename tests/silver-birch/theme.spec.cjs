@@ -112,3 +112,13 @@ test('keeps the desktop birch inside the masthead gutter at 851px', async ({ pag
   const artworkWidth = await page.evaluate(() => parseFloat(getComputedStyle(document.body, '::before').width));
   expect(artworkWidth).toBeLessThanOrEqual(logo.x);
 });
+
+test('shows two featured cards only at tablet widths', async ({ page }) => {
+  await openPage(page, '/');
+  const cards = page.locator('.featured-grid .featured-card:visible');
+  for (const [width, count] of [[390, 3], [600, 3], [601, 2], [850, 2], [851, 3], [1024, 3], [1440, 3]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(cards).toHaveCount(count);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
