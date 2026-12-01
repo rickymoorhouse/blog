@@ -1,0 +1,22 @@
+{
+  "walking": {
+    "label": "Walking route",
+    "light": "#526b47",
+    "dark": "#b3c99a"
+  },
+  "flights": {
+    "label": "Flight routes",
+    "light": "#657e72",
+    "dark": "#a4c1b0"
+  },
+  "places": {
+    "label": "Visited places",
+    "light": "#a48142",
+    "dark": "#dfbc75"
+  },
+  "markerOutline": {
+    "label": "Marker outline",
+    "light": "#f8f6ef",
+    "dark": "#202720"
+  }
+}

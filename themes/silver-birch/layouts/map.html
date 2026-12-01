@@ -1,3 +1,4 @@
+{{ $overlays := hugo.Data.silverBirch.mapOverlays }}
 {{ partial "header" . }}
   {{ partial "mapbox-assets" . }}
   <style>
@@ -55,7 +56,7 @@
           width: 16px;
           height: 16px;
           border-radius: 50%;
-          background: #657e72;
+          background: {{ $overlays.flights.light | safeCSS }};
           cursor: pointer;
           pointer-events: auto;
           margin-top: -6px;
@@ -65,7 +66,7 @@
           width: 16px;
           height: 16px;
           border-radius: 50%;
-          background: #657e72;
+          background: {{ $overlays.flights.light | safeCSS }};
           cursor: pointer;
           pointer-events: auto;
           border: none;
@@ -162,9 +163,9 @@ var allYears = new Set();
 map.on('style.load', function() {
   const dark = document.documentElement.dataset.theme === 'dark';
   if (!map.getSource('points')) map.addSource('points',{type:'geojson',data:allPlacesData || '{{ .Params.geojson }}',cluster:false});
-  if (!map.getLayer('points')) map.addLayer({id:'points',type:'circle',source:'points',layout:{visibility:document.getElementById('toggle-places').checked?'visible':'none'},paint:{'circle-color':dark?'#dfbc75':'#a48142','circle-radius':4,'circle-emissive-strength':1,'circle-stroke-width':1,'circle-stroke-color':dark?'#202720':'#f8f6ef'}});
+  if (!map.getLayer('points')) map.addLayer({id:'points',type:'circle',source:'points',layout:{visibility:document.getElementById('toggle-places').checked?'visible':'none'},paint:{'circle-color':dark?{{ $overlays.places.dark }}:{{ $overlays.places.light }},'circle-radius':4,'circle-emissive-strength':1,'circle-stroke-width':1,'circle-stroke-color':dark?{{ $overlays.markerOutline.dark }}:{{ $overlays.markerOutline.light }}}});
   if (!map.getSource('flights')) map.addSource('flights',{type:'geojson',data:allFlightData || '/flights.json'});
-  if (!map.getLayer('flight-routes')) map.addLayer({id:'flight-routes',type:'line',source:'flights',layout:{'line-join':'round','line-cap':'round',visibility:document.getElementById('toggle-flights').checked?'visible':'none'},paint:{'line-color':dark?'#a4c1b0':'#657e72','line-width':1.6,'line-emissive-strength':1,'line-opacity':.85,'line-dasharray':[2,2]}});
+  if (!map.getLayer('flight-routes')) map.addLayer({id:'flight-routes',type:'line',source:'flights',layout:{'line-join':'round','line-cap':'round',visibility:document.getElementById('toggle-flights').checked?'visible':'none'},paint:{'line-color':dark?{{ $overlays.flights.dark }}:{{ $overlays.flights.light }},'line-width':1.6,'line-emissive-strength':1,'line-opacity':.85,'line-dasharray':[2,2]}});
 });
 map.on('load', function() {
   // Load all flight data and populate year filter
