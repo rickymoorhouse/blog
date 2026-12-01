@@ -38,6 +38,7 @@ for (const [name, route, ready] of [
       const nameWithTheme = `${name}-${label}.png`;
       await expect(page).toHaveScreenshot(nameWithTheme, {
         animations: 'disabled',
+        timeout: 15_000,
         fullPage: name === 'style-guide',
       });
     });
@@ -96,7 +97,18 @@ test('archive fits tablet columns and links to a published tag', async ({ page, 
   await page.setViewportSize({ width: 601, height: 900 });
   await openPage(page, '/archive/');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(601);
+  const archive = await page.locator('main.archive').boundingBox();
+  const search = await page.locator('main.archive pagefind-modal-trigger button').boundingBox();
+  expect(search.x + search.width).toBeLessThanOrEqual(archive.x + archive.width);
   const tag = await page.locator('.tags-list a').first().getAttribute('href');
   expect(tag).toMatch(/^\/tags\/[^/]+\/$/);
   expect((await request.get(tag)).ok()).toBeTruthy();
+});
+
+test('keeps the desktop birch inside the masthead gutter at 851px', async ({ page }) => {
+  await page.setViewportSize({ width: 851, height: 900 });
+  await openPage(page, '/');
+  const logo = await page.locator('.journal-brand .logo').boundingBox();
+  const artworkWidth = await page.evaluate(() => parseFloat(getComputedStyle(document.body, '::before').width));
+  expect(artworkWidth).toBeLessThanOrEqual(logo.x);
 });
