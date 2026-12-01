@@ -4,18 +4,30 @@ Silver Birch is an opt-in Hugo theme layered over the 2026 theme. Hugo loads Sil
 
 ## Preview and validate
 
-```sh
-hugo server --theme silver-birch,2026
-```
-
-For a build with the search index, run the repository build and validation steps from the root with the theme override.
+Run the full preview from the repository root.
 
 ```sh
-./scripts/build.sh --theme silver-birch,2026
-python3 scripts/validate.py
+mise run preview-birch
 ```
+
+Open http://localhost:1314/. The preview includes Pagefind and generated flight routes. It writes to `.preview/silver-birch/`. Use `BIRCH_PORT=1316` if the default port is busy. For live reload while editing templates and CSS, use `hugo server --theme silver-birch,2026 --port 1314`.
 
 The site’s `/style-guide/` page shows the palette, typography, monogram, icons and article metadata. It also links to the downloadable artwork, adaptive SVG favicon and raster icons.
+
+## Browser checks
+
+```sh
+npm ci --prefix tests/silver-birch
+npm --prefix tests/silver-birch exec playwright -- install chromium
+npm --prefix tests/silver-birch test -- --update-snapshots
+npm --prefix tests/silver-birch test
+```
+
+Capture references before editing, then run the final command to compare changes. References live in `.preview/birch-snapshots/` and the HTML report is in `tests/silver-birch/playwright-report/`. Close any preview on port 1314, or set `BIRCH_TEST_URL=http://localhost:1314` to use it directly.
+
+The suite covers the homepage, a metadata-bearing article, the Selborne walk and the style guide on desktop and mobile in daylight and dusk. The walk uses a local route fixture. Review live Mapbox tiles and controls on the Selborne walk and `/map/` in the full preview.
+
+The **Silver Birch review** workflow checks canonical URLs and home feeds against 2026. It uploads a `silver-birch-review` artifact with the browser report and screenshots. Visual differences are advisory. The workflow compares with the PR base or the previous commit on pushes and captures current screenshots when a reference is unavailable.
 
 ## Theme resources
 

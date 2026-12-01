@@ -24,3 +24,7 @@ run = "python3 scripts/check_blogroll.py"
 [tasks."pre-commit-install"]
 description = "Install pre-commit hook for site validation"
 run = "git config core.hooksPath .githooks && chmod +x .githooks/pre-commit"
+
+[tasks.preview-birch]
+description = "Build and serve the Silver Birch preview"
+run = "bash scripts/preview-birch.sh"

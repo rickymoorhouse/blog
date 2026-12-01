@@ -1,0 +1,96 @@
+name: Silver Birch review
+
+on:
+  pull_request:
+  push:
+    branches: [main, feature/silver-birch-theme]
+
+permissions:
+  contents: read
+
+jobs:
+  silver-birch:
+    runs-on: ubuntu-24.04
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@main
+        with:
+          args: install
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Pagefind
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/CloudCannon/pagefind/releases/download/v1.5.2/pagefind-v1.5.2-x86_64-unknown-linux-musl.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP" pagefind
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Install the pinned browser
+        run: |
+          npm ci --prefix tests/silver-birch
+          npm --prefix tests/silver-birch exec playwright -- install --with-deps chromium
+      - name: Compare canonical URLs and feeds
+        run: |
+          bash scripts/preview-birch.sh --build-only
+          SITE_DESTINATION="$PWD/.preview/2026" HUGO_RESOURCEDIR="$PWD/.preview/legacy-resources" \
+            HUGO_CACHEDIR="$PWD/.preview/cache" ./scripts/build.sh --baseURL http://localhost:1314/ --noBuildLock
+          python3 scripts/compare-birch.py .preview/2026 .preview/silver-birch
+      - name: Check interactions and assets
+        run: npm --prefix tests/silver-birch test -- --grep-invert @visual
+      - name: Capture reference screenshots from the comparison revision
+        id: reference
+        continue-on-error: true
+        run: |
+          if ! git cat-file -e "$BASE_SHA:themes/silver-birch/theme.toml" 2>/dev/null; then
+            echo 'No Silver Birch reference in the comparison revision. This run will capture the current theme.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git worktree add --detach "$RUNNER_TEMP/birch-base" "$BASE_SHA"
+          baseline="$RUNNER_TEMP/birch-reference"
+          hugo --source "$RUNNER_TEMP/birch-base" --theme silver-birch,2026 \
+            --destination "$baseline" --baseURL http://localhost:1315/ --minify --noBuildLock
+          (cd "$RUNNER_TEMP/birch-base" && pagefind --site "$baseline")
+          python3 scripts/serve-preview.py 1315 "$baseline" &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://localhost:1315/ > /dev/null
+          BIRCH_TEST_URL=http://localhost:1315 \
+            npm --prefix tests/silver-birch test -- --grep @visual --update-snapshots
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - name: Capture screenshots and report visual differences
+        id: visual
+        continue-on-error: true
+        env:
+          REFERENCE_READY: ${{ steps.reference.outputs.ready }}
+        run: |
+          if [[ "$REFERENCE_READY" == true ]]; then
+            npm --prefix tests/silver-birch test -- --grep @visual --update-snapshots=none
+          else
+            npm --prefix tests/silver-birch test -- --grep @visual --update-snapshots
+          fi
+      - name: Summarize the screenshot review
+        if: always()
+        env:
+          REFERENCE_OUTCOME: ${{ steps.reference.outcome }}
+          VISUAL_OUTCOME: ${{ steps.visual.outcome }}
+        run: |
+          if [[ "$REFERENCE_OUTCOME" == failure ]]; then
+            echo 'Reference capture failed. See its log for details. The review uses screenshots from the current revision.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ "$VISUAL_OUTCOME" == failure ]]; then
+            echo 'Visual checks reported differences or capture errors. Open the Playwright report in the silver-birch-review artifact.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload Silver Birch review
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: silver-birch-review
+          path: |
+            .preview/birch-snapshots/
+            tests/silver-birch/playwright-report/
+            tests/silver-birch/test-results/
+          include-hidden-files: true

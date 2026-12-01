@@ -1,4 +1,7 @@
 public/
+/.preview/
+/tests/silver-birch/test-results/
+/tests/silver-birch/playwright-report/
 .DS_Store
 resources/_gen/
 themes/ricky-new
@@ -6,6 +9,7 @@ mb/
 .hugo_build.lock
 node_modules/
 package-lock.json
+!/tests/silver-birch/package-lock.json
 .kilo/
 .opencode/
 # Audio versions of posts (scripts/audio)
