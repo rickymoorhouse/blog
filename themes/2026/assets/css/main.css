@@ -3,6 +3,21 @@
    Organized by: Variables, Reset, Typography, Layout, Components, Pages, Utils
    ============================================================================= */
 
+/* Keep match text readable against every page accent and result state. */
+pagefind-modal mark {
+  --pf-mark: #172617;
+  background: #e7efd8 !important;
+}
+
+[data-pf-theme="dark"] pagefind-modal mark {
+  background: #293b27 !important;
+  --pf-mark: #f0f6e7;
+}
+
+pagefind-modal .pf-keyboard-key {
+  --pf-text-secondary: #fff;
+}
+
 /* -----------------------------------------------------------------------------
    CSS Custom Properties (Design Tokens)
    -------------------------------------------------------------------------- */
@@ -96,7 +111,6 @@
   --pf-text: #ffffff !important;
   --pf-text-muted: rgba(255,255,255,0.9) !important;
   --pf-text-secondary: rgba(255,255,255,0.9) !important;
-  --pf-mark: #99ccff !important;
   --pf-hover: rgba(255,255,255,0.1) !important;
   --pf-outline-focus: #99ccff !important;
   --pf-font: var(--font-sans) !important;

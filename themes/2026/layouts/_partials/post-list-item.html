@@ -4,7 +4,7 @@
     <span class="item-tag category">{{ $category | lower }}</span>
   </div>
   <a property="author" style="display: none;" typeof="Person" href="https://rickymoorhouse.uk/#Person" url="https://rickymoorhouse.uk/"><span property="name">Ricky Moorhouse</span></a>
-  {{ if .Resources.ByType "image" }}{{ if .Params.featured }}{{ with .Resources.Match .Params.featured }}{{ range first 1 . }}<img property="image" style="display: none" src="{{ .Permalink }}"/>{{ end }}{{ end }}{{ end }}{{ end }}
+  {{ if .Resources.ByType "image" }}{{ if .Params.featured }}{{ with .Resources.Match .Params.featured }}{{ range first 1 . }}<img property="image" style="display: none" alt="" src="{{ .Permalink }}"/>{{ end }}{{ end }}{{ end }}{{ end }}
   <div class="post">
     {{ if .Params.link }}
     <a class="u-url external" property="url" href="{{ .Params.link }}">

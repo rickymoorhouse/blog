@@ -2,4 +2,4 @@
 <link rel="stylesheet" href="{{ $assets.baseCSS.RelPermalink }}" media="all">
 <link rel="stylesheet" href="{{ $assets.themeCSS.RelPermalink }}" media="all">
 {{ range .Site.Params.css }}<link rel="stylesheet" href="{{ . | relURL }}">{{ end }}
-<style>:root{--journal-birch:url("{{ $assets.birch.RelPermalink | safeCSS }}")}</style>
+<style>:root{--journal-birch:url("{{ $assets.birch.RelPermalink | safeCSS }}")}@media(max-width:600px){:root{--journal-birch:url("{{ $assets.birchMobile.RelPermalink | safeCSS }}")}}</style>
