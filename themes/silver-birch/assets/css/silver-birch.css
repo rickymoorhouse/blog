@@ -598,6 +598,22 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
   .side.journal-masthead .journal-brand #sitetitle { font-size:clamp(.86rem,4vw,1.3rem); }
 }
 
+/* Linked articles keep their own rows, with a single label for consecutive entries. */
+main :is(.post-list,.journal-filter-widget .post-list) > li.journal-elsewhere { padding:10px 0; row-gap:3px; }
+main .post-list:not([data-journal-results]) > .journal-elsewhere:has(+ .journal-elsewhere) {
+  border-bottom:0; padding-bottom:4px;
+}
+main .post-list:not([data-journal-results]) > .journal-elsewhere + .journal-elsewhere { padding-top:4px; }
+main .post-list:not([data-journal-results]) > .journal-elsewhere + .journal-elsewhere .journal-elsewhere-label,
+.journal-filter-widget:has([data-topic="elsewhere"][aria-pressed="true"]) [data-journal-results] .journal-elsewhere-label { display:none; }
+.journal-elsewhere-label,.journal-elsewhere-publication {
+  display:block; color:var(--text-muted); font:.73rem/1.4 var(--font-sans);
+}
+.journal-elsewhere-label { margin-bottom:3px; text-transform:uppercase; letter-spacing:.045em; }
+main .post-list > .journal-elsewhere .post > a,
+main .post-list > .journal-elsewhere .post-title { font:500 .9rem/1.4 var(--font-sans); }
+main .post-list > .journal-elsewhere .post > a::before { content:none; }
+
 /* Only the selected title animates across documents. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation:auto; }
