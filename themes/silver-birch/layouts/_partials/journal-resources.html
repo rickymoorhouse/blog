@@ -3,7 +3,7 @@
 {{- $seasons := dict -}}
 {{- range slice "spring" "summer" "autumn" "winter" -}}
   {{- $image := resources.Get (printf "images/birch-%s.webp" .) -}}
-  {{- $seasons = merge $seasons (dict . (dict "desktop" ($image | fingerprint) "mobile" ($image.Resize "336x webp q67" | fingerprint))) -}}
+  {{- $seasons = merge $seasons (dict . (dict "desktop" ($image | fingerprint) "mobile" ($image.Resize "336x webp q67" | fingerprint) "twig" (resources.Get (printf "images/twig-%s.webp" .) | fingerprint))) -}}
 {{- end -}}
 {{- return (dict
   "baseCSS" (resources.Get "css/main.css" | minify | fingerprint)

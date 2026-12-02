@@ -8,9 +8,9 @@
   :root[data-season="{{ $season }}"] { --journal-birch: url("{{ $image.desktop.RelPermalink | safeCSS }}"); }
   {{ end }}
   @media (max-width:600px) {
-    :root { --journal-birch: url("{{ $assets.birchMobile.RelPermalink | safeCSS }}"); }
+    :root { --journal-twig: url("{{ $assets.seasons.autumn.twig.RelPermalink | safeCSS }}"); }
     {{ range $season, $image := $assets.seasons }}
-    :root[data-season="{{ $season }}"] { --journal-birch: url("{{ $image.mobile.RelPermalink | safeCSS }}"); }
+    :root[data-season="{{ $season }}"] { --journal-twig: url("{{ $image.twig.RelPermalink | safeCSS }}"); }
     {{ end }}
   }
 </style>
