@@ -537,14 +537,20 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
   .journal-metadata div { flex-basis:6rem; }
   .side.journal-masthead { align-items:center; padding:8px 0 6px; gap:4px; z-index:2; }
   .side.journal-masthead .journal-tagline { display:none; }
-  .side.journal-masthead .journal-brand { width:100%; }
+  .side.journal-masthead .journal-brand { width:100%; min-height:38px; }
   .side.journal-masthead .journal-brand #sitetitle { flex:1 1 auto; }
-  .side.journal-masthead .journal-brand:after {
-    content:""; flex:0 0 clamp(48px,18vw,88px); height:38px;
+  .side.journal-masthead::before {
+    content:"";
+    position:absolute;
+    inset:0 0 0 auto;
+    width:clamp(140px,38vw,180px);
     background:var(--journal-twig,none) right center / contain no-repeat;
+    mask-image:linear-gradient(to right,transparent,#000 44%);
+    opacity:.56;
     pointer-events:none;
+    z-index:-1;
   }
-  [data-theme="dark"] .side.journal-masthead .journal-brand:after { filter:brightness(.82) saturate(.84); }
+  [data-theme="dark"] .side.journal-masthead::before { filter:brightness(.82) saturate(.84); }
   .side.journal-masthead nav { width:100%; }
   .side.journal-masthead nav ul { gap:8px; flex-wrap:nowrap; }
   .side.journal-masthead nav ul > li.journal-nav-secondary { display:none; }
