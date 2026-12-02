@@ -1,5 +1,5 @@
 {{- $groups := dict -}}
-{{- $topics := slice "Technology" "Work" "Reading" "Photos" "Travel" "Life" -}}
+{{- $topics := slice "Technology" "Work" "Reading" "Photos" "Travel" "Life" "Elsewhere" -}}
 {{- range .pages -}}
   {{- $p := . -}}
   {{- $category := lower (partial "short-list-category" $p | string | strings.TrimSpace) -}}
@@ -14,7 +14,8 @@
   {{- $work := or (in (slice "work" "speaking") $category) (eq $p.Type "talks") (in $tags "work") -}}
   {{- $tech := or (in (slice "technical" "technology") $category) (eq $p.Type "projects") (gt (len (intersect $tags (slice "apiconnect" "api" "apis" "coding" "technology" "technical" "ai" "architecture"))) 0) -}}
   {{- $life := or (in (slice "personal" "life" "shows") $category) (eq $p.Type "shows") (eq $p.Section "shows") (not (or $reading $photo $travel $work $tech)) -}}
-  {{- range $topic, $matches := dict "Technology" $tech "Work" $work "Reading" $reading "Photos" $photo "Travel" $travel "Life" $life -}}
+  {{- $elsewhere := and (eq $p.Type "blog") $p.Params.link -}}
+  {{- range $topic, $matches := dict "Technology" $tech "Work" $work "Reading" $reading "Photos" $photo "Travel" $travel "Life" $life "Elsewhere" $elsewhere -}}
     {{- if $matches -}}
       {{- $items := index $groups $topic | default (slice) -}}
       {{- if lt (len $items) 30 -}}
