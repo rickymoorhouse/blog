@@ -544,7 +544,9 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
     position:absolute;
     inset:0 0 0 auto;
     width:clamp(140px,38vw,180px);
-    background:var(--journal-twig,none) right center / contain no-repeat;
+    /* Fill the frame with the branch, allowing for the transparent tail of the artwork. */
+    background:var(--journal-twig,none) left center / 118% auto no-repeat;
+    transform:scaleX(-1);
     opacity:.88;
     pointer-events:none;
     z-index:-1;
