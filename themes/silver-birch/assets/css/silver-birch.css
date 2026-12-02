@@ -54,7 +54,7 @@ body[class] { --colour-primary: #526b47; }
 .side { position:relative; width:auto; height:auto; margin:0 4vw 0 var(--journal-gutter); padding:1.5rem 0 1rem; background:transparent; box-shadow:none; display:flex; flex-direction:row; flex-wrap:wrap; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--journal-line); box-sizing:border-box; }
 .side .logo { display:none; }
 .side #sitetitle { writing-mode:horizontal-tb; margin:0; font-family:var(--font-heading); font-size:clamp(1.2rem,2.5vw,2rem); text-transform:uppercase; }
-.journal-tagline { display:block; font: .62rem var(--font-mono); letter-spacing:.09em; text-transform:uppercase; color:var(--text-muted); white-space:normal; }
+.journal-tagline { display:block; font: .62rem var(--font-mono); text-transform:uppercase; color:var(--text-muted); white-space:normal; }
 .side nav { margin:0; }
 .side nav ul { flex-direction:row; align-items:center; flex-wrap:wrap; padding:0; margin:0; gap:.35rem; max-width:none; }
 .side nav a { writing-mode:horizontal-tb; color:var(--text-primary); padding:.35rem; }
@@ -340,7 +340,8 @@ main.single .journal-icon-metadata > div { min-width:0; }
 .journal-icon-metadata dd { display:flex; align-items:center; gap:7px; }
 .journal-icon-metadata dd .journal-icon { width:17px; height:17px; }
 .journal-icon-metadata dt:not(.journal-visually-hidden) { margin-bottom:3px; }
-
+.journal-icon-metadata div:first-child dd::before { content: ' '}
+.journal-icon-metadata dd::before { content: '|'; color: var(--journal-line); padding-right: 7px; }
 /* Living theme reference */
 main.journal-style-guide { max-width:var(--journal-width); }
 .journal-style-guide h1 { font-size:clamp(1.7rem,3vw,2.2rem); margin:0 0 12px; }
@@ -489,8 +490,8 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
 
 /* Original site monogram, recoloured for the journal. */
 .side.journal-masthead .journal-brand { display:flex; align-items:center; gap:12px; min-width:0; max-width:100%; }
-.side.journal-masthead .journal-brand .logo { display:flex; align-items:center; justify-content:center; flex:none; width:42px; height:42px; color:var(--link-color); box-sizing:border-box; }
-.side.journal-masthead .journal-brand .logo svg { width:32px; height:32px; display:block; }
+.side.journal-masthead .journal-brand .logo { display:flex; align-items:center; justify-content:center; flex:none; width:75px; height:42px; color:var(--link-color); box-sizing:border-box; }
+.side.journal-masthead .journal-brand .logo svg { width:75px; height:75px; display:block; }
 .side.journal-masthead .journal-brand .logo svg path { fill:currentColor; }
 .side.journal-masthead .journal-brand #sitetitle { min-width:0; }
 .sg-brand-logo { width:64px; height:64px; color:var(--link-color); padding:9px; box-sizing:border-box; }
@@ -547,9 +548,10 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
     /* Fill the frame with the branch, allowing for the transparent tail of the artwork. */
     background:var(--journal-twig,none) left center / 118% auto no-repeat;
     transform:scaleX(-1);
-    opacity:.88;
     pointer-events:none;
     z-index:-1;
+    margin-top: -24px;
+    margin-right: -16px;    
   }
   [data-theme="dark"] .side.journal-masthead::before { filter:brightness(.82) saturate(.84); }
   .side.journal-masthead nav { width:100%; }
@@ -592,7 +594,7 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
   main.single .journal-icon-metadata { gap:12px 16px; }
   .side.journal-masthead .journal-brand { gap:8px; }
   .side.journal-masthead .journal-brand .logo { width:34px; height:34px; }
-  .side.journal-masthead .journal-brand .logo svg { width:26px; height:26px; }
+  .side.journal-masthead .journal-brand .logo svg { width:34px; height:34px; margin-top: 10px; }
   .side.journal-masthead .journal-brand #sitetitle { font-size:clamp(.86rem,4vw,1.3rem); }
 }
 
@@ -600,5 +602,5 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation:auto; }
   :root { view-transition-name:none; }
-  ::view-transition-group(journal-post-title) { animation-duration:240ms; }
+  ::view-transition-group(journal-post-title) { animation-duration:.8s; }
 }
