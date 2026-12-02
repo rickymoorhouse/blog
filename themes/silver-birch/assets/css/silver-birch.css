@@ -545,8 +545,7 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
     inset:0 0 0 auto;
     width:clamp(140px,38vw,180px);
     background:var(--journal-twig,none) right center / contain no-repeat;
-    mask-image:linear-gradient(to right,transparent,#000 44%);
-    opacity:.56;
+    opacity:.88;
     pointer-events:none;
     z-index:-1;
   }
