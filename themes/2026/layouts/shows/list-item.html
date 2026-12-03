@@ -11,7 +11,7 @@
           {{ $image := .Fill "560x350 Center" }}
           <div class="photo-image-wrapper">
             <img src="{{ $image.Permalink }}" class="featured-image" alt="" />
-            <div class="photo-overlay"><p><span class="show-title">{{ $.Title }}</span>{{ with $.Params.Location }} - <span class="show-location">{{ . }}</span>{{ end }}</p></div>
+            <div class="photo-overlay"><p><span class="post-title">{{ $.Title }}</span>{{ with $.Params.Location }} - <span class="post-summary">{{ . }}</span>{{ end }}</p></div>
           </div>
         </a>
       {{ end }}

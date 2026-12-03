@@ -6,7 +6,7 @@
   {{ with .Params.distance }}<div><dt>Distance</dt><dd>{{ partialCached "journal-icon" $icons.labels.distance $icons.labels.distance }}{{ . }}</dd></div>{{ end }}
   {{ with .Params.metadata }}{{ range . }}{{ if and .label (isset . "value") }}
     {{ $icon := .icon | default (index $icons.labels (lower .label)) | default "" }}
-    <div><dt>{{ .label }}</dt><dd>{{ with $icon }}{{ partialCached "journal-icon" . . }}{{ end }}{{ .value }}</dd></div>
+    <div><dt class="journal-visually-hidden">{{ .label }}</dt><dd>{{ with $icon }}{{ partialCached "journal-icon" . . }}{{ end }}{{ .value }}</dd></div>
   {{ end }}{{ end }}{{ end }}
 </dl>
 {{ end }}
