@@ -150,6 +150,7 @@ footer.journal-article-footer { margin:1.75rem 0 1rem; padding:0; }
 main.single article.h-entry > .e-content {
   line-height:calc(5 * var(--article-step));
 }
+main.single article.h-entry > .e-content p { line-height:calc(4.5 * var(--article-step)); }
 main.single article.h-entry > .e-content > :is(p,ul,ol,blockquote,figure,pre,table,.highlight) {
   margin-block:0 calc(4 * var(--article-step));
 }
