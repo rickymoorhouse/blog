@@ -16,7 +16,7 @@
   --journal-left:clamp(145px,12.7vw,205px);
   --journal-right:clamp(20px,4vw,64px);
   --journal-width:1380px;
-  --journal-dot:rgba(82,107,71,.12);
+  --journal-dot:rgba(82,107,71,.5);
 }
 [data-theme="dark"] { color-scheme:dark;
   --bg-body:#202720;
@@ -28,13 +28,13 @@
   --link-color:#c0d4ae;
   --colour-primary-bright:#c0d4ae;
   --journal-line:#4b5849;
-  --journal-dot:rgba(184,196,174,.10);
+  --journal-dot:rgba(184,196,174,.40);
 }
 /* The botanical artwork is anchored to the viewport behind the content. */
 body {
   isolation:isolate;
   background-image:radial-gradient(var(--journal-dot) .45px,transparent .45px);
-  background-size:22px 22px;
+  background-size: 15px 15px;
 }
 body:before {
   content:"";
@@ -55,9 +55,10 @@ body[class] { --colour-primary: #526b47; }
 .side .logo { display:none; }
 .side #sitetitle { writing-mode:horizontal-tb; margin:0; font-family:var(--font-heading); font-size:clamp(1.2rem,2.5vw,2rem); text-transform:uppercase; }
 .journal-tagline { display:block; font: .62rem var(--font-mono); text-transform:uppercase; color:var(--text-muted); white-space:normal; }
-.side nav { margin:0; }
+.side nav { margin:0; font-family: var(--text-sm) var(--font-mono); }
 .side nav ul { flex-direction:row; align-items:center; flex-wrap:wrap; padding:0; margin:0; gap:.35rem; max-width:none; }
 .side nav a { writing-mode:horizontal-tb; color:var(--text-primary); padding:.35rem; }
+.side nav a {font-family:var(--font-mono); font-size: var(--text-xs); text-transform:uppercase;  }
 .side nav a:hover,.side nav a[aria-current="page"] { color:var(--link-color); text-decoration:underline; text-underline-offset:.4em; }
 .side nav button { width:auto; margin:0; }
 .side pagefind-modal-trigger { position:static; }
