@@ -1,0 +1,5 @@
+{{ if and (ne .Params.layout "event") (or .Params.tags .Params.theatricalia) }}
+<footer class="journal-article-footer">
+  <div class="journal-tags">{{ range .Params.tags }}<a class="item-tag p-category" href="{{ "tags/" | relURL }}{{ . | urlize }}/">{{ . }}</a>{{ end }}{{ with .Params.theatricalia }}<a href="{{ . }}">Theatricalia</a>{{ end }}</div>
+</footer>
+{{ end }}

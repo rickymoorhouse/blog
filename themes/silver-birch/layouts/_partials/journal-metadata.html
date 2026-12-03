@@ -1,8 +1,8 @@
 {{ if and (not .Date.IsZero) (ne .Params.showmetadata false) }}
 {{ $icons := hugo.Data.silverBirch.metadata }}
 <dl class="journal-metadata journal-icon-metadata">
-  <div><dt class="journal-visually-hidden">Date</dt><dd>{{ partialCached "journal-icon" $icons.builtIn.date $icons.builtIn.date }}<time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format (site.Params.dateFormat | default "2 Jan 2006") }}</time></dd></div>
-  {{ with .Params.category }}<div><dt class="journal-visually-hidden">Category</dt><dd>{{ partialCached "journal-icon" $icons.builtIn.category $icons.builtIn.category }}{{ . }}</dd></div>{{ end }}
+  <div><dt class="journal-visually-hidden">Date</dt><dd><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format (site.Params.dateFormat | default "2 Jan 2006") }}</time></dd></div>
+  {{ with .Params.category }}<div class="journal-meta-category"><dt class="journal-visually-hidden">Category</dt><dd>{{ . }}</dd></div>{{ end }}
   {{ with .Params.distance }}<div><dt>Distance</dt><dd>{{ partialCached "journal-icon" $icons.labels.distance $icons.labels.distance }}{{ . }}</dd></div>{{ end }}
   {{ with .Params.metadata }}{{ range . }}{{ if and .label (isset . "value") }}
     {{ $icon := .icon | default (index $icons.labels (lower .label)) | default "" }}

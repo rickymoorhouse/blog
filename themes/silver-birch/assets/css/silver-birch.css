@@ -80,10 +80,19 @@ main .post-list > li li { display:list-item; }
 main .post-date { font-family:var(--font-mono); }
 main .post-list .microblog { min-width:0; overflow-wrap:anywhere; }
 main pre:hover { width:auto; }
-.journal-metadata { display:flex; flex-wrap:wrap; gap:.75rem 1.3rem; background:var(--bg-surface); border:1px solid var(--journal-line); border-radius:6px; padding:.8rem 1rem; margin:0 0 1.25rem; font: .8rem/1.45 var(--font-mono); }
-.journal-metadata div { flex:1 1 8rem; min-width:0; }
-.journal-metadata dt { color:var(--text-muted); text-transform:uppercase; font-size:.66rem; letter-spacing:.08em; }
-.journal-metadata dd { margin:0; overflow-wrap:anywhere; }
+.journal-metadata {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:.45rem 1rem;
+  margin:0 0 1rem;
+  color:var(--text-secondary);
+  font:.8rem/1.45 var(--font-mono);
+}
+.journal-metadata > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem .4rem; min-width:0; }
+.journal-metadata dt { color:var(--text-muted); font-size:.7rem; }
+.journal-metadata dd { margin:0; overflow-wrap:anywhere; min-width:0; }
+.journal-meta-category dd::before { content:"·" / ""; margin-right:.25rem; }
 
 /* Editorial refinements; scoped so specialist maps and galleries retain their layout. */
 .side.journal-masthead { align-items:center; top:auto; left:auto; margin-top:0; margin-bottom:0; }
@@ -107,8 +116,9 @@ main.single article.h-entry { max-width:76ch; min-width:0; }
 .journal-article-header { margin-bottom:1.5rem; }
 main.single .journal-article-header h1 { margin:0 0 .65rem; letter-spacing:-.025em; }
 .journal-article-header h1 a { color:inherit; }
-.journal-article-header .journal-deck { font-size:1.14rem; font-style:italic; color:var(--text-secondary); margin:0 0 .8rem; line-height:1.55; }
+.journal-article-header .journal-deck { font-size:clamp(1.12rem,2vw,1.3rem); font-style:normal; max-width:60ch; color:var(--text-secondary); margin:0 0 .8rem; line-height:1.55; }
 .journal-article-header .journal-updated { font:.72rem var(--font-mono); color:var(--text-muted); margin:0 0 .5rem; }
+footer.journal-article-footer { margin:1.75rem 0 1rem; padding:0; }
 .journal-tags { display:flex; flex-wrap:wrap; gap:.4rem; }
 .journal-tags .item-tag { margin:0; }
 .journal-metadata .dt-published { padding:0; }
@@ -138,6 +148,8 @@ main.landing > section.hero,main.landing > section.featured,main.landing > secti
 main.landing .featured-grid { max-width:none; gap:16px; }
 main.landing .recent-posts { margin:0; padding-top:2.75rem; }
 main.single article.h-entry > .e-content > :is(p,h2,h3,h4,ul,ol) { margin-left:0; margin-right:0; }
+main.single:not(.walk) article.h-entry > .e-content > :is(p,h2,h3,h4,ul,ol) { max-width:68ch; }
+main.single:not(.walk) article.h-entry > .e-content > :is(h2,h3,h4) + p { margin-top:.45em; }
 main.single article.h-entry > .e-content > :is(ul,ol) { padding-left:1.25em; }
 main.single .journal-article-header { margin-bottom:24px; }
 @media(min-width:1600px) {
@@ -167,8 +179,6 @@ main .recent-posts .pages,main.unified-feed .pages { margin-top:16px; font:.8rem
 
 /* Consistent article typography and field-journal maps. */
 main.single .journal-article-header h1 { font-size:clamp(1.65rem,3vw,2.2rem); line-height:1.18; }
-main.single .journal-metadata { margin-bottom:22px; padding:.65rem .85rem; column-gap:2rem; }
-main.single .journal-metadata div { flex:0 1 auto; min-width:8rem; }
 main.single .journal-tags .item-tag { background:var(--bg-surface); color:var(--text-muted); border:1px solid var(--journal-line); padding:3px 7px; font:.7rem var(--font-mono); }
 main.single #map.journal-route-map { float:none; width:100%; height:clamp(260px,40vw,400px); margin:0 0 1.25rem; border-radius:6px; border:1px solid var(--journal-line); box-sizing:border-box; }
 main.walk .featuredPhotos,main.walk .text-left { margin-top:0; }
@@ -335,13 +345,8 @@ main .post-list .post:has(.journal-entry-kicker) > a.external:before { content:n
 main .post-list .post:has(.journal-entry-kicker) .post-summary { margin-top:9px; }
 main .post-list .post:has(.journal-entry-kicker) > a.u-url { display:block; line-height:1.35; }
 .journal-visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
-main.single .journal-icon-metadata { align-items:center; gap:12px 24px; }
-main.single .journal-icon-metadata > div { min-width:0; }
 .journal-icon-metadata dd { display:flex; align-items:center; gap:7px; }
 .journal-icon-metadata dd .journal-icon { width:17px; height:17px; }
-.journal-icon-metadata dt:not(.journal-visually-hidden) { margin-bottom:3px; }
-.journal-icon-metadata div:first-child dd::before { content: ' '}
-.journal-icon-metadata dd::before { content: '|'; color: var(--journal-line); padding-right: 7px; }
 /* Living theme reference */
 main.journal-style-guide { max-width:var(--journal-width); }
 .journal-style-guide h1 { font-size:clamp(1.7rem,3vw,2.2rem); margin:0 0 12px; }
@@ -534,8 +539,6 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
   footer { padding:1rem; }
   main.landing .featured-card a { display:grid; grid-template-columns:88px minmax(0,1fr); align-items:center; }
   .journal-feature-placeholder { height:100%; min-height:72px; }
-  .journal-metadata { gap:.5rem; }
-  .journal-metadata div { flex-basis:6rem; }
   .side.journal-masthead { align-items:center; padding:8px 0 6px; gap:4px; z-index:2; }
   .side.journal-masthead .journal-tagline { display:none; }
   .side.journal-masthead .journal-brand { width:100%; min-height:38px; }
@@ -578,7 +581,6 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
   main .post-list > li { grid-template-columns:minmax(0,1fr); gap:5px; }
   main.landing .featured-grid { gap:12px; }
   main.landing .featured-card img { height:100%; min-height:72px; }
-  main.single .journal-metadata { column-gap:1rem; }
   .map-page-content { right:12px; bottom:12px; }
   main.journal-travel-map { margin-top:12px; }
   main.journal-travel-map .map-page-content {
@@ -591,7 +593,6 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
   main.walk.single #map.journal-route-map { height:220px; }
   .journal-filter-buttons { gap:4px 12px; }
   main.landing .journal-filter-widget .post-list > li,main.unified-feed .post-list > li { padding:18px 0; gap:8px; }
-  main.single .journal-icon-metadata { gap:12px 16px; }
   .side.journal-masthead .journal-brand { gap:8px; }
   .side.journal-masthead .journal-brand .logo { width:34px; height:34px; }
   .side.journal-masthead .journal-brand .logo svg { width:34px; height:34px; margin-top: 10px; }

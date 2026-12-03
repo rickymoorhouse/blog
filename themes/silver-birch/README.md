@@ -49,4 +49,4 @@ metadata:
     value: Glen Affric
 ```
 
-Set `showMetadata: false` to hide the metadata bar.
+Set `showMetadata: false` to hide article metadata.
