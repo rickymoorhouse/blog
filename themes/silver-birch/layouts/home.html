@@ -50,7 +50,7 @@
   {{ else }}
   <main class="unified-feed">
     <ul class="post-list">
-      {{ range $paginator.Pages }} {{ .Render "list-item" }} {{ end }}
+      {{ partial "journal-feed-items.html" $paginator.Pages }}
     </ul>
     {{ partial "paginator" . }}
   {{ end }}
