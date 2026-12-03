@@ -1,10 +1,3 @@
-{{- $page := . -}}
-{{- $repeatPublication := false -}}
-{{- if reflect.IsMap . -}}
-  {{- $page = .page -}}
-  {{- $repeatPublication = .repeatPublication -}}
-{{- end -}}
-{{- with $page -}}
 {{- $category := partial "short-list-category" . -}}
 {{- $external := and (eq .Type "blog") .Params.link -}}
 <li class="h-entry {{ $category | lower }}{{ if $external }} journal-elsewhere{{ end }}" property="blogPost" typeof="BlogPosting">
@@ -28,7 +21,7 @@
       <span class="post-title" property="headline">{{ .Title }}</span>{{ if $external }} {{ partial "journal-icon" "external" }}{{ end }}
     </a>
     {{ if $external }}
-      {{ if and $publication (not $repeatPublication) }}<span class="journal-elsewhere-publication"> · {{ $publication }}</span>{{ end }}
+      {{ with $publication }}<span class="journal-elsewhere-publication"> · {{ . }}</span>{{ end }}
       {{ if .Params.summary }}<meta property="description" content="{{ .Summary | plainify }}">{{ end }}
     {{ else }}
       {{ if .Params.summary }}<p class="post-summary" property="description">{{ .Summary }}</p>{{ end }}
@@ -36,4 +29,3 @@
     {{ end }}
   </div>
 </li>
-{{- end -}}
