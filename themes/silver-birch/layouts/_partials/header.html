@@ -89,7 +89,6 @@
                 {{ range sort .Site.Menus.main }}
                 <li{{ if ne (lower .Name) "photos" }} class="journal-nav-secondary"{{ end }}><a href="{{ .URL }}"{{ if or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
                 {{ end }}
-                {{ with site.GetPage "/archive" }}<li class="journal-nav-secondary"><a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>Index</a></li>{{ end }}
                 <li>
                     <button id="theme-toggle" aria-label="Toggle dark/light mode">
                         <span class="theme-icon">&#9781;</span>
