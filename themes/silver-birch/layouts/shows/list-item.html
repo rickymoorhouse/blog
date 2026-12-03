@@ -1,0 +1,31 @@
+{{- $image := false -}}
+{{- with .Params.featured -}}
+  {{- $image = $.Resources.GetMatch . -}}
+{{- end -}}
+{{- if not $image -}}
+  {{- with .Resources.ByType "image" -}}
+    {{- $image = index . 0 -}}
+  {{- end -}}
+{{- end -}}
+<li class="h-entry">
+  <time class="post-date dt-published" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+  <div class="post journal-show">
+    <a class="u-url journal-show-link{{ if $image }} journal-show-with-image{{ end }}" href="{{ .RelPermalink }}">
+      <div class="journal-show-copy">
+        <div class="journal-entry-kicker">{{ partial "journal-icon" "theatre" }} <span>Theatre</span></div>
+        <span class="post-title p-name">{{ .Title }}</span>
+        {{ with .Params.location }}
+          <p class="journal-show-venue">{{ partial "journal-icon" "map-pin" }} <span>{{ . }}</span></p>
+        {{ end }}
+      </div>
+      {{ with $image }}
+        {{ if in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") .MediaType.SubType }}
+          {{ $thumb := .Fill "256x176 Center webp q78" }}
+          <img class="journal-show-thumb" src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="" loading="lazy" decoding="async">
+        {{ else }}
+          <img class="journal-show-thumb" src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async">
+        {{ end }}
+      {{ end }}
+    </a>
+  </div>
+</li>
