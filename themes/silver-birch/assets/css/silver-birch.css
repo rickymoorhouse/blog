@@ -489,27 +489,32 @@ main.journal-projects h1 { margin:0 0 1rem; }
 }
 .journal-project-tech strong { margin-right:.35em; }
 
-/* Keep the shows index scannable with thumbnails beside the show details. */
-main.shows .photo-image-wrapper {
+main .post-list .post.journal-show > a.journal-show-with-image {
   display:grid;
-  grid-template-columns:clamp(96px, 25vw, 160px) minmax(0, 1fr);
-  align-items:center;
-  gap:clamp(10px, 2vw, 20px);
-  overflow:visible;
+  grid-template-columns:minmax(0,1fr) clamp(64px,20vw,128px);
+  align-items:start;
+  gap:clamp(10px,2vw,20px);
 }
-main.shows .photo-image-wrapper > img { display:block; }
-main.shows .photo-image-wrapper::after { content:none; }
-main.shows .photo-overlay {
-  position:static;
-  padding:0;
-  background:none;
-  backdrop-filter:none;
-  color:var(--text-muted);
-  overflow-wrap:anywhere;
+.journal-show-copy { min-width:0; overflow-wrap:anywhere; }
+.journal-show-copy .post-title { font-size:clamp(1.05rem,2.5vw,1.45rem); }
+main .post-list .journal-show .journal-show-venue {
+  display:flex;
+  align-items:baseline;
+  gap:.4em;
+  margin:.4rem 0 0;
+  color:var(--text-secondary);
+  font:.85rem/1.4 var(--font-sans);
 }
-main.shows .show-title { font:600 1rem/1.3 var(--font-heading); color:var(--text-primary); }
-main.shows .show-location { font:var(--text-xs)/1.4 var(--font-sans); color:var(--text-muted); }
-main.shows a:hover .show-title { text-decoration:underline; }
+.journal-show-thumb {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16 / 11;
+  object-fit:cover;
+  border-radius:6px;
+}
+main .post-list .post.journal-show > a:hover { text-decoration:none; }
+.journal-show-link:hover .post-title { text-decoration:underline; }
 @media (max-width:600px) {
   main.shows .post-list > li > .post-date { grid-area:1 / 1; }
   main.shows .post-list > li > .post { grid-area:2 / 1; min-width:0; }
