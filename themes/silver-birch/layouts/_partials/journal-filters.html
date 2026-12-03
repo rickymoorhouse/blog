@@ -31,9 +31,8 @@
       <button type="button" data-topic="all" aria-pressed="true">All</button>
       {{ range $topics }}
         {{ $topic := lower . }}
-        {{ $entries := slice }}
-        {{ range (index $groups .) }}{{ $entries = $entries | append (.Render "list-item") }}{{ end }}
-        {{ $fragment := resources.FromString (printf "journal-topics/%s.html" $topic) (delimit $entries "\n") | minify | fingerprint }}
+        {{ $entries := partial "journal-feed-items.html" (index $groups .) }}
+        {{ $fragment := resources.FromString (printf "journal-topics/%s.html" $topic) $entries | minify | fingerprint }}
         <button type="button" data-topic="{{ $topic }}" data-topic-source="{{ $fragment.RelPermalink }}" aria-pressed="false">{{ . }}</button>
       {{ end }}
     </div>
@@ -42,7 +41,7 @@
   <p class="journal-filter-status" role="status" aria-live="polite"></p>
   <div data-journal-all>
     <ul class="post-list h-feed" typeof="Blog">
-      {{ range .paginator.Pages }}{{ .Render "list-item" }}{{ end }}
+      {{ partial "journal-feed-items.html" .paginator.Pages }}
     </ul>
     {{ partial "paginator" .page }}
   </div>

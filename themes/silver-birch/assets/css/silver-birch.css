@@ -607,9 +607,10 @@ main .post-list:not([data-journal-results]) > .journal-elsewhere + .journal-else
 main .post-list:not([data-journal-results]) > .journal-elsewhere + .journal-elsewhere .journal-elsewhere-label,
 .journal-filter-widget:has([data-topic="elsewhere"][aria-pressed="true"]) [data-journal-results] .journal-elsewhere-label { display:none; }
 .journal-elsewhere-label,.journal-elsewhere-publication {
-  display:block; color:var(--text-muted); font:.73rem/1.4 var(--font-sans);
+  color:var(--text-muted); font:.73rem/1.4 var(--font-sans);
 }
 .journal-elsewhere-label { margin-bottom:3px; text-transform:uppercase; letter-spacing:.045em; }
+.journal-elsewhere-publication { display:inline-block; max-width:100%; }
 main .post-list > .journal-elsewhere .post > a,
 main .post-list > .journal-elsewhere .post-title { font:500 .9rem/1.4 var(--font-sans); }
 main .post-list > .journal-elsewhere .post > a::before { content:none; }

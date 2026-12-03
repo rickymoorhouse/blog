@@ -1,0 +1,11 @@
+{{- $previousHost := "" -}}
+{{- range . -}}
+  {{- if and (eq .Type "blog") .Params.link -}}
+    {{- $host := lower (urls.Parse .Params.link).Hostname -}}
+    {{- partial "post-list-item.html" (dict "page" . "repeatPublication" (and $host (eq $previousHost $host))) -}}
+    {{- $previousHost = $host -}}
+  {{- else -}}
+    {{- .Render "list-item" -}}
+    {{- $previousHost = "" -}}
+  {{- end -}}
+{{- end -}}
