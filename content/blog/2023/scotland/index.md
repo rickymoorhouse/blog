@@ -1,13 +1,13 @@
 ---
 outputs: [html]
-layout: custom-map
+layout: section-map
 title: Scotland 2023
 slug: scotland
 date: 2023-07-30
 featured: DSC_0366.jpeg
 lat: 56.3
-lng: -5.5
-zoom: 7.6
+lng: -4.7
+zoom: 7.5
 tags:
 - scotland
 - travel
