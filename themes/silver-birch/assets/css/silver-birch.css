@@ -203,7 +203,7 @@ main.landing,main.unified-feed,main.single { padding:0; margin-top:32px; }
 main.landing { display:block; }
 main.landing > section.hero,main.landing > section.featured,main.landing > section.recent-posts { width:100%; height:auto; min-width:0; }
 main.landing .featured-grid { max-width:none; gap:16px; }
-main.landing .recent-posts { margin:0; padding-top:2.75rem; }
+main.landing .recent-posts { margin:0; padding-top: 1em; }
 main.single article.h-entry > .e-content > :is(p,h2,h3,h4,ul,ol) { margin-left:0; margin-right:0; }
 main.single:not(.walk) article.h-entry > .e-content > :is(p,ul,ol) { max-width:68ch; }
 main.single article.h-entry > .e-content > :is(ul,ol) { padding-left:1.25em; }
@@ -215,7 +215,7 @@ main.landing,main.unified-feed { margin-top:22px; }
 main.landing .hero { margin:0 0 19px; }
 main.landing .hero .bio { margin:0; padding:0; max-width:92ch; font-family:var(--font-body); font-size:.86rem; font-style:normal; line-height:1.55; }
 main.landing .featured { padding:0; margin:0 0 21px; }
-main.landing .featured-card img { display:block; margin:0; border-radius:0; height:86px; }
+main.landing .featured-card img { display:block; margin:0; border-radius:0; height:130px; }
 main.landing .featured-card .journal-feature-copy { padding:9px 12px 12px; }
 main.landing .featured-card h3 { margin:4px 0 0; font-size:1rem; line-height:1.22; }
 main.landing .featured-card time { display:block; line-height:1.3; }
