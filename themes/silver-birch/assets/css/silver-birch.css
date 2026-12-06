@@ -389,8 +389,8 @@ main.walk .featuredPhotos,main.walk .text-left { margin-top:0; }
 .map-controls input { accent-color:var(--colour-primary); }
 #map .mapboxgl-popup-content { background:var(--bg-surface); color:var(--text-primary); }
 
-/* Travel map respects the same page frame as the masthead; route maps are compact. */
-main.journal-travel-map {
+/* Full-page maps share the masthead frame. Embedded route maps stay compact. */
+.journal-map-page {
   position:relative;
   box-sizing:border-box;
   width:auto;
@@ -399,19 +399,29 @@ main.journal-travel-map {
   margin:18px var(--journal-right) 24px var(--journal-left);
   padding:0;
 }
-main.journal-travel-map #map {
+.journal-map-page #map {
   width:100%;
+  height:100%;
+  min-height:360px;
   box-sizing:border-box;
   border:1px solid var(--journal-line);
   border-radius:6px;
 }
-main.journal-travel-map .map-page-content {
+.journal-map-page .map-page-content {
   position:absolute;
   inset:auto 16px 38px auto;
   margin:0;
   max-width:calc(100% - 32px);
   font-size:.85rem;
 }
+.journal-section-map .map-page-content {
+  max-height:calc(100% - 54px);
+  overflow:auto;
+}
+.journal-section-map .map-page-content h1 { margin-top:0; }
+.journal-section-map .map-page-content ul { margin-bottom:0; }
+.journal-section-map .mapboxgl-popup-content img { display:block; max-width:100%; height:auto; }
+
 main.walk.single #map.journal-route-map {
   height:clamp(200px,23vw,270px);
   margin-bottom:1rem;
@@ -702,14 +712,15 @@ main.archive pagefind-modal-trigger { --archive-search-offset:0px; max-width:100
   main.landing .featured-grid { gap:12px; }
   main.landing .featured-card img { height:100%; min-height:72px; }
   .map-page-content { right:12px; bottom:12px; }
-  main.journal-travel-map { margin-top:12px; }
-  main.journal-travel-map .map-page-content {
+  .journal-map-page { margin-top:12px; }
+  .journal-map-page .map-page-content {
     position:relative;
     inset:auto;
     width:100%;
     max-width:none;
     margin:10px 0 0;
   }
+  .journal-section-map .map-page-content { max-height:none; }
   main.walk.single #map.journal-route-map { height:220px; }
   .journal-filter-buttons { gap:4px 12px; }
   main.landing .journal-filter-widget .post-list > li,main.unified-feed .post-list > li { padding:18px 0; gap:8px; }
@@ -736,5 +747,5 @@ main .post-list > .journal-elsewhere .post > a::before { content:none; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation:auto; }
   :root { view-transition-name:none; }
-  ::view-transition-group(journal-post-title) { animation-duration:.8s; }
+  ::view-transition-group(journal-post-title) { animation-duration:.1s; }
 }

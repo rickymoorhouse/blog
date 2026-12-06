@@ -1,0 +1,38 @@
+<script>
+function createJournalMap(options) {
+  const container = document.getElementById('map');
+  const root = document.documentElement;
+  const lightStyle = {{ site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }};
+  const darkStyle = {{ site.Params.mapboxStyles.dark | default "mapbox://styles/mapbox/dark-v10" }};
+  const selectedStyle = () => root.dataset.theme === 'dark' ? darkStyle : lightStyle;
+
+  function sizeMap() {
+    const top = container.getBoundingClientRect().top + window.scrollY;
+    container.style.height = Math.max(360, window.innerHeight - top - 24) + 'px';
+  }
+
+  sizeMap();
+  mapboxgl.accessToken = {{ .Site.Params.mapboxAccessToken }};
+  let style = selectedStyle();
+  const map = new mapboxgl.Map({ container, style, ...options });
+
+  function resize() {
+    sizeMap();
+    map.resize();
+  }
+
+  window.addEventListener('resize', resize);
+  const masthead = document.querySelector('.journal-masthead');
+  if (window.ResizeObserver && masthead) new ResizeObserver(resize).observe(masthead);
+
+  new MutationObserver(() => {
+    const newStyle = selectedStyle();
+    if (newStyle !== style) {
+      style = newStyle;
+      map.setStyle(style, { diff: false });
+    }
+  }).observe(root, { attributeFilter: ['data-theme'] });
+
+  return map;
+}
+</script>

@@ -1,13 +1,7 @@
 {{ $overlays := hugo.Data.silverBirch.mapOverlays }}
-{{ $darkStyle := site.Params.mapboxStyles.dark | default "mapbox://styles/mapbox/dark-v10" }}
-{{ $lightStyle := site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }}
 {{ partial "header" . }}
   {{ partial "mapbox-assets" . }}
   <style>
-        #map {
-        height: 100%;
-        min-height: 360px;
-        }
         img {
           width: 150pt;
           height: auto;
@@ -30,7 +24,7 @@
         footer { display: none;}
 
   </style>
-    <main class="site journal-travel-map" aria-labelledby="travel-title">
+    <main class="site journal-map-page" aria-labelledby="travel-title">
       <div class="site-content" id="map">
         <span class="mapbox-maplogo"></span>
       </div>
@@ -52,53 +46,13 @@
             </label>
           </div>        
         </div>
-<script type="text/javascript">
-
-function sizeTravelMap() {
-  const el = document.getElementById('map');
-  const top = el.getBoundingClientRect().top + window.scrollY;
-  el.style.height = Math.max(360, window.innerHeight - top - 24) + 'px';
-}
-sizeTravelMap();
-mapboxgl.accessToken = '{{ .Site.Params.mapboxAccessToken }}';
-
-var theme = document.documentElement.getAttribute('data-theme') || localStorage.getItem('theme');
-function travelStyle(theme) {
-  return theme === 'dark' ? {{ $darkStyle }} : {{ $lightStyle }};
-}
-var style = travelStyle(theme);
-
-// Rebuild custom layers on style.load rather than after a fixed timeout.
-function updateMapTheme(theme) {
-  var newStyle = travelStyle(theme);
-  if (style !== newStyle) { style = newStyle; map.setStyle(newStyle,{diff:false}); }
-}
-// Listen for theme changes
-var themeObserver = new MutationObserver(function(mutations) {
-  mutations.forEach(function(mutation) {
-    if (mutation.attributeName === 'data-theme') {
-      var theme = document.documentElement.getAttribute('data-theme');
-      if (theme) {
-        updateMapTheme(theme);
-      }
-    }
-  });
-});
-themeObserver.observe(document.documentElement, { attributes: true });
-
-var map = new mapboxgl.Map({
-  container: 'map', // container id
-  style: style, // stylesheet location
-  center: [-20, 20], // starting position [lng, lat]
+{{ partial "journal-map-script.html" . }}
+<script>
+var map = createJournalMap({
+  center: [-20, 20],
   projection: 'equalEarth',
-  zoom: 2 // starting zoom
+  zoom: 2
 });
-
-window.addEventListener('resize', () => { sizeTravelMap(); map.resize(); });
-if (window.ResizeObserver) {
-  const masthead = document.querySelector('.journal-masthead');
-  if (masthead) new ResizeObserver(() => { sizeTravelMap(); map.resize(); }).observe(masthead);
-}
 
 var allFlightData = null;
 var allPlacesData = null;

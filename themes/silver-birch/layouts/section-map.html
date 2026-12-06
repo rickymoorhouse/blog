@@ -1,0 +1,89 @@
+{{ partial "header" . }}
+{{ partial "mapbox-assets" . }}
+      <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": {{ partial "schema-type.html" . }},
+      "headline": {{ .Title }},
+      "description": {{ partial "plain-description.html" . }},
+      "url": {{ .Permalink }},
+      {{ if not .Date.IsZero }}"datePublished": {{ .Date.Format "2006-01-02T15:04:05-07:00" }},{{ end }}
+      {{ if not .Lastmod.IsZero }}"dateModified": {{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }},{{ end }}
+      {{ if .Resources.ByType "image" }}{{ if .Params.featured }}{{ with .Resources.Match .Params.featured }}{{ range first 1 . }}"image": {{ .Permalink }},{{ end }}{{ end }}{{ else }}{{ with .Resources.ByType "image" }}{{ range first 1 . }}"image": {{ .Permalink }},{{ end }}{{ end }}{{ end }}{{ end }}
+      "author": {
+        "@type": "Person",
+        "name": {{ .Site.Params.author }},
+        "url": {{ .Site.BaseURL }}
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": {{ .Site.Params.author }}
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": {{ .Permalink }}
+      }
+    }
+    </script>
+<section class="site journal-map-page journal-section-map" aria-label="{{ .Title }} map">
+  <div class="site-content" id="map"></div>
+  <div class="map-page-content" id="summary">
+    {{ with .Summary }}
+      {{ . }}
+    {{ else }}
+      <h1>{{ .Title }}</h1>
+    {{ end }}
+  </div>
+</section>
+<main class="blog single" data-pagefind-body>
+  <article class="h-entry">
+    <div class="text-left e-content">
+      {{ .ContentWithoutSummary }}
+    </div>
+  </article>
+</main>
+{{ partial "journal-map-script.html" . }}
+<script>
+
+const sectionPoints = {{ .Params.geojson }};
+const sectionLines = {{ .Params.geojsonLines }};
+var map = createJournalMap({
+  center: [{{ .Params.lng }}, {{ .Params.lat }}],
+  zoom: {{ .Params.zoom }}
+});
+
+map.scrollZoom.disable();
+map.on('style.load', () => {
+  if (sectionLines) {
+    map.addSource('lines', { type: 'geojson', data: sectionLines });
+    map.addLayer({
+      id: 'lines',
+      type: 'line',
+      source: 'lines',
+      paint: { 'line-color': '#0099cc', 'line-width': 2, 'line-emissive-strength': 1 }
+    });
+  }
+  if (sectionPoints) {
+    map.addSource('points', { type: 'geojson', data: sectionPoints });
+    map.addLayer({
+      id: 'points',
+      type: 'circle',
+      source: 'points',
+      paint: { 'circle-color': '#cc9966', 'circle-radius': 6, 'circle-emissive-strength': 1 }
+    });
+  }
+});
+
+if (sectionPoints) {
+  const popup = new mapboxgl.Popup({ closeButton: true, closeOnClick: true });
+  map.on('mouseenter', 'points', () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'points', () => { map.getCanvas().style.cursor = ''; });
+  map.on('click', 'points', event => {
+    const feature = event.features[0];
+    popup.setLngLat(feature.geometry.coordinates)
+      .setHTML(feature.properties.content)
+      .addTo(map);
+  });
+}
+</script>
+{{ partial "footer" . }}
