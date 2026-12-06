@@ -1,4 +1,6 @@
 {{ $overlays := hugo.Data.silverBirch.mapOverlays }}
+{{ $darkStyle := site.Params.mapboxStyles.dark | default "mapbox://styles/mapbox/dark-v10" }}
+{{ $lightStyle := site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }}
 {{ partial "header" . }}
   {{ partial "mapbox-assets" . }}
   <style>
@@ -23,72 +25,10 @@
             background: #222;
             color: #ccc;
           }
-          .year-filter {
-            border-top-color: #444;
-          }
-          .timeline-slider {
-            --track-color: #444;
-          }
         }
 
         footer { display: none;}
 
-        .timeline-slider {
-          position: relative;
-          width: 200px;
-          height: 30px;
-          --track-color: #ccc;
-        }
-
-        .timeline-slider input[type="range"] {
-          position: absolute;
-          width: 100%;
-          height: 4px;
-          top: -4px;
-          z-index: 99;
-          background: transparent;
-          pointer-events: none;
-          -webkit-appearance: none;
-        }
-
-        .timeline-slider input[type="range"]::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          width: 16px;
-          height: 16px;
-          border-radius: 50%;
-          background: {{ $overlays.flights.light | safeCSS }};
-          cursor: pointer;
-          pointer-events: auto;
-          margin-top: -6px;
-        }
-
-        .timeline-slider input[type="range"]::-moz-range-thumb {
-          width: 16px;
-          height: 16px;
-          border-radius: 50%;
-          background: {{ $overlays.flights.light | safeCSS }};
-          cursor: pointer;
-          pointer-events: auto;
-          border: none;
-        }
-
-        .timeline-track {
-          position: absolute;
-          top: -3px;
-          width: 100%;
-          height: 2px;
-          background: var(--track-color);
-          border-radius: 2px;
-        }
-
-        .timeline-labels {
-          display: flex;
-          justify-content: space-between;
-          font-size: 12px;
-          line-height: 30px;
-          margin-top: 8px;
-          color: inherit;
-        }
   </style>
     <main class="site journal-travel-map" aria-labelledby="travel-title">
       <div class="site-content" id="map">
@@ -123,11 +63,14 @@ sizeTravelMap();
 mapboxgl.accessToken = '{{ .Site.Params.mapboxAccessToken }}';
 
 var theme = document.documentElement.getAttribute('data-theme') || localStorage.getItem('theme');
-var style = theme === 'dark' ? {{ site.Params.mapboxStyles.dark | default "mapbox://styles/mapbox/dark-v10" }} : {{ site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }};
+function travelStyle(theme) {
+  return theme === 'dark' ? {{ $darkStyle }} : {{ $lightStyle }};
+}
+var style = travelStyle(theme);
 
 // Rebuild custom layers on style.load rather than after a fixed timeout.
 function updateMapTheme(theme) {
-  var newStyle = theme === 'dark' ? {{ site.Params.mapboxStyles.dark | default "mapbox://styles/mapbox/dark-v10" }} : {{ site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }};
+  var newStyle = travelStyle(theme);
   if (style !== newStyle) { style = newStyle; map.setStyle(newStyle,{diff:false}); }
 }
 // Listen for theme changes
@@ -159,7 +102,6 @@ if (window.ResizeObserver) {
 
 var allFlightData = null;
 var allPlacesData = null;
-var allYears = new Set();
 
 map.on('style.load', function() {
   const dark = document.documentElement.dataset.theme === 'dark';
@@ -169,7 +111,7 @@ map.on('style.load', function() {
   if (!map.getLayer('flight-routes')) map.addLayer({id:'flight-routes',type:'line',source:'flights',layout:{'line-join':'round','line-cap':'round',visibility:document.getElementById('toggle-flights').checked?'visible':'none'},paint:{'line-color':dark?{{ $overlays.flights.dark }}:{{ $overlays.flights.light }},'line-width':1.6,'line-emissive-strength':1,'line-opacity':.85,'line-dasharray':[2,2]}});
 });
 map.on('load', function() {
-  // Load all flight data and populate year filter
+  // Keep the GeoJSON available when the map style reloads.
   Promise.all([
       fetch('/flights.json').then(r => r.json()),
       fetch('{{ .Params.geojson }}').then(r => r.json())
@@ -177,7 +119,6 @@ map.on('load', function() {
     .then(([flightData, placesData]) => {
       allFlightData = flightData;
       allPlacesData = placesData;
-      if (typeof initTimelineSlider === 'function') initTimelineSlider(flightData, placesData);
     })
     .catch(error => console.error('Error loading map data:', error));
 
@@ -224,39 +165,10 @@ map.on('load', function() {
 document.getElementById('toggle-flights').addEventListener('change', function(e) {
   if (map.getLayer('flight-routes')) map.setLayoutProperty('flight-routes', 'visibility', e.target.checked ? 'visible' : 'none');
 });
-// Toggle flight routes
+// Toggle places
 document.getElementById('toggle-places').addEventListener('change', function(e) {
   if (map.getLayer('points')) map.setLayoutProperty('points', 'visibility', e.target.checked ? 'visible' : 'none');
 });
-
-
-function insertMap(geojson_url) {
-  var map = new mapboxgl.Map({
-      container: 'map', // container id
-      style: {{ site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }}, //'mapbox://styles/rickymoorhouse/cih6ouins00f3bnm500a1d3dl',
-      center: [-53, 20], // starting position
-      zoom: 1.5 // starting zoom
-  });
-  map.on('load', function() {
-    map.addSource("visited", {
-      type: 'geojson',
-      data: geojson_url
-    });
-    map.addLayer({
-       "id": "points",
-       "type": "symbol",
-       "source": "visited",
-       "layout": {
-           "icon-image": "star-11",
-           //"text-field": "{name}",
-           "text-font": ["Open Sans Semibold", "Arial Unicode MS Bold"],
-           "text-offset": [0, 0.6],
-           "text-anchor": "top"
-       }
-     });
-  });
-}
-
 </script>
     </main>
   </body>

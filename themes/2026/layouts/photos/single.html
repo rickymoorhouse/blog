@@ -2,7 +2,7 @@
 <main class="{{ .Type }}" data-pagefind-body>
     <section class="photo-list">
     <article>
-    {{ partial "item-header" . }} 
+    {{ partial "item-header" (dict "page" . "mode" "list") }}
     <br> <div class="text-left">{{ .Content }}</div>
     {{ with .Resources.ByType "image" }}
       {{ range $index, $_ := . }}

@@ -3,13 +3,12 @@
 {{- $seasons := dict -}}
 {{- range slice "spring" "summer" "autumn" "winter" -}}
   {{- $image := resources.Get (printf "images/birch-%s.webp" .) -}}
-  {{- $seasons = merge $seasons (dict . (dict "desktop" ($image | fingerprint) "mobile" ($image.Resize "336x webp q67" | fingerprint) "twig" (resources.Get (printf "images/twig-%s.webp" .) | fingerprint))) -}}
+  {{- $seasons = merge $seasons (dict . (dict "desktop" ($image | fingerprint) "twig" (resources.Get (printf "images/twig-%s.webp" .) | fingerprint))) -}}
 {{- end -}}
 {{- return (dict
   "baseCSS" (resources.Get "css/main.css" | minify | fingerprint)
   "themeCSS" (resources.Get "css/silver-birch.css" | minify | fingerprint)
   "birch" ($birch | fingerprint)
-  "birchMobile" ($birch.Resize "336x webp q67" | fingerprint)
   "seasons" $seasons
   "navigationJS" (resources.Get "js/journal-navigation.js" | minify)
   "favicon" (resources.Get "images/silver-birch-icon.svg" | fingerprint)

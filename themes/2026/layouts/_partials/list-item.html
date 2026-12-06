@@ -27,7 +27,7 @@
       {{ end }}
     </div>
   {{ else }}
-    {{ partial "item-header" . }} 
+    {{ partial "item-header" (dict "page" . "mode" "list") }}
     <div class="text-left">
       {{ .Content }}
     </div>

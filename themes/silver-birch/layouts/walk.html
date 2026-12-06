@@ -1,9 +1,8 @@
 {{ partial "header" . }}
-{{ .Scratch.Set "template" "single" }}
 <main class="walk {{ .Type }} single" data-pagefind-body >
   <article class="h-entry">
 
-    {{ partial "item-header" . }} 
+    {{ partial "item-header" (dict "page" . "mode" "single") }}
     {{ partial "map" . }}
       <!-- site-content -->
     <div class="text-left e-content">{{ .Content }}</div>

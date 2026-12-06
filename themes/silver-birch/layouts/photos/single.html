@@ -1,7 +1,6 @@
 {{ partial "header" . }}
-{{ .Scratch.Set "template" "single" }}
 <main class="{{ .Type }} single journal-gallery" data-pagefind-body>
-    {{ partial "item-header" . }}
+    {{ partial "item-header" (dict "page" . "mode" "single") }}
     {{ with .Content }}<div class="text-left journal-gallery-intro">{{ . }}</div>{{ end }}
     <section class="photo-list" aria-label="Photographs">
     <article>

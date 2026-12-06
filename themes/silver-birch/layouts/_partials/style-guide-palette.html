@@ -1,0 +1,8 @@
+<section class="sg-section">
+  <h2>{{ .title }}</h2>
+  <div class="sg-palette">
+    {{ range .tokens }}
+    <div class="sg-token" data-token="{{ . }}"><span class="sg-swatch" style="background:var(--{{ . | safeCSS }})"></span><code>--{{ . }}</code><output>Current theme</output><button type="button" class="sg-copy" data-copy-token="{{ . }}">Copy colour</button></div>
+    {{ end }}
+  </div>
+</section>

@@ -122,3 +122,17 @@ test('shows two featured cards only at tablet widths', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });
+
+test('uses list headings on a historical index and an article heading on the post', async ({ page }) => {
+  await openPage(page, '/blog/2004/page/3/');
+  const headers = page.locator('.bloglist article.item > header');
+  await expect(headers.first()).toBeVisible();
+  await expect(headers.getByRole('heading', { level: 1 })).toHaveCount(0);
+
+  const title = headers.getByRole('link', { name: 'Escuelita and Icons of Uruguay' });
+  await expect(title).toBeVisible();
+  await expect(title.locator('..')).toHaveJSProperty('tagName', 'H4');
+  await title.click();
+  await expect(page.locator('.journal-article-header').getByRole('heading', { level: 1 }))
+    .toHaveText('Escuelita and Icons of Uruguay');
+});
