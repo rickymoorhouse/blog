@@ -4,7 +4,7 @@ A small, read-only [MCP](https://modelcontextprotocol.io) server for rickymoorho
 
 It only reads the published site, so it can run anywhere with internet access:
 
-- `search.json` is built by Hugo (`themes/2026/layouts/home.search.json`). It holds one entry per post with the title, URL, date, section, tags, description and plain text.
+- `search.json` is built by Hugo (`themes/base/layouts/home.search.json`). It holds one entry per post with the title, URL, date, section, tags, description and plain text.
 - The server loads `search.json` into an in-memory [MiniSearch](https://lucaong.github.io/minisearch/) index. It reloads the index in the background every 10 minutes.
 - `get_post` fetches a page's `index.md` from the site.
 

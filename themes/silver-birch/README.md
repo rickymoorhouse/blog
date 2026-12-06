@@ -1,6 +1,6 @@
 # Silver Birch
 
-Silver Birch is an opt-in Hugo theme layered over the 2026 theme. Hugo loads Silver Birch first and uses 2026 for shared templates, styles and output formats. The production theme is selected in the root `config.yaml`.
+Silver Birch and 2026 each import the blog base theme for shared templates, components and output formats. The production theme is selected in the root `config.yaml`.
 
 ## Preview and validate
 
@@ -10,7 +10,7 @@ Run the full preview from the repository root.
 mise run preview-birch
 ```
 
-Open http://localhost:1314/. The preview includes Pagefind and generated flight routes. It writes to `.preview/silver-birch/`. Use `BIRCH_PORT=1316` if the default port is busy. For live reload while editing templates and CSS, use `hugo server --theme silver-birch,2026 --port 1314`.
+Open http://localhost:1314/. The preview includes Pagefind and generated flight routes. It writes to `.preview/silver-birch/`. Use `BIRCH_PORT=1316` if the default port is busy. For live reload while editing templates and CSS, use `hugo server --theme silver-birch --port 1314`.
 
 The site’s `/style-guide/` page shows the palette, typography, monogram, icons and article metadata. It also links to the downloadable artwork, adaptive SVG favicon and raster icons.
 
@@ -31,8 +31,8 @@ The **Silver Birch review** workflow checks canonical URLs and home feeds agains
 
 ## Theme resources
 
-- `layouts/_partials/journal-resources.html` resolves and fingerprints the base and theme stylesheets, birch artwork, adaptive favicon, Apple touch and Hypergraph PNGs, and page scripts. The head, topic filters and style guide share this partial.
-- `assets/css/silver-birch.css` contains the journal palette, responsive frame and component overrides. It loads after the 2026 stylesheet. At tablet widths above 600px through 850px, the artwork scales to the viewport height and sits in a responsive gutter.
+- `layouts/_partials/journal-resources.html` resolves the fingerprinted stylesheet bundle, birch artwork, adaptive favicon, Apple touch and Hypergraph PNGs, and page scripts. The head, topic filters and style guide share this partial.
+- `assets/css/silver-birch.css` contains the journal palette, responsive frame and component styles. Hugo bundles it after the shared `blog-components.css`. At tablet widths above 600px through 850px, the artwork scales to the viewport height and sits in a responsive gutter.
 - `assets/images/birch.webp` is the transparent botanical artwork. The inline monogram is in `layouts/_partials/journal-logo.html`, and the adaptive favicon is in `assets/images/silver-birch-icon.svg`.
 - `data/silverBirch/` holds the shared SVG icon library, metadata mappings and map overlay colours used by templates and the style guide.
 - The Apple touch (180 × 180) and Hypergraph (512 × 512) PNGs use the daylight monogram and palette from the adaptive SVG. Raster exports use a square ivory background so clients can apply their own masks.

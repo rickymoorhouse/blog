@@ -1,5 +1,4 @@
 {{ $assets := partialCached "journal-resources.html" . }}
-<link rel="stylesheet" href="{{ $assets.baseCSS.RelPermalink }}" media="all">
 <link rel="stylesheet" href="{{ $assets.themeCSS.RelPermalink }}" media="all">
 {{ range .Site.Params.css }}<link rel="stylesheet" href="{{ . | relURL }}">{{ end }}
 <style>

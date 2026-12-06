@@ -6,8 +6,7 @@
   {{- $seasons = merge $seasons (dict . (dict "desktop" ($image | fingerprint) "twig" (resources.Get (printf "images/twig-%s.webp" .) | fingerprint))) -}}
 {{- end -}}
 {{- return (dict
-  "baseCSS" (resources.Get "css/main.css" | minify | fingerprint)
-  "themeCSS" (resources.Get "css/silver-birch.css" | minify | fingerprint)
+  "themeCSS" (partialCached "blog-stylesheet.html" "silver-birch" "silver-birch")
   "birch" ($birch | fingerprint)
   "seasons" $seasons
   "navigationJS" (resources.Get "js/journal-navigation.js" | minify)

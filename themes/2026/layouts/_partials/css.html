@@ -1,5 +1,5 @@
 <!-- main (minified via Hugo Pipes) -->
-{{ $css := resources.Get "css/main.css" | minify | fingerprint }}
+{{ $css := partialCached "blog-stylesheet.html" "2026" "2026" }}
 <link rel="stylesheet" type="text/css" href="{{ $css.RelPermalink }}" media="all">
 <!-- custom -->
 {{ range .Site.Params.css }} <link rel="stylesheet" href="{{ . | relURL }}"> {{ end }}

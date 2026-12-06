@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Script to scan HTML files in the public folder and identify CSS rules
-in themes/2026/static/css/main.css that are not used anywhere.
+in the default theme and shared blog styles that are not used anywhere.
 
 Usage: python scripts/find_unused_css.py
 """
@@ -284,13 +284,15 @@ def selector_matches_used(selector, used_selectors):
 
 def main():
     # Paths
-    css_path = Path('themes/2026/assets/css/main.css')
+    css_paths = (
+        Path('themes/base/assets/css/blog-components.css'),
+        Path('themes/2026/assets/css/2026.css'),
+    )
     public_path = Path('public')
     
     # Read CSS file
-    print(f"Reading CSS from: {css_path}")
-    with open(css_path, 'r', encoding='utf-8') as f:
-        css_content = f.read()
+    print("Reading CSS from:", ", ".join(map(str, css_paths)))
+    css_content = "\n".join(path.read_text(encoding='utf-8') for path in css_paths)
     
     # Parse CSS rules
     rules = parse_css_rules(css_content)

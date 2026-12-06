@@ -1,4 +1,4 @@
-/* Overlay for the 2026 theme. Keep its specialised renderers and outputs. */
+/* Silver Birch palette and journal layout. */
 :root {
   --bg-body:#f8f6ef;
   --bg-surface:#eeece2;
@@ -113,12 +113,12 @@ body:before {
 }
 
 /* Masthead, navigation and search. */
-.side { position:relative; width:auto; height:auto; margin:0 4vw 0 var(--journal-gutter); padding:1.5rem 0 1rem; background:transparent; box-shadow:none; display:flex; flex-direction:row; flex-wrap:wrap; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--journal-line); box-sizing:border-box; }
+.side { position:relative; width:auto; height:auto; margin:0 4vw 0 var(--journal-gutter); padding:1.5rem 0 1rem; background:transparent; box-shadow:none; display:flex; flex-direction:row; flex-wrap:wrap; justify-content:space-between; gap:1rem; z-index:1000; border-bottom:1px solid var(--journal-line); box-sizing:border-box; }
 .side .logo { display:none; }
 .side #sitetitle { writing-mode:horizontal-tb; margin:0; font-family:var(--font-heading); font-size:clamp(1.2rem,2.5vw,2rem); text-transform:uppercase; }
 .journal-tagline { display:block; font: .62rem var(--font-mono); text-transform:uppercase; color:var(--text-muted); white-space:normal; }
 .side nav { margin:0; font-family: var(--text-sm) var(--font-mono); }
-.side nav ul { flex-direction:row; align-items:center; flex-wrap:wrap; padding:0; margin:0; gap:.35rem; max-width:none; }
+.side nav ul { display:flex; list-style:none; flex-direction:row; align-items:center; flex-wrap:wrap; padding:0; margin:0; gap:.35rem; max-width:none; }
 .side nav a {
   writing-mode:horizontal-tb;
   color:var(--text-primary);
@@ -126,11 +126,15 @@ body:before {
   font-family:var(--font-mono);
   font-size:var(--text-xs);
   text-transform:uppercase;
+  border-radius:var(--border-radius-sm);
+  text-decoration:none;
+  transition:background var(--transition-fast);
 }
+.side nav a:hover { background:rgba(255,255,255,.1); }
 .side nav a:hover,.side nav a[aria-current="page"] { color:var(--link-color); text-decoration:underline; text-underline-offset:.4em; }
-.side nav button { width:auto; margin:0; }
+.side nav button { width:auto; margin:0; font-size:15pt; }
 .side pagefind-modal-trigger { position:static; }
-.side #sitetitle a { color:var(--text-primary); font-weight:600; letter-spacing:.045em; }
+.side #sitetitle a { text-decoration:none; color:var(--text-primary); font-weight:600; letter-spacing:.045em; }
 
 .side.journal-masthead {
   align-items:center;
@@ -182,6 +186,10 @@ body:before {
 }
 .side.journal-masthead :is(*, #\#):is(*, #\#):is(*, #\#) .pf-trigger-icon { background:currentColor; }
 .side.journal-masthead .theme-icon { display:block; line-height:1; }
+@media (max-width:1000px) {
+  .side .logo { padding-bottom:10px; }
+}
+
 /* The mobile disclosure is hidden on larger viewports. */
 .side.journal-masthead nav ul > li.journal-mobile-menu-item { display:none; }
 

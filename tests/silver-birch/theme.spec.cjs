@@ -48,7 +48,10 @@ for (const [name, route, ready] of [
 test('loads theme assets and the design guide', async ({ page, request }) => {
   await openPage(page, guide);
   await expect(page.locator('[data-style-guide]')).toBeVisible();
-  const stylesheet = await page.locator('link[rel="stylesheet"][href*="silver-birch.min."]').getAttribute('href');
+  const bundle = page.locator('link[rel="stylesheet"][href^="/css/silver-birch.bundle.min."]');
+  await expect(bundle).toHaveCount(1);
+  await expect(page.locator('link[rel="stylesheet"][href^="/css/main.min."]')).toHaveCount(0);
+  const stylesheet = await bundle.getAttribute('href');
   const artwork = await page.getByRole('link', { name: 'Transparent botanical artwork (WebP)' }).getAttribute('href');
   for (const asset of [stylesheet, artwork]) expect((await request.get(asset)).ok()).toBeTruthy();
   const flights = await request.get('/flights.json');

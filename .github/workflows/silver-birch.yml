@@ -51,9 +51,8 @@ jobs:
           fi
           git worktree add --detach "$RUNNER_TEMP/birch-base" "$BASE_SHA"
           baseline="$RUNNER_TEMP/birch-reference"
-          hugo --source "$RUNNER_TEMP/birch-base" --theme silver-birch,2026 \
-            --destination "$baseline" --baseURL http://localhost:1315/ --minify --noBuildLock
-          (cd "$RUNNER_TEMP/birch-base" && pagefind --site "$baseline")
+          (cd "$RUNNER_TEMP/birch-base" && BIRCH_PORT=1315 SITE_DESTINATION="$baseline" \
+            bash scripts/preview-birch.sh --build-only)
           python3 scripts/serve-preview.py 1315 "$baseline" &
           server_pid=$!
           trap 'kill "$server_pid"' EXIT
