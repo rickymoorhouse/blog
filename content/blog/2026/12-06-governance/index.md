@@ -3,7 +3,9 @@ title: API governance that teams actually want
 date: 2026-12-06
 layout: blog
 featured: path.jpg
-draft: true
+summary: The hard part of implementing an API governance programme isn't the technology, it's making it something people want.
+category: technical
+slug: api-goverance-you-want
 tags:
   - architecture
   - api
@@ -13,9 +15,11 @@ Governance means a lot of things to different people and it often gets a bad nam
 
 It doesn't have to be like this - when it's done well governance can actually streamline and simplify. It can support teams building and maintaining APIs across an organisation, cutting duplicated effort so each team isn't reinventing the wheel. Governance can help you build an API programme where disparate teams can deliver quality APIs consistently.
 
+![image: Follow the path](path.jpg)
+
 The tricky part that I'm going to focus on here isn't the standards themselves, it's getting people to want them.
 
-My colleague Chris Phillips has already written the fuller picture of [what API governance looks like across the lifecycle](https://chrisphillips-cminion.github.io/apiconnect/2026/11/29/api-governance-enabling-scale.html) and the [API development factory model](https://chrisphillips-cminion.github.io/apiconnect/2026/11/30/api-development-factory.html) for scaling delivery. I won't repeat that here. Instead, I will focus on the people side: how to introduce governance in a way that feels like help, not interference.
+My colleague Chris Phillips has already written the fuller picture of [what API governance looks like across the lifecycle](https://chrisphillips-cminion.github.io/apiconnect/2026/11/29/api-governance-enabling-scale.html) and we covered the [API development factory model](https://chrisphillips-cminion.github.io/apiconnect/2026/11/30/api-development-factory.html) for scaling delivery. I won't repeat that here. Instead, I will focus on the people side: how to introduce governance in a way that feels like help, not interference.
 
 ## What governance feels like when it works
 
