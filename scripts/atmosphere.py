@@ -89,8 +89,8 @@ def upload_featured_image(agent, post_path, featured_image):
 def social_text(post_text):
     """ Generate a short teaser post for social media from the post file. """
     click.echo(click.style('Generating social media text...', fg='blue'))
-    llm_url = os.environ.get('LLM_URL', 'http://localhost:8081/api/chat')
-    llm_model = os.environ.get('LLM_MODEL', 'unsloth/gemma-4-12b-it-GGUF:Q4_K_M')
+    llm_url = os.environ.get('LLM_URL', 'http://localhost:9931/v1/chat')
+    llm_model = os.environ.get('LLM_MODEL', 'ggml-org/gemma-4-E4B-it-GGUF:Q8_0')
     response = requests.post(llm_url, json={
         "model": llm_model,
         "messages": [
