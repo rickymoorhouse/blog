@@ -1,16 +1,17 @@
 ---
-title: API governance that teams actually want
-date: 2026-12-06
-layout: blog
-featured: path.jpg
-summary: The hard part of implementing an API governance programme isn't the technology, it's making it something people want.
+atUri: at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n43gtodbo22i
 category: technical
+date: 2026-12-06T11:30:00Z
+featured: path.jpg
+layout: blog
 slug: api-goverance-you-want
+summary: The hard part of implementing an API governance programme isn't the technology,
+  it's making it something people want.
 tags:
-  - architecture
-  - api
+- architecture
+- api
+title: API governance that teams actually want
 ---
-
 Governance means a lot of things to different people and it often gets a bad name because it brings with it thoughts of review boards, tick-box exercises and a central team that seems to exist to say no to things.
 
 It doesn't have to be like this - when it's done well governance can actually streamline and simplify. It can support teams building and maintaining APIs across an organisation, cutting duplicated effort so each team isn't reinventing the wheel. Governance can help you build an API programme where disparate teams can deliver quality APIs consistently.
