@@ -1,3 +1,6 @@
+{{- $showKind := .Params.show_kind | default "Theatre" -}}
+{{- $showIcons := dict "theatre" "theatre" "concert" "music" "comedy" "comedy" -}}
+{{- $showIcon := index $showIcons (lower $showKind) | default "calendar" -}}
 {{- $image := false -}}
 {{- with .Params.featured -}}
   {{- $image = $.Resources.GetMatch . -}}
@@ -12,7 +15,7 @@
   <div class="post journal-show">
     <a class="u-url journal-show-link{{ if $image }} journal-show-with-image{{ end }}" href="{{ .RelPermalink }}">
       <div class="journal-show-copy">
-        <div class="journal-entry-kicker">{{ partial "journal-icon" "theatre" }} <span>Theatre</span></div>
+        <div class="journal-entry-kicker">{{ partial "journal-icon" $showIcon }} <span>{{ $showKind }}</span></div>
         <span class="post-title p-name">{{ .Title }}</span>
         {{ with .Params.location }}
           <p class="journal-show-venue">{{ partial "journal-icon" "map-pin" }} <span>{{ . }}</span></p>

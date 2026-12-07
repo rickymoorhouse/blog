@@ -2,6 +2,7 @@
 title: Passenger - Live at Hove Park
 slug: passenger-live-at-hove-park
 date: 2026-09-06T20:00:00
+show_kind: Concert
 featured: P1040041.jpeg
 
 ---

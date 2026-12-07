@@ -181,11 +181,33 @@ body:before {
   background:transparent; border:0; border-radius:4px; color:var(--text-primary); box-shadow:none;
 }
 .side.journal-masthead #theme-toggle:hover,
+.side.journal-masthead #theme-toggle[aria-expanded="true"],
 .side.journal-masthead :is(*, #\#):is(*, #\#):is(*, #\#) button.pf-trigger-btn:hover {
   background:var(--bg-surface); color:var(--link-color);
 }
 .side.journal-masthead :is(*, #\#):is(*, #\#):is(*, #\#) .pf-trigger-icon { background:currentColor; }
-.side.journal-masthead .theme-icon { display:block; line-height:1; }
+.side.journal-masthead .journal-theme-control { position:relative; }
+.side.journal-masthead .theme-icon { line-height:1; }
+.journal-theme-picker {
+  position:absolute; z-index:4; inset-inline-end:0; top:calc(100% + 5px);
+  min-width:148px; padding:5px; border:1px solid var(--journal-line); border-radius:6px;
+  background:var(--bg-surface); box-shadow:0 6px 18px #0002;
+}
+.side nav .journal-theme-picker button {
+  display:grid; grid-template-columns:1rem 1fr 1rem; align-items:center; gap:9px;
+  width:100%; min-height:36px; padding:4px 8px; text-align:start;
+  border:0; border-radius:4px; background:transparent; color:var(--text-primary);
+  font:var(--text-xs)/1.4 var(--font-mono); cursor:pointer;
+}
+.side nav .journal-theme-picker button:hover,
+.side nav .journal-theme-picker button[aria-pressed="true"] { background:var(--bg-body); }
+.journal-theme-picker button:focus-visible,#theme-toggle:focus-visible { outline:2px solid var(--link-color); outline-offset:2px; }
+.journal-theme-check { color:var(--link-color); visibility:hidden; }
+.journal-theme-picker button[aria-pressed="true"] .journal-theme-check { visibility:visible; }
+@media (pointer:coarse) {
+  .side nav .journal-theme-picker button { min-height:44px; }
+}
+
 @media (max-width:1000px) {
   .side .logo { padding-bottom:10px; }
 }
@@ -378,13 +400,13 @@ main.landing .featured-card time { display:block; line-height:1.3; }
 main.landing .featured-card { background:color-mix(in srgb,var(--bg-surface) 60%,var(--bg-body)); }
 .journal-section-heading { margin-bottom:12px; padding-bottom:6px; }
 main.landing .recent-posts .post-list { max-width:960px; }
-main .post-list > li .post-date { font-size:.7rem; line-height:1.5; }
+main .post-list > li .post-date { font:.7rem/1.5 var(--font-sans); font-variant-numeric:tabular-nums; }
 main .post-list > li .post-title,main .post-list > li .post > a,main .post-list > li h4 a { color:var(--text-primary); text-decoration:none; font-family:var(--font-heading); font-weight:600; }
 main .post-list > li .post-title:hover,main .post-list > li .post > a:hover,main .post-list > li h4 a:hover { color:var(--link-color); text-decoration:underline; text-underline-offset:3px; }
 main .post-list a.external:before { content:"↗"; font-family:var(--font-sans); font-size:.8em; margin-right:.35em; color:var(--text-muted); }
-main .post-list .post-summary { margin:4px 0 0; font-size:.8rem; line-height:1.5; }
+main .post-list .post-summary { margin:4px 0 0; font-family:var(--font-body); font-size:.8rem; line-height:1.5; }
 main .post-list .item-tag { background:var(--bg-surface); color:var(--text-muted); border:1px solid var(--journal-line); margin:4px 0 0; padding:2px 5px; font:.62rem/1.25 var(--font-mono); text-transform:uppercase; }
-main .post-list .microblog { font-size:.88rem; line-height:1.55; font-style:normal; }
+main .post-list .microblog { font-family:var(--font-body); font-size:.88rem; line-height:1.55; font-style:normal; }
 main .recent-posts .pages,main.unified-feed .pages { margin-top:16px; font:.8rem var(--font-sans); }
 
 /* Consistent article typography and field-journal maps. */
@@ -522,16 +544,19 @@ html body .chroma .lntd { background:transparent; }
 .journal-filter-status:empty { display:none; }
 .journal-more { appearance:none; background:transparent; border:1px solid var(--journal-line); border-radius:4px; color:var(--link-color); font:.8rem var(--font-sans); padding:8px 12px; margin-top:16px; cursor:pointer; }
 .journal-more:hover { background:var(--bg-surface); }
+
 /* Editorial rhythm: keep dates in the margin and put context with the entry. */
 .journal-icon { display:inline-block; width:1em; height:1em; flex:none; vertical-align:-.12em; color:var(--link-color); }
 main.landing .journal-filter-widget .post-list { border-top:1px solid var(--journal-line); }
 .journal-filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-bottom:20px; }
 .journal-filter-bar .journal-filter-buttons { flex:1; margin:0; }
 .journal-all-entries { margin-inline-start:auto; white-space:nowrap; }
-.journal-entry-kicker {
-  display:flex; flex-wrap:wrap; align-items:center; gap:.4em;
+.journal-entry-kicker,.journal-elsewhere-label {
   color:var(--text-muted); font:.69rem/1.5 var(--font-sans);
-  text-transform:uppercase; letter-spacing:.045em; margin:0 0 9px;
+  text-transform:uppercase; letter-spacing:.045em;
+}
+.journal-entry-kicker {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.4em; margin:0 0 9px;
 }
 main .post-list .post .journal-external-source {
   display:inline-flex; align-items:center; gap:.4em;
@@ -742,13 +767,13 @@ main .post-list:not([data-journal-results]) > .journal-elsewhere:has(+ .journal-
 main .post-list:not([data-journal-results]) > .journal-elsewhere + .journal-elsewhere { padding-top:4px; }
 main .post-list:not([data-journal-results]) > .journal-elsewhere + .journal-elsewhere .journal-elsewhere-label,
 .journal-filter-widget:has([data-topic="elsewhere"][aria-pressed="true"]) [data-journal-results] .journal-elsewhere-label { display:none; }
-.journal-elsewhere-label,.journal-elsewhere-publication {
+.journal-elsewhere-label { margin-bottom:3px; }
+.journal-elsewhere-publication {
   color:var(--text-muted); font:.73rem/1.4 var(--font-sans);
+  display:inline-block; max-width:100%;
 }
-.journal-elsewhere-label { margin-bottom:3px; text-transform:uppercase; letter-spacing:.045em; }
-.journal-elsewhere-publication { display:inline-block; max-width:100%; }
 main .post-list > .journal-elsewhere .post > a,
-main .post-list > .journal-elsewhere .post-title { font:500 .9rem/1.4 var(--font-sans); }
+main .post-list > .journal-elsewhere .post-title { font-size:.9rem; line-height:1.4; }
 main .post-list > .journal-elsewhere .post > a::before { content:none; }
 
 /* Only the selected title animates across documents. */

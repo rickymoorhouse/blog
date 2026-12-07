@@ -72,18 +72,37 @@ test('filters recent entries and restores the full feed', async ({ page }) => {
   await expect(page.locator('[data-journal-results]')).toBeHidden();
 });
 
-test('persists the theme selection across pages and reloads', async ({ page }) => {
+test('persists explicit theme choices and resumes following the system', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await openPage(page, '/');
-  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  const trigger = page.getByRole('button', { name: /^Appearance:/ });
+  const picker = page.getByRole('group', { name: 'Appearance' });
+  await expect(trigger).toHaveAccessibleName('Appearance: System');
+  await trigger.press('Enter');
+  await expect(picker.getByRole('button', { name: 'System', pressed: true })).toBeVisible();
+  await trigger.press('Escape');
+  await expect(picker).toBeHidden();
+  await trigger.click();
+  await picker.getByRole('button', { name: 'Dark' }).click();
   await openPage(page, walk);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('#map polyline')).toHaveAttribute('stroke', '#b3c99a');
   await expect(page.locator('#map')).toHaveAttribute('data-fitted-points', /^[1-9]\d+$/);
   await expect(page.locator('#map')).toHaveAttribute('data-route-padding', '24');
-  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await expect(trigger).toHaveAccessibleName('Appearance: Dark');
+  await trigger.click();
+  await picker.getByRole('button', { name: 'Light' }).click();
   await expect(page.locator('#map polyline')).toHaveAttribute('stroke', '#526b47');
   await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await trigger.click();
+  await picker.getByRole('button', { name: 'System' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(trigger).toHaveAccessibleName('Appearance: System');
+  await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
