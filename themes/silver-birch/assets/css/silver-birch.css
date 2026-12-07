@@ -408,7 +408,7 @@ main .post-list .post-summary { margin:4px 0 0; font-family:var(--font-body); fo
 main .post-list .item-tag { background:var(--bg-surface); color:var(--text-muted); border:1px solid var(--journal-line); margin:4px 0 0; padding:2px 5px; font:.62rem/1.25 var(--font-mono); text-transform:uppercase; }
 main .post-list .microblog { font-family:var(--font-body); font-size:.88rem; line-height:1.55; font-style:normal; }
 main .recent-posts .pages,main.unified-feed .pages { margin-top:16px; font:.8rem var(--font-sans); }
-
+.post-summary, .talk p {  font-family: var(--font-transitional);}
 /* Consistent article typography and field-journal maps. */
 main.single .journal-tags .item-tag { background:var(--bg-surface); color:var(--text-muted); border:1px solid var(--journal-line); padding:3px 7px; font:.7rem var(--font-mono); }
 main.single #map.journal-route-map { float:none; width:100%; height:clamp(260px,40vw,400px); margin:0 0 1.25rem; border-radius:6px; border:1px solid var(--journal-line); box-sizing:border-box; }

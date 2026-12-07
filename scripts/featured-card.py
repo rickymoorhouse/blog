@@ -2,7 +2,7 @@
 """Generate a featured image card for posts that don't include a photo.
 
 For each post given, if its page bundle has no image of its own, this renders
-a 1200x630 PNG card (post title on the site's brand green) and saves it in the
+a 1200x630 PNG card styled for the Silver Birch theme and saves it in the
 bundle as featured-card.png, then sets `featured: featured-card.png` in the
 front matter so the theme uses it for og:image, JSON-LD and featured cards.
 
@@ -24,6 +24,7 @@ import subprocess
 import sys
 from datetime import date, datetime
 from pathlib import Path
+from xml.etree import ElementTree
 
 import yaml
 from PIL import Image, ImageDraw, ImageFont
@@ -34,19 +35,30 @@ MARGIN = 80
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".tif", ".tiff", ".heic"}
 
 REPO = Path(__file__).resolve().parent.parent
-CSS = REPO / "themes" / "2026" / "assets" / "css" / "main.css"
+THEME = REPO / "themes" / "silver-birch"
+CSS = THEME / "assets" / "css" / "silver-birch.css"
+BIRCH = THEME / "assets" / "images" / "birch.webp"
+LOGO = THEME / "layouts" / "_partials" / "journal-logo.html"
 SITE_LABEL = "rickymoorhouse.uk"
-# The logo is read from the inline <svg id="logo"> in the theme header, so the
-# card stays in step with the site if the logo changes.
-HEADER = REPO / "themes" / "2026" / "layouts" / "_partials" / "header.html"
-LOGO_SIZE = 110
+LOGO_SIZE = 82
 
 DEFAULT_COLOURS = {
-    "colour-primary": "#006646",
-    "colour-primary-bright": "#009966",
-    "colour-secondary": "#dd8800",
-    "colour-seafoam": "#7FC5B4",
+    "bg-body": "#f8f6ef",
+    "text-primary": "#293229",
+    "text-muted": "#626e5c",
+    "link-color": "#405c37",
+    "journal-line": "#d3d4c8",
 }
+
+TITLE_FONTS = [
+    ("Charter.ttc", 3), ("Charter Bold.ttf", 0), ("bchb.ttf", 0),
+    ("Cambriab.ttf", 0), ("Times New Roman Bold.ttf", 0),
+    ("LiberationSerif-Bold.ttf", 0), ("DejaVuSerif-Bold.ttf", 0),
+]
+MONO_FONTS = [
+    ("Menlo.ttc", 0), ("Consolas.ttf", 0), ("DejaVuSansMono.ttf", 0),
+    ("Courier New.ttf", 0), ("LiberationMono-Regular.ttf", 0),
+]
 
 FONT_DIRS = [
     Path.home() / "Library" / "Fonts",
@@ -59,7 +71,7 @@ FONT_DIRS = [
 # --- theme colours and fonts -------------------------------------------------
 
 def theme_colours():
-    """Read brand colours from the theme's CSS custom properties."""
+    """Read the daylight palette from the theme's CSS custom properties."""
     colours = dict(DEFAULT_COLOURS)
     if CSS.exists():
         css = CSS.read_text(encoding="utf-8")
@@ -81,20 +93,16 @@ def find_font(filename):
 # --- logo ----------------------------------------------------------------------
 
 def logo_paths():
-    """[(path_data, opacity)] from the header's inline logo SVG."""
-    if not HEADER.exists():
-        return []
-    m = re.search(r'<svg id="logo"[^>]*viewBox="([^"]+)"[^>]*>(.*?)</svg>', HEADER.read_text(encoding="utf-8"), re.S)
-    if not m:
-        return []
-    vb = [float(v) for v in m.group(1).split()]
-    paths = []
-    for p in re.finditer(r"<path\b([^>]*)>", m.group(2)):
-        d = re.search(r'\bd="([^"]+)"', p.group(1))
-        op = re.search(r"fill-opacity:\s*([\d.]+)", p.group(1))
-        if d:
-            paths.append((d.group(1), float(op.group(1)) if op else 1.0))
-    return vb, paths
+    """[(path_data, opacity)] from the Silver Birch journal monogram."""
+    if not LOGO.exists():
+        return None
+    svg = ElementTree.parse(LOGO).getroot()
+    viewbox = [float(value) for value in svg.attrib["viewBox"].split()]
+    paths = [
+        (path.attrib["d"], float(path.get("opacity", 1)))
+        for path in svg.findall("{*}path")
+    ]
+    return viewbox, paths
 
 
 def path_polygons(d, steps=24):
@@ -148,7 +156,7 @@ def path_polygons(d, steps=24):
     return polys
 
 
-def render_logo(size, colour="#ffffff"):
+def render_logo(size, colour):
     """The site logo as an RGBA image `size` px square, or None."""
     found = logo_paths()
     if not found or not found[1]:
@@ -169,10 +177,10 @@ def render_logo(size, colour="#ffffff"):
 
 
 def load_font(filenames, size):
-    for name in filenames:
+    for name, index in filenames:
         path = find_font(name)
         if path:
-            return ImageFont.truetype(path, size)
+            return ImageFont.truetype(path, size, index=index)
     return ImageFont.load_default(size)
 
 
@@ -219,54 +227,60 @@ def wrap(draw, text, font, max_width):
 def fit_title(draw, title, max_width, max_height):
     """Largest font size (down to a floor) whose wrapped title fits the box."""
     for size in range(84, 39, -4):
-        font = load_font(["IBMPlexSans-SemiBold.otf", "IBMPlexSans-SemiBold.ttf"], size)
+        font = load_font(TITLE_FONTS, size)
         lines = wrap(draw, title, font, max_width)
         line_height = int(size * 1.18)
-        if len(lines) * line_height <= max_height:
+        if len(lines) * line_height <= max_height and all(
+            draw.textlength(line, font=font) <= max_width for line in lines
+        ):
             return font, lines, line_height
     # Still too long: truncate at the smallest size.
     max_lines = max(1, max_height // line_height)
     if len(lines) > max_lines:
         lines = lines[:max_lines]
         lines[-1] = lines[-1].rstrip(" ,.;:") + "…"
+    for index, line in enumerate(lines):
+        if draw.textlength(line, font=font) > max_width:
+            end = len(line) - 1
+            while draw.textlength(line[:end].rstrip() + "…", font=font) > max_width:
+                end -= 1
+            lines[index] = line[:end].rstrip() + "…"
     return font, lines, line_height
 
 
 def render_card(title, subtitle, out_path):
-    c = theme_colours()
-    img = Image.new("RGB", (WIDTH, HEIGHT), c["colour-primary"])
+    colours = theme_colours()
+    img = Image.new("RGB", (WIDTH, HEIGHT), colours["bg-body"])
     draw = ImageDraw.Draw(img)
+    for y in range(7, HEIGHT, 15):
+        for x in range(7, WIDTH, 15):
+            draw.point((x, y), fill=colours["journal-line"])
 
-    # Soft overlapping circles in the brighter greens, off the top right.
-    deco = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    dd = ImageDraw.Draw(deco)
-    dd.ellipse((820, -260, 1420, 340), fill=c["colour-primary-bright"] + "66")
-    dd.ellipse((980, 120, 1380, 520), fill=c["colour-seafoam"] + "33")
-    img.paste(deco, (0, 0), deco)
+    with Image.open(BIRCH) as artwork:
+        width = round(HEIGHT * artwork.width / artwork.height)
+        birch = artwork.resize((width, HEIGHT), Image.Resampling.LANCZOS)
+        img.paste(birch, (0, 0), birch)
 
-    # Accent bar.
-    draw.rectangle((MARGIN, MARGIN, MARGIN + 96, MARGIN + 10), fill=c["colour-secondary"])
-
-    # Site logo, top right.
-    logo = render_logo(LOGO_SIZE)
+    left, right = width + 42, WIDTH - MARGIN
+    small = load_font(MONO_FONTS, 24)
+    logo = render_logo(LOGO_SIZE, colours["link-color"])
     if logo:
-        img.paste(logo, (WIDTH - MARGIN - LOGO_SIZE, MARGIN - 30), logo)
+        img.paste(logo, (left, 41), logo)
+    draw.text((left + LOGO_SIZE + 10, 82), SITE_LABEL.upper(), font=small,
+              fill=colours["link-color"], anchor="lm")
+    draw.line((left, 126, right, 126), fill=colours["journal-line"], width=2)
 
-    # Title, vertically centred in the space between accent bar and footer.
-    top, bottom = MARGIN + 50, HEIGHT - MARGIN - 70
-    font, lines, lh = fit_title(draw, title, WIDTH - 2 * MARGIN - 80, bottom - top)
-    y = top + ((bottom - top) - len(lines) * lh) // 2
+    top, bottom = 153, HEIGHT - 123
+    font, lines, line_height = fit_title(draw, title, right - left, bottom - top)
+    y = top + (bottom - top - len(lines) * line_height) // 2
     for line in lines:
-        draw.text((MARGIN, y), line, font=font, fill="#ffffff")
-        y += lh
+        draw.text((left, y), line, font=font, fill=colours["text-primary"], anchor="lt")
+        y += line_height
 
-    # Footer: site name left, date or category right.
-    small = load_font(["IBMPlexSans-Medium.otf", "IBMPlexSans-Medium.ttf"], 30)
-    fy = HEIGHT - MARGIN - 30
-    draw.text((MARGIN, fy), SITE_LABEL, font=small, fill=c["colour-seafoam"])
     if subtitle:
-        w = draw.textlength(subtitle, font=small)
-        draw.text((WIDTH - MARGIN - w, fy), subtitle, font=small, fill="#ffffff")
+        draw.line((left, HEIGHT - 100, right, HEIGHT - 100), fill=colours["journal-line"], width=2)
+        draw.text((left, HEIGHT - 67), subtitle.upper(), font=small,
+                  fill=colours["text-muted"], anchor="lm")
 
     img.save(out_path, "PNG", optimize=True)
 

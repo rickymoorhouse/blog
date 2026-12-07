@@ -45,7 +45,6 @@
   <!-- Recent Posts -->
   <section class="recent-posts" aria-label="Recent entries">
     {{ partial "journal-filters.html" (dict "pages" $pages "paginator" $paginator "page" .) }}
-    <a href="/stream/" class="view-all">View all posts →</a>
   </section>
   {{ else }}
   <main class="unified-feed">
