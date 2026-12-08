@@ -31,9 +31,19 @@
         {{ end}}
         {{ $caption := $.Scratch.Get "title" }}
         {{ $label := $caption | default (printf "%s, photo %d" $.Title (add $index 1)) }}
+        {{ $preview := . }}
+        {{ if ge .Width .Height }}
+          {{ $width := .Width }}
+          {{ if gt $width 1000 }}{{ $width = 1000 }}{{ end }}
+          {{ $preview = .Resize (printf "%dx webp q82" $width) }}
+        {{ else }}
+          {{ $height := .Height }}
+          {{ if gt $height 1000 }}{{ $height = 1000 }}{{ end }}
+          {{ $preview = .Resize (printf "x%d webp q82" $height) }}
+        {{ end }}
         <div class="photo-image-wrapper">
           <a class="glightbox" aria-label="Open photo: {{ $label }}{{ with $.Scratch.Get "exif_stats" }}. {{ . }}{{ end }}" data-title="{{ $caption }}" href="{{ .RelPermalink }}">
-            <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" loading="lazy" decoding="async" alt="{{ $caption }}" />
+            <img src="{{ $preview.RelPermalink }}" width="{{ $preview.Width }}" height="{{ $preview.Height }}" loading="lazy" decoding="async" alt="{{ $caption }}" />
             <div class="photo-overlay">
               <p>{{ $.Scratch.Get "title" }}{{ with $.Scratch.Get "exif_stats" }}<br /><span class="post-date">{{ . }}</span>{{ end }}</p>
             </div>

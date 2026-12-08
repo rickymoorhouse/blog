@@ -1,5 +1,6 @@
 {{ partial "header" . }}
 {{ partial "mapbox-assets" . }}
+{{ $overlays := hugo.Data.silverBirch.mapOverlays }}
       <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -54,13 +55,18 @@ var map = createJournalMap({
 
 map.scrollZoom.disable();
 map.on('style.load', () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
   if (sectionLines) {
     map.addSource('lines', { type: 'geojson', data: sectionLines });
     map.addLayer({
       id: 'lines',
       type: 'line',
       source: 'lines',
-      paint: { 'line-color': '#0099cc', 'line-width': 2, 'line-emissive-strength': 1 }
+      paint: {
+        'line-color': dark ? {{ $overlays.walking.dark }} : {{ $overlays.walking.light }},
+        'line-width': 2,
+        'line-emissive-strength': 1
+      }
     });
   }
   if (sectionPoints) {
@@ -69,7 +75,13 @@ map.on('style.load', () => {
       id: 'points',
       type: 'circle',
       source: 'points',
-      paint: { 'circle-color': '#cc9966', 'circle-radius': 6, 'circle-emissive-strength': 1 }
+      paint: {
+        'circle-color': dark ? {{ $overlays.places.dark }} : {{ $overlays.places.light }},
+        'circle-radius': 6,
+        'circle-emissive-strength': 1,
+        'circle-stroke-width': 1,
+        'circle-stroke-color': dark ? {{ $overlays.markerOutline.dark }} : {{ $overlays.markerOutline.light }}
+      }
     });
   }
 });
