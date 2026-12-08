@@ -906,6 +906,13 @@ section.recent-posts {
 .recent-posts h2 {
   margin: 0 
 }
+.post-list .post-featured-image {
+  display: none;
+}
+.unified-feed .post-list .post-featured-image {
+  display: block;
+  margin-top: var(--space-xs);
+}
 .recent-posts img, .unified-feed img {
   border-radius: var(--border-radius);
 }

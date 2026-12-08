@@ -1,0 +1,5 @@
+{{- with .Params.featured -}}
+  {{- with ($.Resources.ByType "image").GetMatch . -}}
+    <img class="post-featured-image" property="image" src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async">
+  {{- end -}}
+{{- end -}}

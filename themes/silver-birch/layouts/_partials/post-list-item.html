@@ -4,7 +4,6 @@
   <div class="post-date" property="datePublished" content="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}
   </div>
   <a property="author" style="display: none;" typeof="Person" href="https://rickymoorhouse.uk/#Person" url="https://rickymoorhouse.uk/"><span property="name">Ricky Moorhouse</span></a>
-  {{ if .Resources.ByType "image" }}{{ if .Params.featured }}{{ with .Resources.Match .Params.featured }}{{ range first 1 . }}<img property="image" alt="" style="display: none" src="{{ .Permalink }}"/>{{ end }}{{ end }}{{ end }}{{ end }}
   <div class="post">
     {{ $publication := .Params.publication | default "" }}
     {{ with .Params.link }}{{ if not $publication }}{{ $publication = (urls.Parse .).Host }}{{ if eq $publication "community.ibm.com" }}{{ $publication = "IBM Community" }}{{ end }}{{ end }}{{ end }}
@@ -27,5 +26,6 @@
       {{ if .Params.summary }}<p class="post-summary" property="description">{{ .Summary }}</p>{{ end }}
       {{ with .Params.link }}<a class="journal-external-source" href="{{ . }}">{{ (urls.Parse .).Host }} {{ partial "journal-icon" "external" }}</a>{{ end }}
     {{ end }}
+    {{ partial "post-list-featured-image.html" . }}
   </div>
 </li>

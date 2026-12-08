@@ -2,10 +2,7 @@
 <link rel="stylesheet" href="{{ $assets.themeCSS.RelPermalink }}" media="all">
 {{ range .Site.Params.css }}<link rel="stylesheet" href="{{ . | relURL }}">{{ end }}
 <style>
-  :root { --journal-birch: url("{{ $assets.birch.RelPermalink | safeCSS }}"); }
-  {{ range $season, $image := $assets.seasons }}
-  :root[data-season="{{ $season }}"] { --journal-birch: url("{{ $image.desktop.RelPermalink | safeCSS }}"); }
-  {{ end }}
+  :root { --journal-birch: url("{{ $assets.inkBirch.RelPermalink | safeCSS }}"); }
   @media (max-width:600px) {
     :root { --journal-twig: url("{{ $assets.seasons.autumn.twig.RelPermalink | safeCSS }}"); }
     {{ range $season, $image := $assets.seasons }}

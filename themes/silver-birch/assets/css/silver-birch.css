@@ -5,14 +5,14 @@
   --bg-code:#ebe9df;
   --text-primary:#293229;
   --text-secondary:#4e594d;
-  --text-muted:#626e5c;
+  --text-muted:#566250;
   --link-color:#405c37;
   --colour-primary:#526b47;
   --colour-primary-bright:#405c37;
   --font-heading:var(--font-transitional);
   --colour-side-text:var(--text-primary);
   --journal-line:#d3d4c8;
-  --journal-dot:rgba(82,107,71,.5);
+  --journal-dot:rgba(82,107,71,.12);
 }
 [data-theme="dark"] { color-scheme:dark;
   --bg-body:#202720;
@@ -24,7 +24,7 @@
   --link-color:#c0d4ae;
   --colour-primary-bright:#c0d4ae;
   --journal-line:#4b5849;
-  --journal-dot:rgba(184,196,174,.40);
+  --journal-dot:rgba(184,196,174,.18);
 }
 body[class] { --colour-primary: #526b47; }
 
@@ -81,7 +81,7 @@ main.landing,main.unified-feed { margin-top:22px; }
   main.single { margin-top:24px; }
 }
 
-/* The botanical artwork is anchored to the viewport behind the content. */
+/* The ink birch is anchored to the viewport behind the content. */
 body {
   isolation:isolate;
   background-image:radial-gradient(var(--journal-dot) .45px,transparent .45px);
@@ -92,22 +92,13 @@ body:before {
   position:fixed;
   inset:0 auto 0 0;
   width:var(--journal-left);
-  background:var(--journal-birch,none) left top / auto max(115vh,950px) no-repeat;
+  /* Align the ink contour to the left edge and fit the branch within the gutter. */
+  background:var(--journal-birch,none) calc(-.283 * var(--journal-left)) top / calc(1.68 * var(--journal-left)) max(125vh,1035px) no-repeat;
   pointer-events:none;
   z-index:0;
-  opacity:.95;
+  opacity:.9;
 }
-@media (width > 850px) {
-  body:before { mask-image:linear-gradient(to right,#000 calc(100% - 12px),transparent); }
-}
-[data-theme="dark"] body:before { filter:brightness(.72) saturate(.78); }
-
-@media (600px < width <= 850px) {
-  body:before {
-    width:var(--journal-gutter);
-    background-size:auto 100vh;
-  }
-}
+[data-theme="dark"] body:before { filter:invert(1); opacity:.5; }
 @media (max-width:600px) {
   body:before { content:none; }
 }
