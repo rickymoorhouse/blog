@@ -2,8 +2,11 @@ const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 
 const article = '/blog/2026/gitops-deployment-of-api-connect/';
+const apiErrorArticle = '/blog/2018/view-api-error-detail/';
 const guide = '/style-guide/';
 const walk = '/blog/2025/selborne/';
+const sectionMap = '/blog/2024/france/';
+const galleries = ['/photos/2026-02-12-stockholm/', '/photos/2026-04-copenhagen/'];
 
 async function openPage(page, route) {
   const response = await page.goto(route);
@@ -57,6 +60,63 @@ test('loads theme assets and the design guide', async ({ page, request }) => {
   const flights = await request.get('/flights.json');
   expect(flights.ok()).toBeTruthy();
   expect((await flights.json()).features.length).toBeGreaterThan(0);
+});
+
+test('uses WebP gallery previews while linking to the originals', async ({ page }) => {
+  for (const gallery of galleries) {
+    await openPage(page, gallery);
+    const images = page.locator('.photo-image-wrapper a.glightbox');
+    await expect(images.first().locator('img')).toBeVisible();
+    for (const image of await images.all()) {
+      const preview = image.locator('img');
+      const src = await preview.getAttribute('src');
+      expect(src).toMatch(/\.webp(?:$|\?)/);
+      expect(src).not.toBe(await image.getAttribute('href'));
+      expect(Number(await preview.getAttribute('width'))).toBeLessThanOrEqual(1000);
+      expect(Number(await preview.getAttribute('height'))).toBeLessThanOrEqual(1000);
+    }
+  }
+});
+
+test('embeds the optimized API error demo as a controlled video', async ({ page, request }) => {
+  await openPage(page, apiErrorArticle);
+  const video = page.locator('video');
+  await expect(video).toHaveAttribute('controls', '');
+  await expect(video).toHaveAttribute('preload', 'none');
+  const source = video.locator('source[type="video/mp4"]');
+  const poster = await video.getAttribute('poster');
+  expect(poster).toMatch(/\.webp$/);
+  expect((await request.get(poster)).ok()).toBeTruthy();
+  expect((await request.get(await source.getAttribute('src'))).ok()).toBeTruthy();
+});
+
+test('renders travel and section maps with their controls and overlays', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await openPage(page, '/travel/');
+  await expect(page.getByRole('checkbox', { name: 'Flights' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Places' })).toBeVisible();
+  await expect(page.locator('#map')).toHaveCSS('background-color', 'rgb(226, 230, 216)');
+
+  await openPage(page, sectionMap);
+  await expect(page.locator('.journal-section-map')).toBeVisible();
+  const map = page.locator('#map');
+  await expect(map).toHaveAttribute('data-point-color', '#a48142');
+  await page.getByRole('button', { name: 'Appearance: System' }).click();
+  await page.getByRole('group', { name: 'Appearance' }).getByRole('button', { name: 'Dark' }).click();
+  await expect(map).toHaveAttribute('data-point-color', '#dfbc75');
+
+  await openPage(page, '/blog/2026/netherlands/');
+  await expect(page.locator('#map')).toHaveAttribute('data-line-color', '#b3c99a');
+});
+
+test('loads projects and shows listings', async ({ page }) => {
+  await openPage(page, '/projects/');
+  await expect(page.locator('main.journal-projects h1')).toBeVisible();
+  await expect(page.locator('.journal-project')).not.toHaveCount(0);
+
+  await openPage(page, '/shows/');
+  await expect(page.locator('main h1')).toBeVisible();
+  await expect(page.locator('.journal-show')).not.toHaveCount(0);
 });
 
 test('filters recent entries and restores the full feed', async ({ page }) => {
