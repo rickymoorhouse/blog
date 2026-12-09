@@ -5,6 +5,7 @@
   </div>
   <a property="author" style="display: none;" typeof="Person" href="https://rickymoorhouse.uk/#Person" url="https://rickymoorhouse.uk/"><span property="name">Ricky Moorhouse</span></a>
   <div class="post">
+    {{ partial "post-list-featured-image.html" . }}
     {{ if .Params.link }}
     <a class="u-url external" property="url" href="{{ .Params.link }}">
     {{ else }}
@@ -13,6 +14,5 @@
       <span class="post-title" property="headline">{{ .Title }}</span>
     </a>
     {{ if .Params.summary }}<p class="post-summary" property="description">{{ .Summary }}</p>{{ end }}
-    {{ partial "post-list-featured-image.html" . }}
   </div>
 </li>

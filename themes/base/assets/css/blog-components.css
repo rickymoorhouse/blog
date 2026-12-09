@@ -909,12 +909,17 @@ section.recent-posts {
 .post-list .post-featured-image {
   display: none;
 }
-:is(.unified-feed, .landing .journal-filter-widget) .post-list .post:has(> .post-featured-image) {
+.unified-feed .post-list .post:has(> .post-featured-image) {
   display: flow-root;
 }
-:is(.unified-feed, .landing .journal-filter-widget) .post-list .post-featured-image {
+.unified-feed .post-list .post-featured-image {
   display: block;
-  margin-top: var(--space-xs);
+  float: right;
+  width: clamp(64px, 20vw, 128px);
+  aspect-ratio: 16 / 11;
+  object-fit: cover;
+  margin-left: clamp(10px, 2vw, 20px);
+  border-radius: 6px;
 }
 .recent-posts img, .unified-feed img {
   border-radius: var(--border-radius);

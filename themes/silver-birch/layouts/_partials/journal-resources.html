@@ -2,12 +2,16 @@
 {{- $birch := resources.Get "images/birch.webp" -}}
 {{- $seasons := dict -}}
 {{- range slice "spring" "summer" "autumn" "winter" -}}
-  {{- $seasons = merge $seasons (dict . (dict "twig" (resources.Get (printf "images/twig-%s.webp" .) | fingerprint))) -}}
+  {{- $twigPath := printf "images/twig-%s.webp" . -}}
+  {{- if in (slice "spring" "winter") . -}}
+    {{- $twigPath = printf "images/twig-%s-ink.png" . -}}
+  {{- end -}}
+  {{- $seasons = merge $seasons (dict . (dict "twig" (resources.Get $twigPath | fingerprint))) -}}
 {{- end -}}
 {{- return (dict
   "themeCSS" (partialCached "blog-stylesheet.html" "silver-birch" "silver-birch")
   "birch" ($birch | fingerprint)
-  "inkBirch" (resources.Get "images/birch-ink.png" | fingerprint)
+  "inkBirch" (resources.Get "images/birch-ink-portrait.png" | fingerprint)
   "seasons" $seasons
   "navigationJS" (resources.Get "js/journal-navigation.js" | minify)
   "favicon" (resources.Get "images/silver-birch-icon.svg" | fingerprint)

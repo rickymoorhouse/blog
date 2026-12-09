@@ -5,6 +5,7 @@
   </div>
   <a property="author" style="display: none;" typeof="Person" href="https://rickymoorhouse.uk/#Person" url="https://rickymoorhouse.uk/"><span property="name">Ricky Moorhouse</span></a>
   <div class="post">
+    {{ partial "post-list-featured-image.html" . }}
     {{ $publication := .Params.publication | default "" }}
     {{ with .Params.link }}{{ if not $publication }}{{ $publication = (urls.Parse .).Host }}{{ if eq $publication "community.ibm.com" }}{{ $publication = "IBM Community" }}{{ end }}{{ end }}{{ end }}
     {{ if $external }}
@@ -26,6 +27,5 @@
       {{ if .Params.summary }}<p class="post-summary" property="description">{{ .Summary }}</p>{{ end }}
       {{ with .Params.link }}<a class="journal-external-source" href="{{ . }}">{{ (urls.Parse .).Host }} {{ partial "journal-icon" "external" }}</a>{{ end }}
     {{ end }}
-    {{ partial "post-list-featured-image.html" . }}
   </div>
 </li>

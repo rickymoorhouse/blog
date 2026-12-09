@@ -81,7 +81,7 @@
   </head>
   <body id="top" class="{{ .Site.Params.build }} y{{ .Params.Date.Year }}">
       <header class="side journal-masthead">
-        <div class="journal-brand"><a href="{{ site.Home.RelPermalink }}" class="logo u-logo" aria-label="Home">{{ partial "journal-logo.html" . }}</a><div id="sitetitle"><a href="{{ site.Home.RelPermalink }}" class="h-card p-name">{{ .Site.Title }}</a><span class="journal-tagline">Notes from work, life and the places in between</span></div></div>
+        <div class="journal-brand"><a href="{{ site.Home.RelPermalink }}" class="logo u-logo" aria-label="Home">{{ partial "journal-logo.html" . }}</a><div id="sitetitle"><a href="{{ site.Home.RelPermalink }}" class="h-card p-name">{{ .Site.Title }}</a><span class="journal-tagline">{{ .Site.Params.description }}</span></div></div>
         <nav aria-label="Main navigation">
             
             <ul class="nav navbar-nav navbar-left">
@@ -130,7 +130,6 @@
                             <li><a href="{{ .URL }}"{{ if or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
                             {{ end }}
                             {{ end }}
-                            {{ with site.GetPage "/archive" }}<li><a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>Index</a></li>{{ end }}
                         </ul>
                     </details>
                 </li>
