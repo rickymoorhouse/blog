@@ -64,6 +64,7 @@ test('search provides keyboard navigation, readable metadata and empty feedback'
   await expect(result).toBeFocused();
   await result.press('Escape');
   await expect(dialog).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(trigger).toBeFocused();
   await trigger.press('Enter');
   await input.fill('Gilbert White walk');
