@@ -1,0 +1,14 @@
+<section id="sidebar">
+    
+    
+    
+    {{ with site.RegularPages.Related . | first 5 }}
+    <h3>Related posts:</h3>
+    <ul>
+        {{ range . }}
+        <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+        {{ end }}
+    </ul>
+    {{ end }}
+
+</section>

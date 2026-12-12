@@ -1,0 +1,194 @@
+{{ partial "header" . }}
+{{ partial "mapbox-assets" . }}
+  
+  <style>
+    @media (max-width: 768px) {
+      div.page-content {
+        float: left;
+        width: 100%;
+        text-align: left;
+        clear: left;
+        padding: 0.5em;
+      }
+      #custom #map {
+        height: 40% !important;
+        min-height: 200pt;
+        margin-top: -20px;
+      }
+    }
+    @media (min-width: 768px) {
+      #map {
+          height: 100%;
+          margin-top: -20px;
+      }
+      div.page-content {
+          position:fixed;
+          text-align: left;
+          bottom: 1em;
+          left: 1em;
+          z-index: 999;
+          width: 25%;
+          margin: 1em auto;
+          padding: 0.5em;
+          /*box-shadow: 1pt 1pt 3pt rgba(0,0,0,0.5);*/
+      }
+    }
+
+        .mapboxgl-popup-content ul {
+          margin: 0;padding: 0 0 0 1em;
+        }
+        @media (prefers-color-scheme: dark) {
+          div.page-content {
+            color: #ccc;
+          }
+          .mapboxgl-popup-anchor-left .mapboxgl-popup-tip { border-right-color: #222;}
+          .mapboxgl-popup-anchor-right .mapboxgl-popup-tip { border-left-color: #222;}
+          .mapboxgl-popup-anchor-top .mapboxgl-popup-tip { border-bottom-color: #222;}
+          .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip { border-top-color: #222;}
+          .mapboxgl-popup-content {
+            background: #222;
+            color: #ccc;
+          }          
+        }
+        #static { display: none;}
+        footer { display: none;}
+  </style>
+    <div class="site" id="custom">
+      <div class="site-content" id="map">
+      </div>
+      <!-- site-content -->
+        <div class="page-content"><ul>
+        {{ .Content }}
+        </div>
+<script type="text/javascript">
+
+document.getElementById('map').style.height=(window.innerHeight-57) + "px";
+mapboxgl.accessToken = '{{ .Site.Params.mapboxAccessToken }}';
+
+var style = 'mapbox://styles/mapbox/light-v10';
+var currentTheme = document.documentElement.getAttribute('data-theme') || 
+                  (window.matchMedia("(prefers-color-scheme: dark)").matches ? 'dark' : 'light');
+if (currentTheme === 'dark') {
+  style = 'mapbox://styles/mapbox/dark-v10'
+}
+
+// Function to update map style based on theme
+function updateMapTheme(theme) {
+  var newStyle = theme === 'dark' ? 'mapbox://styles/mapbox/dark-v10' : 'mapbox://styles/mapbox/light-v10';
+  if (map.getStyle() !== newStyle) {
+    map.setStyle(newStyle);
+    // Re-add layers after style reload
+    setTimeout(function() {
+      map.addSource('points', {
+        type: 'geojson', 
+        data: geojsonPoints,
+        cluster: false,
+      });
+      map.addLayer({
+        id: 'points',
+        type: 'circle',
+        source: 'points',
+        paint: {
+          'circle-color': '#cc9966',
+          'circle-radius': 6,
+        }
+      });
+      {{ if .Params.geojsonLines }}
+      addLines(map);
+      {{ end }}  
+
+    }, 1000);
+  }
+}
+
+// Listen for theme changes
+var themeObserver = new MutationObserver(function(mutations) {
+  mutations.forEach(function(mutation) {
+    if (mutation.attributeName === 'data-theme') {
+      var theme = document.documentElement.getAttribute('data-theme');
+      if (theme) {
+        updateMapTheme(theme);
+      }
+    }
+  });
+});
+themeObserver.observe(document.documentElement, { attributes: true });
+
+var map = new mapboxgl.Map({
+  container: 'map', // container id
+  style: style, // stylesheet location
+  center: [{{ .Params.lng }}, {{ .Params.lat }}], // starting position [lng, lat]
+  zoom: {{ .Params.zoom }} // starting zoom
+});
+  {{ if .Params.geojsonLines }}
+  const geojsonLines = {{ .Params.geojsonLines }};
+  function addLines(map) {
+    map.addSource('lines', {
+      type: 'geojson', 
+      data: geojsonLines,
+      cluster: false,
+      })
+    map.addLayer({
+      id: 'lines',
+      type: 'line',
+      source: 'lines',
+      paint: {
+        'line-color': '#0099cc',
+        'line-width': 2,
+      }
+    });
+  }
+  {{ end }}
+  const geojsonPoints = {{ .Params.geojson }};
+map.scrollZoom.disable();
+map.on('load', function() {
+  {{ if .Params.geojsonLines }}
+  addLines(map);
+  {{ end }}  
+
+  map.addSource('points', {
+    type: 'geojson', 
+    data: geojsonPoints,
+    cluster: false,
+    })
+  map.addLayer({
+    id: 'points',
+    type: 'circle',
+    source: 'points',
+    paint: {
+      'circle-color': '#cc9966',
+      'circle-radius': 6,
+    }
+  });
+
+  var popup = new mapboxgl.Popup({closeButton: true, closeOnClick: true});
+
+  map.on('mouseenter', 'points', function(e) {
+    map.getCanvas().style.cursor = 'pointer';
+  });
+  map.on('click', 'points', function(e) {
+    var coordinates = e.features[0].geometry.coordinates.slice();
+    var content = e.features[0].properties.content;
+  
+    popup.setLngLat(coordinates)
+      .setHTML(content)
+      .addTo(map);
+  });
+  map.on('mouseleave', 'places', function() {
+      map.getCanvas().style.cursor = '';
+      popup.remove();
+  });
+
+});
+
+(function () {
+    'use strict';
+
+    // Your additional js should go there
+
+}());
+
+</script>
+    </div>
+  </body>
+</html>

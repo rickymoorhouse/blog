@@ -1,0 +1,9 @@
+{{- with .Params.featured -}}
+  {{- with ($.Resources.ByType "image").GetMatch . -}}
+    {{- $image := . -}}
+    {{- if in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") .MediaType.SubType -}}
+      {{- $image = .Fill "256x176 Center webp q78" -}}
+    {{- end -}}
+    <img class="post-featured-image" property="image" src="{{ $image.RelPermalink }}" width="256" height="176" alt="" loading="lazy" decoding="async">
+  {{- end -}}
+{{- end -}}

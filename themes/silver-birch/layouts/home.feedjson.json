@@ -1,0 +1,35 @@
+{
+  "version": "https://jsonfeed.org/version/1",
+  "title": {{ .Site.Title | jsonify }},
+  "home_page_url": {{ .Site.BaseURL | jsonify }},
+  "feed_url": {{ with .OutputFormats.Get "feedjson" }}{{ .Permalink | jsonify }}{{ else }}{{ .Permalink | jsonify }}{{ end }},
+  {{ if isset .Site.Params "description" }}
+  "description": {{ .Site.Params.description | jsonify }},
+  {{ end }}
+  {{ if isset .Site.Params "author" }}
+  "author": { "name": {{ .Site.Params.author | jsonify }} },
+  {{ end }}
+  "items": [
+  {{ range $i, $e := first 10 .Site.RegularPages }}
+  {{ if $i }}, {{ end }}
+    {
+      "id": {{ .Permalink | jsonify }},
+      "title": {{ .Title | jsonify }},
+      {{ if .Params.link }}
+      "content_html": {{ printf "<a href=\"%s\">%s</a>" .Params.link .Title | jsonify }},
+      {{ else if eq .Type "photos" }}
+      "content_html": {{ with .Resources.ByType "image" }}{{ range first 1 . }}{{ printf "<img src=\"%s\" />" .Permalink | jsonify }}{{ end }}{{ else }}""{{ end }},
+        {{ else }}
+      "content_text": {{ .Summary | jsonify }},
+      {{ end }}
+{{ with .Resources.ByType "image" }}{{ range first 1 . }}      "image": {{ .Permalink | jsonify }},{{ end }}{{ end }}
+      {{ if .Params.link }}
+      "url": {{ .Params.link | jsonify }},
+      {{ else }}
+      "url": {{ .Permalink | jsonify }},
+      {{ end }}
+      "date_published": {{ .Date.Format "2006-01-02T15:04:05Z07:00" | jsonify }}
+    }
+    {{ end }}
+  ]
+}

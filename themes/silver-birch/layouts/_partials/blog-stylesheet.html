@@ -1,0 +1,3 @@
+{{- $components := resources.Get "css/blog-components.css" -}}
+{{- $theme := resources.Get (printf "css/%s.css" .) -}}
+{{- return (slice $components $theme | resources.Concat (printf "css/%s.bundle.css" .) | minify | fingerprint) -}}

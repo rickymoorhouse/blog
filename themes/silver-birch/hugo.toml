@@ -1,3 +1,1 @@
-[module]
-  [[module.imports]]
-    path = "base"
+# Silver Birch owns its complete presentation; no theme imports.
