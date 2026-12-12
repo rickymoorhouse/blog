@@ -29,10 +29,10 @@ jobs:
             https://github.com/CloudCannon/pagefind/releases/download/v1.5.2/pagefind-v1.5.2-x86_64-unknown-linux-musl.tar.gz \
             | tar -xz -C "$RUNNER_TEMP" pagefind
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Install the pinned browser
+      - name: Install the pinned browsers
         run: |
           npm ci --prefix tests/silver-birch
-          npm --prefix tests/silver-birch exec playwright -- install --with-deps chromium
+          npm --prefix tests/silver-birch exec playwright -- install --with-deps chromium firefox webkit
       - name: Compare canonical URLs and feeds
         run: |
           # Compare publishable content only; the interactive preview intentionally includes drafts.

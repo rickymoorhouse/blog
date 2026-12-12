@@ -93,4 +93,6 @@ About, Contact and Colophon reviewed positively in daylight and dusk. Use the sh
 
 ## Photography review
 
-Keep the Photos heading above the masonry columns. Use 2px corners and captions below the images, with quiet serif titles and muted monospace dates and camera settings. Preserve photographic proportions and the original-image lightbox. Align inline photographs at the top and use compact gutters. Tape for an occasional single featured photograph is deferred, along with decorative mounting corners.
+Keep the Photos heading above the masonry columns. Use 2px corners and captions below the images, with quiet serif titles and muted dates and camera settings. Show a small gallery icon and photograph count beside the date for multi-image entries. Single-photo entries open directly in the original-image lightbox. Use bottom padding on masonry items to keep the vertical gutter from carrying into the next column in WebKit. Preserve photographic proportions, top alignment and compact gutters. Keep captions and gallery indicators below the images. Tape and decorative mounting corners are deferred.
+
+Use serif for prose, headings and photographic titles. Use system sans-serif for dates, metadata (including EXIF), interface labels and the masthead tagline. Use tabular numerals for dates, counts and camera settings. Reserve monospace for code and technical identifiers.

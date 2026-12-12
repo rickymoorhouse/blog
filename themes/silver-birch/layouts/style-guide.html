@@ -22,7 +22,7 @@
     <div><dt>{{ $label }}</dt><dd>{{ partialCached "journal-icon" $name $name }} <code>{{ $name }}</code></dd></div>
   {{ end }}
   </dl>
-  <h3>Other interface icons</h3><p>The appearance picker uses contrast, moon and sun. Pagefind uses the hand-drawn magnifier. The shared components provide pagination arrows, gallery indicators, the site logo and flight symbols.</p>
+  <h3>Other interface icons</h3><p>The appearance picker uses contrast, moon and sun. Pagefind uses the hand-drawn magnifier. The shared components provide pagination arrows, the site logo and flight symbols.</p>
   </section>
   <section class="sg-section" id="maps"><h2>Cartographic colours</h2><p>Overlay values from the walking and travel templates. The basemap itself is managed in Mapbox Studio.</p>
   <div class="sg-map-scroll"><table class="sg-map-table"><thead><tr><th>Layer</th><th>Daylight</th><th>Dusk</th></tr></thead><tbody>
@@ -36,7 +36,7 @@
   <h3>Article metadata</h3><dl class="journal-metadata journal-icon-metadata"><div><dt class="journal-visually-hidden">Date</dt><dd>14 Nov 2026</dd></div><div class="journal-meta-category"><dt class="journal-visually-hidden">Category</dt><dd>Travel</dd></div><div><dt>Location</dt><dd>{{ partialCached "journal-icon" $metadata.labels.location $metadata.labels.location }} New Forest</dd></div><div><dt>Lens</dt><dd>{{ partialCached "journal-icon" $metadata.labels.lens $metadata.labels.lens }} 23mm</dd></div><div><dt>Aperture</dt><dd>{{ partialCached "journal-icon" $metadata.labels.aperture $metadata.labels.aperture }} f/5.6</dd></div></dl>
   <p>Date is added automatically. Unknown labels retain their text; specify a library icon explicitly if desired.</p>
   {{ highlight "metadata:\n  - label: Location\n    value: New Forest\n    icon: map-pin\n  - label: Lens\n    value: 23mm\n    icon: camera\n  - label: Aperture\n    value: f/5.6\n    icon: aperture" "yaml" "" }}
-  <h3>Typography and links</h3><p class="sg-type-heading">The places in between</p><p>Body text uses the transitional serif stack. <a href="{{ site.Home.RelPermalink }}">This is a journal link.</a></p><p class="sg-type-sans">Navigation and interface text use the system sans-serif stack.</p><p><code>Monospace is used for dates, labels and code.</code></p>
+  <h3>Typography and links</h3><p class="sg-type-heading">The places in between</p><p>Body text uses the transitional serif stack. <a href="{{ site.Home.RelPermalink }}">This is a journal link.</a></p><p class="sg-type-sans">Dates, camera settings, navigation, interface labels and the masthead tagline use system sans-serif. Dates and camera settings use tabular numerals.</p><p>Code and technical identifiers use monospace, as in <code>metadata.location</code>.</p>
   <h3>Syntax sample</h3>{{ highlight "# A field journal example\ndef describe(name, distance=6.95):\n    return f'{name}: {distance} km'\n\nprint(describe('Selborne'))" "python" "" }}
   </section>
   <section class="sg-section" id="resources"><h2>Resources</h2><h3>Site logo</h3><div class="sg-brand-logo">{{ partial "journal-logo.html" . }}</div><p>The original monogram uses the current journal link colour. <a href="{{ $assets.favicon.RelPermalink }}" download="silver-birch-icon.svg">Download the adaptive SVG favicon</a>.</p>

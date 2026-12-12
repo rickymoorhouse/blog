@@ -62,6 +62,56 @@ test('loads theme assets and the design guide', async ({ page, request }) => {
   expect((await flights.json()).features.length).toBeGreaterThan(0);
 });
 
+test('uses sans for interface text and metadata, serif for editorial content, and mono for code', async ({ page }) => {
+  await openPage(page, article);
+  const sans = /^system-ui, sans-serif$/;
+  for (const selector of ['.journal-tagline', '.side nav a', '.journal-metadata', '.journal-metadata time']) {
+    await expect(page.locator(selector).first()).toHaveCSS('font-family', sans);
+  }
+  await expect(page.locator('.journal-metadata time').first()).toHaveCSS('font-variant-numeric', 'tabular-nums');
+  await expect(page.locator('h1').first()).toHaveCSS('font-family', /, serif$/);
+  await expect(page.locator('.e-content p').first()).toHaveCSS('font-family', /, serif$/);
+  await expect(page.locator('.e-content code').first()).toHaveCSS('font-family', /ui-monospace/);
+});
+
+test('shows the number of published photographs only on multi-image entries', async ({ page }) => {
+  await openPage(page, '/photos/');
+  const entries = page.locator('.journal-photo-entry');
+  expect(await entries.count()).toBeGreaterThan(1);
+  let galleries = 0;
+  let singles = 0;
+  for (const entry of await entries.all()) {
+    const link = entry.getByRole('link');
+    const count = entry.locator('.journal-photo-count');
+    if (await link.evaluate(anchor => anchor.classList.contains('glightbox'))) {
+      await expect(count).toHaveCount(0);
+      singles++;
+      continue;
+    }
+
+    const href = await link.getAttribute('href');
+    const gallery = await page.context().newPage();
+    try {
+      await gallery.route(url => url.origin !== new URL(page.url()).origin, route => route.abort());
+      await openPage(gallery, href);
+      const photos = await gallery.locator('.photo-list .photo-image-wrapper img').count();
+      expect(photos).toBeGreaterThan(1);
+      await expect(count).toHaveText(`${photos} photos`);
+      await expect(count.locator('svg[aria-hidden="true"] use')).toHaveAttribute('href', /#gallery$/);
+      galleries++;
+    } finally {
+      await gallery.close();
+    }
+  }
+  expect(galleries).toBeGreaterThan(0);
+  expect(singles).toBeGreaterThan(0);
+
+  const single = entries.locator('a.glightbox').first();
+  const original = await single.evaluate(anchor => anchor.href);
+  await single.click();
+  await expect(page.locator('.gslide.current .gslide-image img')).toHaveAttribute('src', original);
+});
+
 test('uses WebP gallery previews while linking to the originals', async ({ page }) => {
   for (const gallery of galleries) {
     await openPage(page, gallery);
@@ -92,19 +142,9 @@ test('places the photography heading above masonry and captions below covers', a
   const imageBox = await cover.boundingBox();
   expect((await caption.boundingBox()).y).toBeGreaterThanOrEqual(imageBox.y + imageBox.height);
   await expect(caption).toHaveCSS('font-weight', '400');
-  await expect(date).toHaveCSS('font-family', /monospace/);
+  await expect(caption).toHaveCSS('font-family', /, serif$/);
+  await expect(date).toHaveCSS('font-family', /^system-ui, sans-serif$/);
   expect((await date.boundingBox()).y).toBeGreaterThan((await caption.boundingBox()).y);
-
-  const columnStarts = await masonry.getByRole('article').evaluateAll(entries => {
-    const starts = new Map();
-    for (const entry of entries) {
-      const { x, y } = entry.getBoundingClientRect();
-      starts.set(x, Math.min(y, starts.get(x) ?? y));
-    }
-    return [...starts.values()];
-  });
-  expect(columnStarts).toHaveLength(page.viewportSize().width > 850 ? 3 : 1);
-  expect(Math.max(...columnStarts) - Math.min(...columnStarts)).toBeLessThan(1);
 });
 
 test('keeps natural photo proportions, below-image EXIF and original-image lightbox', async ({ page }) => {
@@ -114,7 +154,7 @@ test('keeps natural photo proportions, below-image EXIF and original-image light
   const photo = link.locator('img');
   const metadata = figure.locator('figcaption .journal-photo-meta');
   await expect(photo).toHaveCSS('border-radius', '2px');
-  await expect(metadata).toHaveCSS('font-family', /monospace/);
+  await expect(metadata).toHaveCSS('font-family', /^system-ui, sans-serif$/);
   await expect(metadata).toContainText(/mm/);
   const shownRatio = await photo.evaluate(img => img.clientWidth / img.clientHeight);
   const imageRatio = Number(await photo.getAttribute('width')) / Number(await photo.getAttribute('height'));

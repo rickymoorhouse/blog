@@ -4,19 +4,25 @@
   <section class="photo-list" aria-label="Photo entries">
     {{ range (.Paginator 12).Pages }}
       {{ $images := .Resources.ByType "image" }}
+      {{ $count := len $images }}
       {{ $cover := .Resources.GetMatch .Params.featured }}
       {{ if and (not $cover) $images }}
         {{ $cover = index $images 0 }}
       {{ end }}
       <article class="journal-photo-entry">
-        <a href="{{ if eq (len $images) 1 }}{{ $cover.RelPermalink }}{{ else }}{{ .RelPermalink }}{{ end }}"{{ if eq (len $images) 1 }} class="glightbox" data-title="{{ .Title }}"{{ end }}>
+        <a href="{{ if eq $count 1 }}{{ $cover.RelPermalink }}{{ else }}{{ .RelPermalink }}{{ end }}"{{ if eq $count 1 }} class="glightbox" data-title="{{ .Title }}"{{ end }}>
           {{ with $cover }}
             {{ $image := .Fit "586x586 webp q82" }}
             <img src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" alt="" loading="lazy" decoding="async">
           {{ end }}
           <h2 class="journal-photo-caption">{{ .Title }}</h2>
         </a>
-        <time class="journal-photo-meta" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+        <div class="journal-photo-meta">
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+          {{ if gt $count 1 }}
+            <span class="journal-photo-count">{{ partialCached "journal-icon" "gallery" "gallery" }} {{ $count }} photos</span>
+          {{ end }}
+        </div>
       </article>
     {{ end }}
   </section>
