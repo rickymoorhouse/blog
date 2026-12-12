@@ -53,13 +53,16 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 
 | Work | Reading year | Evidence | Source or next check |
 | --- | --- | --- | --- |
-| Black Nowhere | 2019 | Kindle `B07KBB3XS6`, paperback `9781542042895`, hardcover `9781542042918` | [Edition source](https://reecehirsch.com/black-nowhere.php) |
-| Dying Declaration | 2016 | Tyndale paperback `9781414331553` | [Edition source](https://files.tyndale.com/thpdata/firstchapters/978-1-4143-3155-3.pdf#page=2) |
-| On the Edge | 2021 | Kindle `B0825FKZHY`, paperback `9798664914054` | [Edition source](https://kerryjdonovan.com/book/on-the-edge/) |
-| On the Wing | 2021 | Kindle `B07XSP1NST`, paperback `9798646122095` | [Edition source](https://kerryjdonovan.com/book/on-the-wing/) |
-| Perfect Record | 2021 | Original Kindle `B00WOHFFU2`, paperback `9781511801096` | [Edition source](https://kerryjdonovan.com/book/perfect-record/) |
+| Black Nowhere | 2019 | Kindle confirmed. ASIN lead `B07KBB3XS6`. | [Edition source](https://reecehirsch.com/black-nowhere.php) |
+| Dying Declaration | 2016 | Tyndale paperback `9781414331553` or [Tyndale EPUB](https://www.christianbook.com/dying-declaration-ebook-randy-singer/9781414341521/pd/19634EB) `9781414341521` | [Edition source](https://files.tyndale.com/thpdata/firstchapters/978-1-4143-3155-3.pdf#page=2) |
+| On the Edge | 2021 | Kindle confirmed. ASIN lead `B0825FKZHY`. | [Edition source](https://kerryjdonovan.com/book/on-the-edge/) |
+| On the Wing | 2021 | Kindle confirmed. ASIN lead `B07XSP1NST`. | [Edition source](https://kerryjdonovan.com/book/on-the-wing/) |
+| Perfect Record | 2021 | Kindle confirmed. Original edition ASIN lead `B00WOHFFU2`. | [Edition source](https://kerryjdonovan.com/book/perfect-record/) |
 | The Armchair Detective: 'The Pilot' | 2014 | Kindle format already confirmed. Apple Books identifies the work and gives a sample. The Kindle ASIN is still open. | [Edition source](https://books.apple.com/gb/book/the-armchair-detective/id849082063) |
-| The Voice of the Violin | 2023 | Penguin US paperback `9780142004456` | [Edition source](https://www.penguinrandomhouse.com/books/288976/voice-of-the-violin-by-andrea-camilleri/9780142004456/) |
+| The Voice of the Violin | 2023 | Penguin US paperback `9780142004456` or [UK Pan Macmillan ebook](https://www.panmacmillan.com/authors/andrea-camilleri/the-voice-of-the-violin/9781529042443) `9781529042443` | [Edition source](https://www.penguinrandomhouse.com/books/288976/voice-of-the-violin-by-andrea-camilleri/9780142004456/) |
+| The Amazon Code | 2016 | Author lists this format. Edition identifier still open. | [Author’s edition listing](https://www.nickthacker.com/product/the-amazon-code-ebook/) |
+| The Paradise Key | 2019 | Author lists this format. Edition identifier still open. | [Author’s edition listing](https://www.nickthacker.com/product/the-paradise-key-ebook/) |
+| Mark for Blood | 2019 | Author lists this format. Edition identifier still open. | [Author’s edition listing](https://www.nickthacker.com/product/mark-for-blood-paperback/) |
 
 ## Goodreads records to check
 
@@ -120,7 +123,6 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | Intrusion | 2020 | Reece Hirsch | Legacy ISBN needs re-lookup |
 | JET | 2016, 2017 | Russell Blake | Legacy ISBN needs re-lookup |
 | Lake of Spirits | 2016 | Keith Robinson | Legacy ISBN needs re-lookup |
-| Mark for Blood | 2019 | Nick Thacker | Legacy ISBN needs re-lookup |
 | On the Hunt | 2021 | Kerry J Donovan | Legacy ISBN needs re-lookup |
 | On the Outside | 2021 | Kerry J Donovan | Legacy ISBN needs re-lookup |
 | Roads of Madness | 2018 | Keith Robinson | Legacy ISBN needs re-lookup |
@@ -128,7 +130,6 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | Summer Crush | 2018 | B. B. Griffith | Legacy ISBN needs re-lookup |
 | Surveillance | 2020 | Reece Hirsch | Legacy ISBN needs re-lookup |
 | Tapas, Carrot Cake and a Corpse | 2015 | Sherri Bryan | Legacy ISBN needs re-lookup |
-| The Amazon Code | 2016 | Nick Thacker | Legacy ISBN needs re-lookup |
 | The Burning Throne | 2016 | Amish Tripathi | Legacy ISBN needs re-lookup |
 | The Courbet Connection | 2014 | Estelle Ryan | Legacy ISBN needs re-lookup |
 | The Cove | 2015, 2021 | LJ Ross | Legacy ISBN needs re-lookup |
@@ -136,7 +137,6 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | The Lady Who Sang High | 2016 | Renee Pawlish | Legacy ISBN needs re-lookup |
 | The Mahogany Ship | 2016 | Christopher Cartwright | Legacy ISBN needs re-lookup |
 | The Mystery of the Clockwork Sparrow | 2015 | Katherine Woodfine | Legacy ISBN needs re-lookup |
-| The Paradise Key | 2019 | Nick Thacker | Legacy ISBN needs re-lookup |
 | Thunder Point | 2016 | Jack Higgins | Legacy ISBN needs re-lookup |
 | Torch Scene | 2016 | Renee Pawlish | Legacy ISBN needs re-lookup |
 | Triple Trouble | 2017 | Russell Blake | Legacy ISBN needs re-lookup |
