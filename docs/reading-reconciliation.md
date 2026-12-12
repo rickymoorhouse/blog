@@ -21,6 +21,8 @@ The 2014 Markdown log specifies Ian Shimwell’s *The Armchair Detective: ‘The
 
 ### Edition lookup and review
 
+The [edition review list](reading-edition-review.md) brings together the candidate ISBNs, Kindle identifiers and remaining lookups.
+
 The work and edition audit found 123 checksum failures. The original values remain source evidence. Reader-confirmed corrections are stored as `isbn13` on the canonical work, alongside the original `reportedISBNs`. Search by title and author and compare format, publisher and publication date with the reading record. Preserve the reported ISBN as source evidence. Add a publisher-backed ISBN as an edition candidate and use it as the edition read only when there is evidence from the reader’s copy, library or purchase history. The publication date can rule out an edition released after the reading year.
 
 Initial publisher lookup results are below. Career of Evil is also listed as an ebook in Goodreads and has no ISBN in the export.
