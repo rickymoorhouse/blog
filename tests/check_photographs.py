@@ -12,11 +12,11 @@ ROOT = Path(__file__).resolve().parents[1]
 IMAGE = ROOT / "content/shows/2026-09-06-passenger/IMG_2509.jpeg"
 PROSE = """First paragraph.
 
-{{< photofull src="stage.jpg" alt="Singer [centre]" caption="Opening number" >}}
+{{< photofull src="stage.jpg" alt="Singer [centre]" caption="Opening number" tape=true >}}
 
 {{< photopair src1="left.jpg" alt1="Guitarist" caption1="First caption" src2="right.jpg" alt2="Drummer" caption2="Second caption" >}}
 
-{{< photoinline src="detail.jpg" alt="Programme cover" >}}
+{{< photoinline src="detail.jpg" alt="Programme cover" tape=true >}}
 
 {{< photorow src1="row-left.jpg" alt1="Wide photograph" src2="row-right.jpg" caption2="Tall photograph" src3="row-third.jpg" src4="row-fourth.jpg" >}}
 
@@ -64,6 +64,7 @@ def check_output(output):
     assert "The Hall, Brighton" in html
     assert '<figcaption class="journal-photo-caption">Opening number</figcaption>' in html
     assert 'alt="Singer [centre]"' in html
+    assert html.count('class="glightbox journal-photo-tape"') == 2
     assert html.count('data-gallery="article-photographs"') == 14
     assert html.count("journal-article-photos--row") == 2
     assert 'journal-inline-photo--right" style="width:220px"' in html
@@ -80,6 +81,7 @@ def check_output(output):
     assert "Opening number" in markdown
     assert "First caption" in markdown and "Second caption" in markdown
     assert "journal-article-photos" not in markdown
+    assert "journal-photo-tape" not in markdown
 
     for slug in ("hidden", "all-embedded", "no-images"):
         html = (output / "shows" / slug / "index.html").read_text()

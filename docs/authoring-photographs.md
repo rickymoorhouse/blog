@@ -39,6 +39,16 @@ Use `photorow` to set the grouping explicitly. Supply `src1` and `src2`, then ad
 
 Use alt text to describe what the photograph shows and a caption to add context. Captions are optional. The HTML version can use the photo’s EXIF description when the caption is omitted. The Markdown export represents the shortcodes as individual Markdown images with any supplied captions underneath.
 
+## Mount an individual photograph with tape
+
+Add `tape=true` to a `photofull` or `photoinline` shortcode. Silver Birch adds translucent ochre tape at the upper corners. The photograph keeps its proportions and opens in the same lightbox. The tape is decorative and is omitted from the Markdown export.
+
+```markdown
+{{< photoinline src="programme.jpg" alt="The illustrated programme cover" caption="The programme for the evening" tape=true >}}
+```
+
+Use `photofull-tape` or `photoinline-tape` in VS Code to insert a mounted photograph.
+
 ## Closing gallery for theatre and concert articles
 
 Silver Birch adds a **Photographs** section after the article when bundle images are still available. Images shown with these shortcodes, the existing `fig` shortcode, or ordinary Markdown image syntax pointing to the same bundle image are omitted. A linked filename in the prose can still appear in the gallery. The reserved `featured-card.png` is excluded. If every photograph is already embedded, the section is omitted.

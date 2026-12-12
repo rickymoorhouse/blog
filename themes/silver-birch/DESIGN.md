@@ -61,9 +61,21 @@ Do not restore the old vertical navigation, blue link palette or entire split-co
 - Woodland footer headings explicitly use ivory (#f8f6ef) for readability.
 - These refinements require browser verification.
 
-## Future enhancement — config-driven homepage selections (SB-24)
+## Homepage selections (SB-24)
 
-Decouple homepage curation from individual content files. Consider an ordered list of stable Hugo content paths in a site-level config block (or a dedicated data file), with an explicit precedence rule over sticky/featuredOrder. Validate unresolved or duplicate entries and exclude drafts; preserve existing sticky fallback when the block is absent. This is a future enhancement, not part of the current pass.
+Edit `params.silverBirch.featured` in [config.yaml](../../config.yaml). List up to three absolute Hugo content paths, without `content/` or `/index.md`, in the order the cards should appear. Use the bundle directory name even when the public URL uses a different slug. The build rejects unresolved paths, duplicates, drafts and pages outside the main sections. An empty list hides the section. If the setting is absent, Silver Birch uses the existing `sticky` and `featuredOrder` rules.
+
+## Release palette
+
+| Role | Daylight | Dusk |
+| --- | --- | --- |
+| Paper | `#F8F6EF` | `#202720` |
+| Main ink | `#293229` | `#E9E5D8` |
+| Links and editorial headings | `#24543E` | `#C0D4AE` |
+| Footer with ivory text | `#24543E` | `#1B382B` |
+| Secondary accent, decorative rules and photo tape | `#D09838` | `#D09838` |
+| Ochre foreground for icons, itinerary markers, map points and show ratings | `#805819` | `#D4B579` |
+| Archive count bars with black labels | `#D09838` | `#D4B579` |
 
 ## Editorial consistency pass — first implementation
 
@@ -71,7 +83,7 @@ Reading microblog entries now share detection logic with the Reading filter and 
 
 ## Article landing refinement
 
-Reduce article title and section-heading scale, tighten title line height and balance wrapped titles. Footer background starts at a responsive approximation of the ink trunk's right contour, using the same artwork width as the desktop background rather than a fixed 60px margin. Footer content aligns to the journal column independently of its background; mobile remains full width. Verify the contour visually at multiple viewport sizes.
+Reduce article title and section-heading scale, tighten title line height and balance wrapped titles. The desktop footer panel begins at the edge of the illustration gutter, with an inset for its links. The same gutter clips the fixed ink trunk at every scroll position. At 600px and below, the footer is full width and the masthead uses the four seasonal twigs.
 
 ## Architecture and branch consolidation
 
@@ -101,7 +113,7 @@ Use serif for prose, headings and photographic titles. Use system sans-serif for
 
 Place the trip title above the map and itinerary. On desktop, give the map roughly two thirds of the available width. On mobile, place the itinerary below the map. Preserve the itinerary’s chronological order and destination links. Fit the map to the trip’s route and place data at the displayed size.
 
-Use ochre `#967132` in daylight and `#D4B579` at dusk for visited places, itinerary markers and walking endpoints. Keep route lines woodland green. Show the walk distance as a value and unit in the metadata and keep the map at article width.
+Use the ochre foreground for visited places, itinerary markers and walking endpoints. Keep route lines woodland green. Show the walk distance as a value and unit in the metadata and keep the map at article width.
 
 ### Photographs in articles
 

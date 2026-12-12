@@ -34,5 +34,23 @@
       "$0"
     ],
     "description": "Justified row of two to four photographs"
+  },
+  "photofull-tape": {
+    "scope": "markdown",
+    "prefix": "photofull-tape",
+    "body": [
+      "{{< photofull src=\"${1:stage.jpg}\" alt=\"${2:Describe the photograph}\" caption=\"${3:Caption}\" tape=true >}}",
+      "$0"
+    ],
+    "description": "Full-width photograph with two ochre tape corners in Silver Birch"
+  },
+  "photoinline-tape": {
+    "scope": "markdown",
+    "prefix": "photoinline-tape",
+    "body": [
+      "{{< photoinline src=\"${1:detail.jpg}\" alt=\"${2:Describe the photograph}\" caption=\"${3:Caption}\" tape=true >}}",
+      "$0"
+    ],
+    "description": "Compact photograph within an article with two ochre tape corners in Silver Birch"
   }
 }

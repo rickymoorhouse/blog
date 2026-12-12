@@ -11,8 +11,8 @@
   --colour-sage: #8FA998;
   --colour-seafoam: #7FC5B4;
   --colour-slate: #5A7D8C;
-  --colour-secondary: #dd8800;
-  --colour-secondary-bright: #da7;
+  --colour-secondary: var(--journal-ochre);
+  --colour-secondary-bright: var(--journal-ochre);
   --colour-gray: #666;
   --colour-gray-light: #999;
   --colour-tag: #ffffff;
@@ -21,11 +21,11 @@
 
   /* Background & Text */
   --bg-tag: hsl(from var(--colour-primary) h calc(s - 10) calc(l + 10));
-  --link-hover: var(--colour-secondary);
+  --link-hover: var(--journal-ochre-ink);
 
   --bsky-muted-color: var(--text-muted);
   --bsky-link-color: var(--link-color);
-  --bsky-link-hover: var(--colour-secondary);
+  --bsky-link-hover: var(--journal-ochre-ink);
   --bsky-link-underline: rgba(59, 130, 246, 0.3);
   --bsky-link-underline-hover: rgba(59, 130, 246, 0.3);
   --bsky-border-color: var(--colour-secondary-bright);
@@ -661,7 +661,7 @@ margin-bottom: 4px;
   transition: fill var(--transition-normal);
 }
 .flight-plane:hover svg, .plane-icon:hover {
-  fill: var(--colour-secondary);
+  fill: var(--journal-ochre-ink);
 }
 .flight-meta {
   font-size: var(--text-sm);
@@ -1918,6 +1918,6 @@ iframe.wait-autoplay { opacity: 0 }
   color: var(--text-muted);
 }
 .review-stars {
-  color: var(--colour-secondary);
+  color: var(--journal-ochre-ink);
   letter-spacing: 0.1em;
 }

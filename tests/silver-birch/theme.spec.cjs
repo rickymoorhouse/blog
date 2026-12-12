@@ -227,7 +227,7 @@ test('renders travel and section maps with their controls and overlays', async (
   await openPage(page, sectionMap);
   await expect(page.locator('.journal-section-map')).toBeVisible();
   const map = page.locator('#map');
-  await expect(map).toHaveAttribute('data-point-color', '#967132');
+  await expect(map).toHaveAttribute('data-point-color', '#805819');
   await expect(map).toHaveAttribute('data-fitted-points', /^[1-9]\d*$/);
   const heading = page.getByRole('heading', { level: 1, name: 'France 2024' });
   const itinerary = page.getByRole('region', { name: 'Itinerary' });
@@ -325,7 +325,7 @@ test('persists explicit theme choices and resumes following the system', async (
   await trigger.click();
   await picker.getByRole('button', { name: 'Light' }).click();
   await expect(page.locator('#map polyline')).toHaveAttribute('stroke', '#526b47');
-  await expect(page.locator('#map')).toHaveAttribute('data-point-color', '#967132');
+  await expect(page.locator('#map')).toHaveAttribute('data-point-color', '#805819');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -371,6 +371,11 @@ test('keeps the desktop birch inside the masthead gutter at 851px', async ({ pag
 test('keeps all three selected entries visible at every width', async ({ page }) => {
   await openPage(page, '/');
   const cards = page.locator('.featured-grid .featured-card:visible');
+  expect(await cards.locator('a').evaluateAll(links => links.map(link => link.pathname))).toEqual([
+    '/blog/2026/api-failure-stories-and-what-they-taught-me/',
+    '/blog/2026/netherlands/',
+    '/blog/2026/why-human-thinking-still-matters/',
+  ]);
   for (const [width, count] of [[390, 3], [600, 3], [601, 3], [850, 3], [851, 3], [1024, 3], [1440, 3]]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(cards).toHaveCount(count);
@@ -403,14 +408,6 @@ test('restores the personal welcome and site exploration links', async ({ page }
   const footer = page.locator('body > footer.journal-site-footer');
   await expect(footer.getByRole('link', { name: 'Blogroll' })).toHaveAttribute('href', '/blogroll/');
   await expect(footer.getByRole('link', { name: 'Reading journal' })).toHaveAttribute('href', '/reading/');
-  await page.setViewportSize({ width: 1024, height: 900 });
-  const edge = await footer.evaluate(el => {
-    const root = getComputedStyle(document.documentElement);
-    const gutter = parseFloat(getComputedStyle(document.body, '::before').width);
-    const expected = .225 * Math.max(1.55 * gutter, 1.05 * innerHeight * 693 / 2160);
-    return { actual: parseFloat(getComputedStyle(el).marginLeft), expected };
-  });
-  expect(Math.abs(edge.actual - edge.expected)).toBeLessThan(1);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(footer).toHaveCSS('margin-left', '0px');
 });
@@ -430,6 +427,34 @@ test('desktop birch uses full-height trunk artwork rather than a mobile twig', a
   expect(artwork.height).toBeGreaterThan(artwork.width * 2);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => getComputedStyle(document.body, '::before').content)).toBe('none');
+});
+
+test('loads each seasonal mobile twig in daylight and dusk', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const branches = [
+    [0, 'winter', 'twig-winter-ink'],
+    [3, 'spring', 'twig-spring-ink'],
+    [6, 'summer', 'twig-summer'],
+    [9, 'autumn', 'twig-autumn'],
+  ];
+  for (const [month, season, asset] of branches) {
+    await page.clock.setFixedTime(new Date(2026, month, 15, 12));
+    await openPage(page, '/');
+    await expect(page.locator('html')).toHaveAttribute('data-season', season);
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
+      const url = await page.locator('.journal-brand').evaluate(async brand => {
+        const style = getComputedStyle(brand, '::before');
+        const url = style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
+        const twig = new Image();
+        twig.src = url;
+        await twig.decode();
+        return twig.src;
+      });
+      expect(url).toContain(`/${asset}.`);
+    }
+  }
 });
 
 test('featured images keep a consistent 3:2 frame and footer headings contrast', async ({ page }) => {
@@ -590,7 +615,7 @@ for (const scheme of ['light','dark']) {
 }
 
 test('birch covers the desktop viewport and dusk footer uses its own woodland tone', async ({ page }) => {
-  for (const [width, height] of [[851,900],[1024,1200],[1440,1000]]) {
+  for (const [width, height] of [[601,1200],[768,650],[850,900],[851,900],[1024,1200],[1440,1000],[1600,720],[1800,1100]]) {
     await page.setViewportSize({ width, height });
     await openPage(page, '/about/');
     const coverage = await page.evaluate(async () => {
@@ -600,9 +625,15 @@ test('birch covers the desktop viewport and dusk footer uses its own woodland to
       if (!url) throw new Error('Desktop birch background missing');
       image.src = url;
       await image.decode();
-      return parseFloat(style.backgroundSize) * image.naturalHeight / image.naturalWidth / innerHeight;
+      const footer = document.querySelector('body > footer.journal-site-footer');
+      return {
+        height: parseFloat(style.backgroundSize) * image.naturalHeight / image.naturalWidth / innerHeight,
+        artWidth: parseFloat(style.width),
+        footerLeft: footer.getBoundingClientRect().left,
+      };
     });
-    expect(coverage).toBeGreaterThanOrEqual(1.04);
+    expect(coverage.height).toBeGreaterThanOrEqual(1.04);
+    expect(coverage.footerLeft).toBeGreaterThanOrEqual(coverage.artWidth - 0.02);
     for (const [scheme, colour] of [['light','rgb(36, 84, 62)'],['dark','rgb(27, 56, 43)']]) {
       await page.emulateMedia({ colorScheme: scheme });
       await expect(page.locator('body > footer.journal-site-footer')).toHaveCSS('background-color', colour);

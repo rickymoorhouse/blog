@@ -13,7 +13,7 @@
 {{- $maxHeight := string (.maxHeight | default "") -}}
 {{- if findRE `^\d+(\.\d+)?$` $maxHeight }}{{ $maxHeight = printf "%spx" $maxHeight }}{{ end -}}
 <figure data-photo-source="{{ $photo.RelPermalink }}"{{ if and .ratio $resizable }} style="--photo-ratio:{{ div (float $preview.Width) $preview.Height }}"{{ end }}>
-  <a class="glightbox" data-gallery="article-photographs" data-alt="{{ $alt }}" data-title="{{ $caption | default "" }}" aria-label="Open photo: {{ $label }}" href="{{ $photo.RelPermalink }}">
+  <a class="glightbox{{ if .tape }} journal-photo-tape{{ end }}" data-gallery="article-photographs" data-alt="{{ $alt }}" data-title="{{ $caption | default "" }}" aria-label="Open photo: {{ $label }}" href="{{ $photo.RelPermalink }}">
     <img src="{{ $preview.RelPermalink }}"{{ if $resizable }} width="{{ $preview.Width }}" height="{{ $preview.Height }}"{{ end }} {{ if findRE `^\d+(\.\d+)?(px|em|rem|vh)$` $maxHeight }} style="height:auto;width:auto;max-height:{{ $maxHeight | safeCSS }}"{{ end }} loading="lazy" decoding="async" alt="{{ $alt }}">
   </a>
   {{ with $caption }}<figcaption class="journal-photo-caption">{{ . }}</figcaption>{{ end }}

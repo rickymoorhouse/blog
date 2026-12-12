@@ -13,6 +13,11 @@ params:
     githubUsername: "rickymoorhouse"
     build: "main"
     mainSections: ["blog", "flights", "talks", "projects", "photos", "microblog", "shows"]
+    silverBirch:
+      featured:
+        - /blog/2026/10-06-api-failures
+        - /blog/2026/08-netherlands
+        - /blog/2026/06-07-human-thinking
     dateFormat: "2 Jan 2006"
     images: ["images/siteicon.png"]
     font: "IBM Plex Sans" # should match the name on Google Fonts!
