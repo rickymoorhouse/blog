@@ -106,3 +106,9 @@ Use ochre `#967132` in daylight and `#D4B579` at dusk for visited places, itiner
 ### Photographs in articles
 
 Give consecutive automatic photographs up to four places in a justified row. Keep captions below each photograph, retain the original proportions, and stack rows of three or four in reading order on mobile. Explicit sizing, alignment, pairs and full-width images interrupt automatic grouping. The `photorow` shortcode sets a row explicitly. Closing galleries omit photographs already embedded in the article.
+
+## Journal and archive discovery
+
+The journal introduction explains what readers can find and links directly to API Connect, reading, photography, travel, shows and archive search. Topic controls use the same labels and interactions as the homepage. Annual archives group stream entries beneath serif month headings.
+
+The archive keeps search above separate year and tag lists. Counts align at the row end, with a thin ochre rule scaled to the largest count in each list. The printed numbers carry the exact values. Tag columns collapse on small phones to give longer names room to wrap in daylight and dusk.

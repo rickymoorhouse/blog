@@ -18,7 +18,7 @@
     {{ else }}
     <a class="u-url" property="url" href="{{ .Permalink }}">
     {{ end }}
-      <span class="post-title" property="headline">{{ .Title }}</span>{{ if $external }} {{ partial "journal-icon" "external" }}{{ end }}
+      <span class="post-title" property="headline">{{ if and (eq .Kind "term") (eq .Data.Singular "tag") }}{{ (partial "journal-tag-info.html" .).name }}{{ else }}{{ .Title }}{{ end }}</span>{{ if $external }} {{ partial "journal-icon" "external" }}{{ end }}
     </a>
     {{ if $external }}
       {{ with $publication }}<span class="journal-elsewhere-publication"> · {{ . }}</span>{{ end }}

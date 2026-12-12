@@ -26,6 +26,8 @@ test.beforeEach(async ({ page, baseURL }) => {
 
 for (const [name, route, ready] of [
   ['home', '/', '[data-journal-filters] button[data-topic="all"]'],
+  ['journal', '/stream/', 'main h1'],
+  ['annual-archive', '/blog/2004/', 'main h1'],
   ['article', article, '.journal-metadata'],
   ['walk', walk, '#map svg'],
   ['style-guide', guide, '[data-style-guide] .sg-swatch'],
@@ -640,4 +642,66 @@ test('reading journal links years and shows excerpts and accessible ratings', as
   await expect(page.locator('[id="2014-the-braque-connection"]')).toContainText('Estelle Ryan');
   await expect(page.locator('main')).not.toContainText('Recent reading');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
+for (const [label, scheme] of [['daylight', 'light'], ['dusk', 'dark']]) {
+  test(`journal discovery and historical archives in ${label}`, async ({ page, request }, info) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await openPage(page, '/stream/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
+    await expect(page.getByRole('heading', { name: 'Journal', exact: true })).toBeVisible();
+    const collections = page.getByRole('navigation', { name: 'Journal collections' });
+    for (const link of await collections.getByRole('link').all()) {
+      expect((await request.get(await link.getAttribute('href'))).ok()).toBeTruthy();
+    }
+    const technology = page.getByRole('button', { name: 'Technology', exact: true });
+    await technology.click();
+    await expect(technology).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-journal-results] > li').first()).toBeVisible();
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await expect(page.locator('[data-journal-all] > ul > li').first()).toBeVisible();
+
+    await openPage(page, '/archive/');
+    await expect(page.locator('main.archive pagefind-modal-trigger button')).toBeVisible();
+    await expect(page.locator('.tags-list').getByRole('link', { name: 'API Connect', exact: true }))
+      .toHaveAttribute('href', '/tags/apiconnect/');
+    const yearCount = page.locator('.years-list li').filter({ has: page.getByRole('link', { name: '2004', exact: true }) }).locator('.count');
+    await expect(yearCount).toHaveText('70');
+    expect(await yearCount.evaluate(el => getComputedStyle(el, '::before').borderTopWidth)).toBe('1px');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(info.project.use.viewport.width);
+
+    for (const [year, suffix] of [['2003', ''], ['2004', ''], ['2004', 'page/2/'], ['2025', ''], ['2026', '']]) {
+      await openPage(page, `/blog/${year}/${suffix}`);
+      const archive = page.locator('main.journal-period-archive');
+      await expect(archive.getByRole('heading', { name: year, level: 1 })).toBeVisible();
+      const months = archive.locator('.journal-archive-month');
+      for (const month of await months.all()) {
+        const heading = await month.getByRole('heading', { level: 2 }).textContent();
+        expect(heading).toMatch(new RegExp(`^[A-Z][a-z]+ ${year}$`));
+        const dates = await month.locator('.post-date').evaluateAll(nodes => nodes.map(node => node.getAttribute('content')));
+        expect(dates.length).toBeGreaterThan(0);
+        for (const date of dates) {
+          const period = new Date(date).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+          expect(period).toBe(heading);
+        }
+      }
+      const dates = await archive.locator('.post-date').evaluateAll(nodes => nodes.map(node => node.getAttribute('content')));
+      expect(dates.length).toBeGreaterThan(0);
+      expect(dates).toEqual([...dates].sort().reverse());
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(info.project.use.viewport.width);
+    }
+  });
+}
+
+test('tag labels agree across taxonomy headings, metadata and article links', async ({ page }) => {
+  for (const [slug, name] of [['apiconnect', 'API Connect'], ['aws', 'AWS'], ['javascript', 'JavaScript']]) {
+    await openPage(page, `/tags/${slug}/`);
+    await expect(page).toHaveTitle(name);
+    await expect(page.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible();
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', name);
+    await expect(page.locator('main .post-list > li').first()).toBeVisible();
+  }
+  await openPage(page, article);
+  await expect(page.locator('.journal-tags').getByRole('link', { name: 'API Connect', exact: true }))
+    .toHaveAttribute('href', '/tags/apiconnect/');
 });

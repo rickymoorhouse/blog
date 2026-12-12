@@ -4,7 +4,14 @@
     <meta name="theme-color" content="{{ .Site.Params.header | default "#354F52" }}">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ .Title }}</title>
+    {{ $title := .Title }}
+    {{ $description := .Description }}
+    {{ if and (eq .Kind "term") (eq .Data.Singular "tag") }}
+      {{ $tag := partial "journal-tag-info.html" . }}
+      {{ $title = $tag.name }}
+      {{ $description = $tag.description }}
+    {{ end }}
+    <title>{{ $title }}</title>
     {{ $assets := partialCached "journal-resources.html" . }}
     <link rel="icon" href="{{ $assets.favicon.RelPermalink }}" type="image/svg+xml">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $assets.appleTouch.RelPermalink }}">
@@ -64,9 +71,9 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:width" content="1200" />
     {{- end -}}
-    <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . }}{{ else }}{{ site.Params.metaDescription | default site.Params.description }}{{ end }}{{ end }}" />
-    <meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . }}{{ else }}{{ site.Params.metaDescription | default site.Params.description }}{{ end }}{{ end }}" />
-    <meta property="og:title" content="{{ .Title }}" />
+    <meta name="description" content="{{ with $description }}{{ . }}{{ else }}{{ with .Summary }}{{ . }}{{ else }}{{ site.Params.metaDescription | default site.Params.description }}{{ end }}{{ end }}" />
+    <meta property="og:description" content="{{ with $description }}{{ . }}{{ else }}{{ with .Summary }}{{ . }}{{ else }}{{ site.Params.metaDescription | default site.Params.description }}{{ end }}{{ end }}" />
+    <meta property="og:title" content="{{ $title }}" />
     <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}" />
     <meta property="og:url" content="{{ .Permalink }}" />
     <meta property="og:site_name" content="{{ .Site.Title }}" />

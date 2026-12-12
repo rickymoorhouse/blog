@@ -41,9 +41,7 @@
         </div>
         {{- end -}}    
         <div class="tags {{$category | lower}}">
-            {{ range .Params.tags }}
-            <a href="{{ site.BaseURL }}tags/{{ . | urlize }}" class="item-tag p-category tag-{{ . | lower }}">{{ . | lower}}</a>
-            {{ end }}
+            {{ partial "journal-tag-links.html" . }}
             {{ if .Params.theatricalia }}
             <a href="{{ .Params.theatricalia }}" target="_blank" class="theatricalia-link">Theatricalia</a>
             {{ end }}

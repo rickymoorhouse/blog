@@ -1,3 +1,6 @@
+{{ if .Parent.IsSection }}
+{{ partial "journal-archive-stream.html" . }}
+{{ else }}
 
 {{ partial "header" . }}
 <main id="main-content" tabindex="-1" class="blog">
@@ -10,3 +13,4 @@
 </main>
 
 {{ partial "footer" . }}
+{{ end }}

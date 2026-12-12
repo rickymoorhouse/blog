@@ -27,9 +27,7 @@
         {{ with .Description }}<p class="journal-deck">{{ . }}</p>{{ end }}
         {{ if or .Params.tags .Params.theatricalia }}
         <div class="tags">
-            {{ range .Params.tags }}
-            <a href="{{ $.Site.BaseURL }}tags/{{ . | urlize }}" class="item-tag p-category tag-{{ . | lower }}">{{ . | lower }}</a>
-            {{ end }}
+            {{ partial "journal-tag-links.html" . }}
             {{ with .Params.theatricalia }}
             <a href="{{ . }}" target="_blank" rel="noopener" class="theatricalia-link">Theatricalia</a>
             {{ end }}
