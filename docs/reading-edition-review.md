@@ -63,12 +63,17 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | The Amazon Code | 2016 | Kindle confirmed. Exact Kindle identifier still open. | [Edition reference](https://www.nickthacker.com/product/the-amazon-code-ebook/) |
 | The Paradise Key | 2019 | Kindle confirmed. Exact Kindle identifier still open. | [Edition reference](https://www.nickthacker.com/product/the-paradise-key-ebook/) |
 | Mark for Blood | 2019 | Kindle confirmed. Exact Kindle identifier still open. | [Edition reference](https://www.nickthacker.com/product/mark-for-blood-paperback/) |
-| Chamber of Ghosts | 2018 | Author’s series listing. Format and exact edition open. | [Author’s listing](https://www.unearthlytales.com/series/island-of-fog) |
-| Lake of Spirits | 2016 | Author’s series listing. Format and exact edition open. | [Author’s listing](https://www.unearthlytales.com/series/island-of-fog) |
-| Roads of Madness | 2018 | Author’s series listing. Format and exact edition open. | [Author’s listing](https://www.unearthlytales.com/series/island-of-fog) |
-| Valley of Monsters | 2018 | Author’s series listing. Format and exact edition open. | [Author’s listing](https://www.unearthlytales.com/series/island-of-fog) |
-| On the Hunt | 2021 | Author’s series listing. Format and exact edition open. | [Author’s listing](https://kerryjdonovan.com/ryan-kaine-series/) |
-| On the Outside | 2021 | Kindle ASIN lead `B099X9Q31S`. | [Author’s listing](https://kerryjdonovan.com/book/on-the-outside/) |
+| Chamber of Ghosts | 2018 | Kindle confirmed. Exact Kindle identifier still open. | [Author’s listing](https://www.unearthlytales.com/series/island-of-fog) |
+| Lake of Spirits | 2016 | Kindle confirmed. Exact Kindle identifier still open. | [Author’s listing](https://www.unearthlytales.com/series/island-of-fog) |
+| Roads of Madness | 2018 | Kindle confirmed. Exact Kindle identifier still open. | [Author’s listing](https://www.unearthlytales.com/series/island-of-fog) |
+| Valley of Monsters | 2018 | Kindle confirmed. Exact Kindle identifier still open. | [Author’s listing](https://www.unearthlytales.com/series/island-of-fog) |
+| On the Hunt | 2021 | Kindle confirmed. Exact Kindle identifier still open. | [Author’s listing](https://kerryjdonovan.com/ryan-kaine-series/) |
+| On the Outside | 2021 | Kindle confirmed. ASIN lead `B099X9Q31S`. | [Author’s listing](https://kerryjdonovan.com/book/on-the-outside/) |
+| Intrusion | 2020 | Format and exact edition open. | [Edition reference](https://www.goodreads.com/book/show/22780836-intrusion) |
+| Surveillance | 2020 | Format and exact edition open. | [Edition reference](https://www.goodreads.com/book/show/48511359-surveillance) |
+| Fatal Exchange | 2019 | Format and exact edition open. | [Edition reference](https://russellblake.com/books/fatal-exchange/) |
+| JET | 2016, 2017 | Format and exact edition open. | [Edition reference](https://russellblake.com/books/jet-series/) |
+| Triple Trouble | 2017 | Format and exact edition open. | [Edition reference](https://russellblake.com/triple-trouble-jet-promotion/) |
 
 ## Goodreads records to check
 
@@ -120,16 +125,12 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | August Origins | 2019 | Alan Lee | Legacy ISBN needs re-lookup |
 | Death by a HoneyBee | 2016 | Abigail Keam | Legacy ISBN needs re-lookup |
 | Deep Blue | 2022 | Wayne Stinnett | Legacy ISBN needs re-lookup |
-| Fatal Exchange | 2019 | Russell Blake | Legacy ISBN needs re-lookup |
 | Five Minutes Late | 2015 | Rich Amooi | Legacy ISBN needs re-lookup |
 | Hazardous Duty | 2015 | Christy Barritt | Legacy ISBN needs re-lookup |
 | Heat Wave | 2015 | Richard Castle | Legacy ISBN needs re-lookup |
 | Insatiable | 2016 | Emily Kimelman | Legacy ISBN needs re-lookup |
-| Intrusion | 2020 | Reece Hirsch | Legacy ISBN needs re-lookup |
-| JET | 2016, 2017 | Russell Blake | Legacy ISBN needs re-lookup |
 | Steady She Goes | 2024 | Wayne Stinnett | Legacy ISBN needs re-lookup |
 | Summer Crush | 2018 | B. B. Griffith | Legacy ISBN needs re-lookup |
-| Surveillance | 2020 | Reece Hirsch | Legacy ISBN needs re-lookup |
 | Tapas, Carrot Cake and a Corpse | 2015 | Sherri Bryan | Legacy ISBN needs re-lookup |
 | The Burning Throne | 2016 | Amish Tripathi | Legacy ISBN needs re-lookup |
 | The Courbet Connection | 2014 | Estelle Ryan | Legacy ISBN needs re-lookup |
@@ -140,6 +141,5 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | The Mystery of the Clockwork Sparrow | 2015 | Katherine Woodfine | Legacy ISBN needs re-lookup |
 | Thunder Point | 2016 | Jack Higgins | Legacy ISBN needs re-lookup |
 | Torch Scene | 2016 | Renee Pawlish | Legacy ISBN needs re-lookup |
-| Triple Trouble | 2017 | Russell Blake | Legacy ISBN needs re-lookup |
 | Way of the Sword | 2014 | Trevor Scott | Legacy ISBN needs re-lookup |
 | What Happens in Vegas... | 2019 | Mike Faricy | Legacy ISBN needs re-lookup |
