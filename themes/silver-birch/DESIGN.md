@@ -90,3 +90,7 @@ Use one primary heading in page templates, H2 entry headings in historical lists
 ## Standalone page review refinements
 
 About, Contact and Colophon reviewed positively in daylight and dusk. Use the shared birch width for the actual background and footer contour, with a 5% viewport-height overscan to avoid exposing the bottom of the artwork; preserve its natural aspect ratio. Daylight footer stays woodland green (#24543e); dusk uses a dedicated deeper woodland tone (#1b382b), retaining ivory text. Mobile twig treatment unchanged. Verify on tall desktop/tablet viewports.
+
+## Photography review
+
+Keep the Photos heading above the masonry columns. Use 2px corners and captions below the images, with quiet serif titles and muted monospace dates and camera settings. Preserve photographic proportions and the original-image lightbox. Align inline photographs at the top and use compact gutters. Tape for an occasional single featured photograph is deferred, along with decorative mounting corners.

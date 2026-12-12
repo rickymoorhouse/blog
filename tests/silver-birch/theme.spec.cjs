@@ -78,6 +78,69 @@ test('uses WebP gallery previews while linking to the originals', async ({ page 
   }
 });
 
+test('places the photography heading above masonry and captions below covers', async ({ page }) => {
+  await openPage(page, '/photos/');
+  const masonry = page.getByRole('region', { name: 'Photo entries' });
+  const heading = page.getByRole('heading', { name: 'Photos', exact: true });
+  const cover = masonry.locator('img').first();
+  const caption = masonry.locator('img + h2').first();
+  const date = masonry.locator('time').first();
+
+  expect((await heading.boundingBox()).y).toBeLessThan((await masonry.boundingBox()).y);
+  await expect(masonry.locator('h1')).toHaveCount(0);
+  await expect(cover).toHaveCSS('border-radius', '2px');
+  const imageBox = await cover.boundingBox();
+  expect((await caption.boundingBox()).y).toBeGreaterThanOrEqual(imageBox.y + imageBox.height);
+  await expect(caption).toHaveCSS('font-weight', '400');
+  await expect(date).toHaveCSS('font-family', /monospace/);
+  expect((await date.boundingBox()).y).toBeGreaterThan((await caption.boundingBox()).y);
+
+  const columnStarts = await masonry.getByRole('article').evaluateAll(entries => {
+    const starts = new Map();
+    for (const entry of entries) {
+      const { x, y } = entry.getBoundingClientRect();
+      starts.set(x, Math.min(y, starts.get(x) ?? y));
+    }
+    return [...starts.values()];
+  });
+  expect(columnStarts).toHaveLength(page.viewportSize().width > 850 ? 3 : 1);
+  expect(Math.max(...columnStarts) - Math.min(...columnStarts)).toBeLessThan(1);
+});
+
+test('keeps natural photo proportions, below-image EXIF and original-image lightbox', async ({ page }) => {
+  await openPage(page, galleries[0]);
+  const figure = page.locator('.photo-image-wrapper').first();
+  const link = figure.getByRole('link');
+  const photo = link.locator('img');
+  const metadata = figure.locator('figcaption .journal-photo-meta');
+  await expect(photo).toHaveCSS('border-radius', '2px');
+  await expect(metadata).toHaveCSS('font-family', /monospace/);
+  await expect(metadata).toContainText(/mm/);
+  const shownRatio = await photo.evaluate(img => img.clientWidth / img.clientHeight);
+  const imageRatio = Number(await photo.getAttribute('width')) / Number(await photo.getAttribute('height'));
+  expect(shownRatio).toBeCloseTo(imageRatio, 2);
+  const photoBox = await photo.boundingBox();
+  expect((await metadata.boundingBox()).y).toBeGreaterThanOrEqual(photoBox.y + photoBox.height);
+
+  const original = await link.evaluate(anchor => anchor.href);
+  await link.click();
+  await expect(page.locator('.gslide.current .gslide-image img')).toHaveAttribute('src', original);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#glightbox-body')).toBeHidden();
+});
+
+test('aligns consecutive inline photos with a compact gutter', async ({ page }) => {
+  await openPage(page, '/blog/2026/netherlands/');
+  const photos = page.locator('.e-content .journal-inline-photo img');
+  const first = await photos.nth(0).boundingBox();
+  const second = await photos.nth(1).boundingBox();
+  expect(second.y).toBeCloseTo(first.y, 0);
+  const gap = second.x - (first.x + first.width);
+  expect(gap).toBeGreaterThan(0);
+  expect(gap).toBeLessThanOrEqual(12);
+  await expect(photos.first()).toHaveCSS('border-radius', '2px');
+});
+
 test('embeds the optimized API error demo as a controlled video', async ({ page, request }) => {
   await openPage(page, apiErrorArticle);
   const video = page.locator('video');
@@ -394,7 +457,9 @@ test('birch covers the desktop viewport and dusk footer uses its own woodland to
     const coverage = await page.evaluate(async () => {
       const style = getComputedStyle(document.body, '::before');
       const image = new Image();
-      image.src = style.backgroundImage.match(/url\\(["']?(.*?)["']?\\)/)[1];
+      const url = style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
+      if (!url) throw new Error('Desktop birch background missing');
+      image.src = url;
       await image.decode();
       return parseFloat(style.backgroundSize) * image.naturalHeight / image.naturalWidth / innerHeight;
     });

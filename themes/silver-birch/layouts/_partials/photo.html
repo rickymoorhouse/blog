@@ -2,10 +2,10 @@
 {{- if reflect.IsImageResourceWithMeta . -}}
   {{- with .Meta -}}{{- with .Exif -}}{{- $caption = strings.TrimSpace .ImageDescription -}}{{- end -}}{{- end -}}
 {{- end -}}
-<div class="Image"><figure>
+<div class="journal-inline-photo"><figure>
     <a class="glightbox" href="{{ .RelPermalink }}" data-description="{{ $caption }}"{{ if not $caption }} aria-label="Open photo {{ .Name }}"{{ end }}>
-        {{ $image := .Fill "400x400 center" }}
+        {{ $image := .Fit "600x600 webp q82" }}
         <img src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" loading="lazy" decoding="async" alt="{{ $caption }}">
     </a>
-    {{ with $caption }}<figcaption>{{ . }}</figcaption>{{ end }}
+    {{ with $caption }}<figcaption class="journal-photo-caption">{{ . }}</figcaption>{{ end }}
 </figure></div>

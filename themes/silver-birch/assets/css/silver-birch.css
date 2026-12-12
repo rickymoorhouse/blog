@@ -718,7 +718,58 @@ main.journal-gallery > .journal-article-header {
   width:100%; max-width:76ch; margin:0 0 24px; box-sizing:border-box;
 }
 main.journal-gallery > .journal-gallery-intro { margin:0 0 20px; max-width:76ch; }
+main.journal-photo-index > h1 { margin:0 0 1rem; }
 main.journal-gallery > .photo-list { width:100%; min-width:0; }
+
+.journal-photo-entry,
+.journal-gallery .photo-image-wrapper {
+  break-inside:avoid;
+  margin:0 0 1rem;
+  overflow:visible;
+}
+.journal-photo-entry > a,
+.journal-gallery .photo-image-wrapper > a,
+.journal-inline-photo a {
+  display:block;
+  text-decoration:none;
+}
+.journal-photo-entry > a:hover .journal-photo-caption { text-decoration:underline; }
+.journal-photo-entry img,
+.journal-gallery .photo-image-wrapper img,
+.journal-inline-photo img {
+  width:100%;
+  height:auto;
+  border-radius:2px;
+  margin:0;
+}
+.journal-photo-caption {
+  display:block;
+  color:var(--text-primary);
+  font:400 .95rem/1.35 var(--font-heading);
+  margin:0;
+  overflow-wrap:anywhere;
+}
+.journal-photo-entry h2 { font:400 1rem/1.35 var(--font-heading); }
+.journal-photo-entry img + .journal-photo-caption,
+.journal-gallery figcaption,
+.journal-inline-photo figcaption { margin-top:.25rem; }
+.journal-photo-meta {
+  display:block;
+  color:var(--text-muted);
+  font:.72rem/1.45 var(--font-mono);
+  overflow-wrap:anywhere;
+}
+
+.featuredPhotos { gap:.5rem; }
+.featuredPhotos:empty { display:none; }
+.journal-inline-photo {
+  display:inline-block;
+  width:min(18rem, calc(50% - .65rem));
+  margin:0 .35rem .5rem 0;
+  vertical-align:top;
+}
+.journal-inline-photo figure { margin:0; }
+.featuredPhotos > .journal-inline-photo { margin:0; }
 main.archive .archive-list li {
   max-width:calc(100% - 2 * var(--space-sm));
   box-sizing:border-box;
