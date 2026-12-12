@@ -19,7 +19,7 @@
   const params = new URLSearchParams(location.search);
   const variants = ['masthead', 'navigation', 'footer'];
   const greens = ['woodland', 'forest'];
-  const variant = params.get('birch-identity');
+  const variant = params.get('birch-identity') ?? 'footer';
   if (!variants.includes(variant)) return;
   root.dataset.birchIdentity = variant;
   root.dataset.birchGreen = greens.includes(params.get('birch-green')) ? params.get('birch-green') : 'woodland';

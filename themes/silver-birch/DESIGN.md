@@ -11,7 +11,7 @@ Someone arriving for an API article should discover photography; someone arrivin
 ## Goals and principles
 
 - Visible authorship: warm welcome, authentic handwritten signature, original monogram, personal photography and seasonal botanical artwork.
-- Confident green identity: recover the 2026 forest green (#006646) or a richer woodland green (#24543e); keep warm paper (#f8f6ef) and ink (#293229). Avoid spreading accents indiscriminately.
+- Confident green identity: use woodland green (#24543e); keep warm paper (#f8f6ef) and ink (#293229). Avoid spreading accents indiscriminately.
 - Editorial rather than corporate: expressive serif type, clear hierarchy, quiet metadata, open compositions, fewer generic cards and pills.
 - Curation alongside chronology: intentional featured selection and ordering; mixed interests, not publishing frequency, shape the front page.
 - Shared visual language, distinct treatments for essays, reading, shows, photographs, travel, projects and links.
@@ -27,7 +27,7 @@ Gaps: homepage hero has no visible introduction; signature.svg exists but is not
 ## Plan
 
 ### Pass 1 — visual identity (SB-01, SB-02, SB-09, SB-19, SB-20)
-Capture baseline; compare A: green masthead, B: green navigation, C: green typography and footer. Compare both original forest and proposed woodland green. Prefer B as the first hypothesis, not a decision. Review homepage and article in daylight/dusk, desktop/mobile/tablet. Choose only after visual review.
+Capture baseline; compare A: green masthead, B: green navigation, C: green typography and footer. Compare both original forest and proposed woodland green. Decision (12 December): woodland green and C (green typography and footer) preferred. The filled header/navigation treatments compete with the tree; keep the paper masthead. Extend the site footer to a 60px left margin on desktop/tablet rather than the journal gutter, with no margin on mobile where the trunk is absent. A header behind the tree is a possible future experiment, not planned now. Verify homepage and article in daylight/dusk, desktop/mobile/tablet before release.
 
 ### Pass 2 — personal homepage (SB-03–05, SB-07)
 Restore concise first-person welcome and existing signature. Replace generic card styling with editorial selection, less restrictive photographic crops and explicit ordering. Preserve mixed topics and recent stream; avoid hiding selected content by viewport.

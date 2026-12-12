@@ -33,14 +33,16 @@
 }
 :root:is([data-birch-identity="masthead"],[data-birch-identity="navigation"]) .side.journal-masthead :is(#theme-toggle,.journal-mobile-menu summary,button.pf-trigger-btn):hover { background:#ffffff20; color:var(--identity-on-green); }
 :root:is([data-birch-identity="masthead"],[data-birch-identity="navigation"]) .side.journal-masthead :is(a,button,summary):focus-visible { outline:2px solid currentColor; outline-offset:3px; }
-:root[data-birch-identity="footer"] footer {
+:root[data-birch-identity="footer"] body > footer {
+  margin-left:60px;
   background:var(--identity-green);
   color:var(--identity-on-green);
   padding:1.5rem;
   box-sizing:border-box;
 }
-:root[data-birch-identity="footer"] footer :is(a,.copyright) { color:var(--identity-on-green); }
+:root[data-birch-identity="footer"] body > footer :is(a,.copyright) { color:var(--identity-on-green); }
 @media (max-width:600px) {
+  :root[data-birch-identity="footer"] body > footer { margin-left:0; padding:1rem; }
   :root[data-birch-identity="masthead"] .side.journal-masthead { padding-inline:8px; }
   :root[data-birch-identity="masthead"] .side.journal-masthead::before { opacity:.22; }
   :root[data-birch-identity="navigation"] .side.journal-masthead nav > ul { padding-inline:6px; gap:4px; }
