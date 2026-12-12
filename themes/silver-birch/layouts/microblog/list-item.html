@@ -7,7 +7,7 @@
   <div class="microblog journal-note{{ if $cover }} journal-note-with-cover{{ end }}">
     <div class="journal-note-copy">
       {{ if $reading }}<div class="journal-entry-kicker">{{ partial "journal-icon" "book" }} <span>Reading</span></div>
-      {{ else with $category }}<div class="journal-entry-kicker"><span>{{ . }}</span></div>{{ end }}
+      {{ else }}{{ with $category }}<div class="journal-entry-kicker"><span>{{ . }}</span></div>{{ end }}{{ end }}
       <div class="e-content">{{ .Content }}</div>
       {{ with .Resources.ByType "image" }}
         {{ range first 2 . }}
