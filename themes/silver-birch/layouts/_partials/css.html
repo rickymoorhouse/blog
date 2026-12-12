@@ -11,3 +11,16 @@
   }
 </style>
 <script>{{ $assets.navigationJS.Content | safeJS }}</script>
+
+{{ $identity := resources.Get "css/identity-prototype.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $identity.RelPermalink }}">
+<script>(() => {
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const variants = ['masthead', 'navigation', 'footer'];
+  const greens = ['woodland', 'forest'];
+  const variant = params.get('birch-identity');
+  if (!variants.includes(variant)) return;
+  root.dataset.birchIdentity = variant;
+  root.dataset.birchGreen = greens.includes(params.get('birch-green')) ? params.get('birch-green') : 'woodland';
+})();</script>
