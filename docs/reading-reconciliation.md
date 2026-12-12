@@ -12,9 +12,29 @@ The original Sixth Factor claims now point to The Sixth Faction. The 2026 histor
 
 ### Questions still open
 
-- Is The Armchair Detective ISBN for the pilot or a collection? Both source records are included, with the work relationship open.
+- Does the short JSON entry for The Armchair Detective refer to the 2014 pilot? Apple Books lists the pilot under that short title, but the recorded ISBN fails validation. See the lookup below.
 - Which editions were read where the sources disagree or a collection and a volume share an ISBN? Cover enrichment can follow once an edition and reuse rights are documented.
-- Is the asterisk after Wayne Stinnett in the Elusive Charity entry meaningful? It is preserved in the original log, with no status inferred.
+- The asterisk after Wayne Stinnett in the Elusive Charity entry has no meaning and remains in the source transcription.
+
+### The Armchair Detective
+
+The 2014 Markdown log specifies Ian Shimwell’s *The Armchair Detective: ‘The Pilot’*. Lulu’s listing in Apple Books shows the same main title with *‘The Pilot’* as the subtitle and dates the 30-page ebook to 25 March 2014. The setup has local reporter Trench meeting Old Tom, who helps investigate a secret at the Mayflower Court Flats from his armchair. The short JSON title could refer to this work. Its recorded ISBN, `9781912184704`, fails the checksum and does not identify a format or edition. Both source claims remain traceable pending identification. [Apple Books listing and sample](https://books.apple.com/gb/book/the-armchair-detective/id849082063).
+
+### Edition lookup and review
+
+The 123 checksum failures in the work and edition audit are the re-lookup queue. Search by title and author and compare format, publisher and publication date with the reading record. Preserve the reported ISBN as source evidence. Add a publisher-backed ISBN as an edition candidate and use it as the edition read only when there is evidence from the reader’s copy, library or purchase history. The publication date can rule out an edition released after the reading year.
+
+Publisher lookup results for five checksum failures are below. The other 118 claims still need a fresh lookup, and Career of Evil still needs a candidate compatible with the reading year.
+
+| Work | Publisher-listed candidate |
+| --- | --- |
+| A Murder of Crows | Embla ebook, `9781471412424` ([Bonnier Books](https://www.bonnierbooks.co.uk/books/embla-books/a-murder-of-crows/)) |
+| A Cast of Falcons | Embla ebook, `9781471412875` ([Bonnier Books](https://www.bonnierbooks.co.uk/books/embla-books/a-cast-of-falcons/)) |
+| A Generation of Vipers | Embla ebook, `9781471414312` ([Bonnier Books](https://www.bonnierbooks.co.uk/books/embla-books/a-generation-of-vipers/)) |
+| Career of Evil | UK paperback, `9780751563597`, published after the 2016 read and excluded for that event ([Hachette UK](https://www.hachette.co.uk/titles/robert-galbraith/career-of-evil/9780751563597/)) |
+| Lethal White | UK ebook, `9780751572841` ([Hachette UK](https://www.hachette.co.uk/titles/robert-galbraith/lethal-white/9780751572841/)), or UK paperback, `9780751572872` ([Hachette UK](https://www.hachette.co.uk/titles/robert-galbraith/lethal-white/9780751572872/)) |
+
+Send edition evidence as **title · reading year · ISBN, exact edition link or photo of the barcode or copyright page**. A Kindle ASIN, Kobo or Apple Books listing, or library record with edition details is useful when there is no accessible ISBN. If only the format or platform is remembered, record that and leave the exact edition open. One reading year per line helps when rereads used different editions.
 
 ### Maintenance
 
