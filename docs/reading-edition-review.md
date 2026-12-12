@@ -100,14 +100,14 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | The Dark Archive | 2021 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/53710790) (2020) |
 | The Flinck Connection | 2014 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/20770909) (2014) |
 | The Holly Lin Series | 2021 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/41053984) (2018) |
-| The Invisible Library | 2014 | Check ISBN, ASIN or publication year | [Paperback](https://www.goodreads.com/book/show/21416690) (2015) |
+| The Invisible Library | 2014 | Kindle confirmed. A 2014 UK ebook is listed. Exact Kindle ASIN open. | [Kobo ebook](https://www.kobo.com/gb/en/ebook/the-invisible-library) |
 | The Léger Connection | 2015 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/25510279) (2015) |
 | The Mayan Secrets | 2015 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/18453812) (2013) |
 | The Pucelle Connection | 2015 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/24076245) (2015) |
 | The Quantum Curators and the Enemy Within | 2021 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/54381321) (2020) |
 | The Quantum Curators and the Fabergé Egg | 2021 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/53591106) (2020) |
 | The Quantum Curators and the Missing Codex | 2021 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/56212689) (2021) |
-| The Secret Chapter | 2019 | Check ISBN, ASIN or publication year | [Paperback](https://www.goodreads.com/book/show/45043662) (2020) |
+| The Secret Chapter | 2019 | Kindle confirmed. Goodreads lists 2019 Kindle ASIN `B07TH9XLMX` as a lead. | [Goodreads editions](https://www.goodreads.com/work/editions/69745594-the-secret-chapter) |
 | The Silkworm | 2015 | Check ISBN, ASIN or publication year | [ebook](https://www.goodreads.com/book/show/20827017) (2014) |
 | The Three Musketeers | 2014 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/10916717) (2011) |
 | Trial by Fire | 2025 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/59223356) (2022) |
