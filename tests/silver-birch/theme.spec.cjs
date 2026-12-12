@@ -564,7 +564,7 @@ test('birch covers the desktop viewport and dusk footer uses its own woodland to
   }
 });
 
-test('reading journal links years, original notes, and their accessible ratings', async ({ page }) => {
+test('reading journal links years and shows excerpts and accessible ratings', async ({ page }) => {
   await openPage(page, '/reading/');
   const years = page.getByRole('navigation', { name: 'Reading archive by year' });
   await expect(years.getByRole('link')).toHaveCount(13);
@@ -572,12 +572,8 @@ test('reading journal links years, original notes, and their accessible ratings'
   const recent = page.getByRole('region', { name: 'Recent reading' });
   await expect(recent.getByRole('heading', { name: 'Sunrise on the Reaping' })).toBeVisible();
   await expect(recent.getByRole('img', { name: '4 out of 5 stars' })).toBeVisible();
-  const entry = recent.getByRole('link', { name: 'Read journal entry for Reykjavík' });
-  await expect(entry).toHaveAttribute('href', '/microblog/2026-10-15-reykjavik/');
   await expect(recent).toContainText('I was not ready for the twist!');
-  await entry.click();
-  await expect(page.locator('main')).toContainText('I was not ready for the twist!');
-  await page.getByRole('link', { name: 'Browse the reading journal →' }).click();
+  await expect(page.locator('main a[href^="/microblog/"]')).toHaveCount(0);
   await years.getByRole('link', { name: '2026' }).click();
   await expect(years.getByRole('link', { name: '2026' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'The Sixth Factor', exact: true })).toHaveCount(0);
@@ -592,6 +588,7 @@ test('reading journal links years, original notes, and their accessible ratings'
   await expect(page.locator('[id="2026-the-raven-scholar"]')).toContainText('Antonia Hodgson');
   await expect(page.locator('[id="2026-the-raven-scholar"]').getByRole('img')).toHaveCount(0);
   await expect(page.locator('[id="2026-wool"]')).toContainText('Enjoyed reading this book');
+  await expect(page.locator('main a[href^="/microblog/"]')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Markdown', exact: true })).toHaveAttribute('href', '/reading/2026/index.md');
   await years.getByRole('link', { name: '2014' }).click();
   await expect(page.locator('[id="2014-the-braque-connection"]')).toContainText('Estelle Ryan');

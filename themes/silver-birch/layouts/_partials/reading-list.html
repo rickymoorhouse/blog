@@ -22,9 +22,6 @@
         </ul>
       {{ end }}
       {{ with .excerpt }}<p class="reading-excerpt">{{ . }}</p>{{ end }}
-      {{ with .note }}
-        <a class="reading-note-link" href="{{ .RelPermalink }}">Read journal entry<span class="journal-visually-hidden"> for {{ $title }}</span></a>
-      {{ end }}
     </li>
   {{ end }}
 </ul>

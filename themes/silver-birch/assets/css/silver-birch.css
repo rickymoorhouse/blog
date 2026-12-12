@@ -1012,7 +1012,6 @@ article .journal-legacy-meta { font-family:var(--font-sans); font-size:.83em; fo
 .reading-meta { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .85rem; }
 .reading-years,
 .reading-meta,
-.reading-note-link,
 .reading-archive-link { font:.85rem/1.5 var(--font-sans); }
 .reading-years a { display:inline-block; padding:.22rem 0; font-variant-numeric:tabular-nums; }
 .reading-years a[aria-current="page"] { font-weight:700; text-decoration-thickness:2px; }
@@ -1028,7 +1027,6 @@ article .journal-legacy-meta { font-family:var(--font-sans); font-size:.83em; fo
 .reading-meta time { font-variant-numeric:tabular-nums; }
 .reading-rating { color:var(--link-color); white-space:nowrap; letter-spacing:.08em; }
 .reading-excerpt { margin:.35rem 0 0; }
-.reading-note-link { display:inline-block; margin-top:.35rem; }
 .reading-archive-link { margin:1rem 0 0; }
 
 /* Performance articles and photographs. */

@@ -45,7 +45,7 @@ The export contains neither a row for the Armchair Detective pilot nor an identi
 
 ### Maintenance
 
-Use explicit stable IDs for new works and event records. Keep IDs when display titles or credits change. Use one event record per work per year and add repeated source evidence to that record. The journal derives the reread label from earlier recorded years. Store the post's published path and timestamp, plus the stated rating if present. The HTML derives commentary from the source post. Leave the legacy Markdown route data in place for published Markdown and RSS compatibility. When using `scripts/add_book.py` to update the older sources, also record the catalogue/event changes and provenance in the same commit. Avoid reordering legacy source arrays or shifting cited lines while these pointers are in use.
+Use explicit stable IDs for new works and event records. Keep IDs when display titles or credits change. Use one event record per work per year and add repeated source evidence to that record. The journal derives the reread label from earlier recorded years. Store the post's published path and timestamp, plus the stated rating if present. The reading pages derive excerpts from the source post and display them as plain text. The post permalink remains in the event data for provenance. Leave the legacy Markdown route data in place for published Markdown and RSS compatibility. When using `scripts/add_book.py` to update the older sources, also record the catalogue/event changes and provenance in the same commit. Avoid reordering legacy source arrays or shifting cited lines while these pointers are in use.
 
 ## Accepted JSON year claims previously held for review
 
