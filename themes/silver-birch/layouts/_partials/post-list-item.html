@@ -1,3 +1,4 @@
+{{- with .page -}}
 {{- $category := partial "short-list-category" . -}}
 {{- $external := and (eq .Type "blog") .Params.link -}}
 <li class="h-entry {{ $category | lower }}{{ if $external }} journal-elsewhere{{ end }}" property="blogPost" typeof="BlogPosting">
@@ -18,7 +19,15 @@
     {{ else }}
     <a class="u-url" property="url" href="{{ .Permalink }}">
     {{ end }}
-      <span class="post-title" property="headline">{{ if and (eq .Kind "term") (eq .Data.Singular "tag") }}{{ (partial "journal-tag-info.html" .).name }}{{ else }}{{ .Title }}{{ end }}</span>{{ if $external }} {{ partial "journal-icon" "external" }}{{ end }}
+      {{ $title := .Title }}
+      {{ if and (eq .Kind "term") (eq .Data.Singular "tag") }}
+        {{ $title = (partial "journal-tag-info.html" .).name }}
+      {{ end }}
+      {{ if $.archive }}
+        <h3 class="post-title" property="headline">{{ $title }}</h3>
+      {{ else }}
+        <span class="post-title" property="headline">{{ $title }}</span>
+      {{ end }}{{ if $external }} {{ partial "journal-icon" "external" }}{{ end }}
     </a>
     {{ if $external }}
       {{ with $publication }}<span class="journal-elsewhere-publication"> · {{ . }}</span>{{ end }}
@@ -29,3 +38,4 @@
     {{ end }}
   </div>
 </li>
+{{- end -}}

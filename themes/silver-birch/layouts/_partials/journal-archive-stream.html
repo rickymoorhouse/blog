@@ -7,7 +7,7 @@
   {{ range $paginator.Pages.GroupByDate "January 2006" }}
     <section class="journal-archive-month" aria-labelledby="{{ .Key | anchorize }}">
       <h2 id="{{ .Key | anchorize }}">{{ .Key }}</h2>
-      {{ partial "journal-stream.html" .Pages }}
+      {{ partial "journal-stream.html" (dict "pages" .Pages "archive" true) }}
     </section>
   {{ end }}
   {{ partial "paginator" . }}

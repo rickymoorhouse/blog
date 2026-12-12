@@ -9,7 +9,7 @@
     {{ else }}
       <h1>{{ .Title }}</h1>
     {{ end }}
-    {{ partial "journal-stream.html" (.Paginator 15).Pages }}
+    {{ partial "journal-stream.html" (dict "pages" (.Paginator 15).Pages) }}
 {{ partial "paginator" . }}
 </section>
 

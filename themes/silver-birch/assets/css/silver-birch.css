@@ -827,6 +827,7 @@ time,.post-date,.journal-metadata,.journal-photo-meta,.journal-legacy-meta {
 }
 .journal-archive-month { margin-block:1.5rem 2rem; }
 .journal-archive-month h2 { margin:0; font-size:var(--text-xl); }
+.journal-archive-month h3.post-title { display:inline; margin:0; font-size:inherit; }
 
 .archive-section { margin-block:1.5rem; }
 .archive-section h2 { margin:0 0 .5rem; font-size:var(--text-xl); }

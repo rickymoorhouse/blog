@@ -1,6 +1,6 @@
 # {{ .Title }}
 
-{{ .Content }} {{/* This renders any text you put in _index.md */}}
+{{ .RawContent }}
 
 {{/* Filter for both posts and micro content */}}
 {{ $stream := where .Site.RegularPages "Section" "in" site.Params.MainSections }}

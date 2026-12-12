@@ -378,15 +378,13 @@ test('keeps all three selected entries visible at every width', async ({ page })
   }
 });
 
-test('uses list headings on a historical index and an article heading on the post', async ({ page }) => {
+test('uses entry headings in historical archives and an article heading on the post', async ({ page }) => {
   await openPage(page, '/blog/2004/page/3/');
-  const headers = page.locator('.bloglist article.item > header');
-  await expect(headers.first()).toBeVisible();
-  await expect(headers.getByRole('heading', { level: 1 })).toHaveCount(0);
+  const entries = page.locator('.journal-archive-month .post-list');
+  await expect(entries.getByRole('heading', { level: 1 })).toHaveCount(0);
 
-  const title = headers.getByRole('link', { name: 'Escuelita and Icons of Uruguay' });
-  await expect(title).toBeVisible();
-  await expect(title.locator('..')).toHaveJSProperty('tagName', 'H2');
+  const title = entries.getByRole('link', { name: 'Escuelita and Icons of Uruguay' });
+  await expect(title.getByRole('heading', { level: 3 })).toHaveText('Escuelita and Icons of Uruguay');
   await title.click();
   await expect(page.locator('.journal-article-header').getByRole('heading', { level: 1 }))
     .toHaveText('Escuelita and Icons of Uruguay');
@@ -511,8 +509,8 @@ test('standalone pages have a single primary heading and keyboard skip target', 
 test('historical listings expose named pagination and entry headings', async ({ page }) => {
   await openPage(page, '/blog/2004/page/3/');
   await expect(page.locator('main h1')).toHaveCount(1);
-  await expect(page.locator('.bloglist article.item > header h2').first()).toBeVisible();
-  await expect(page.locator('.bloglist article.item > header h5')).toHaveCount(0);
+  await expect(page.locator('.journal-archive-month').getByRole('heading', { level: 2 }).first()).toBeVisible();
+  await expect(page.locator('.journal-archive-month').getByRole('heading', { level: 3 }).first()).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Pagination', exact: true })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Previous page', exact: true })).toHaveAttribute('rel', 'prev');
 });

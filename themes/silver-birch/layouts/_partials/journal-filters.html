@@ -39,10 +39,10 @@
   <p class="journal-filter-status" role="status" aria-live="polite"></p>
   <div data-journal-all>
     {{ with .paginator }}
-      {{ partial "journal-stream.html" .Pages }}
+      {{ partial "journal-stream.html" (dict "pages" .Pages) }}
       {{ partial "paginator" $.page }}
     {{ else }}
-      {{ partial "journal-stream.html" .pages }}
+      {{ partial "journal-stream.html" (dict "pages" .pages) }}
     {{ end }}
   </div>
   <ul class="post-list h-feed" data-journal-results hidden></ul>
