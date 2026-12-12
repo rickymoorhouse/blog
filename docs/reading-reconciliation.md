@@ -97,7 +97,7 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `insatiable` — Reported ISBN 9780983806217 fails ISBN-13 validation.
 - `interference` — Reported ISBN 9780751551850 fails ISBN-13 validation.
 - `intrusion` — Reported ISBN 9781642100245 fails ISBN-13 validation.
-- `jet` — The 2016 JSON claims and the separate Markdown prequel entry are retained under their recorded works.
+- `jet` — The reader confirmed the 2016 standalone Kindle read and the later reread in the three-book Kindle bundle recorded in 2017. The separately logged Ops Files prequel remains its own work.
 - `jet` — Reported ISBN 9781500176109 fails ISBN-13 validation.
 - `jinxed` — Reported ISBN 9781957899011 fails ISBN-13 validation.
 - `lake-of-spirits` — Reported ISBN 9780998867933 fails ISBN-13 validation.

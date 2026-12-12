@@ -72,8 +72,8 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | Intrusion | 2020 | Kindle confirmed. Exact Kindle identifier still open. | [Edition reference](https://www.goodreads.com/book/show/22780836-intrusion) |
 | Surveillance | 2020 | Kindle confirmed. Exact Kindle identifier still open. | [Edition reference](https://www.goodreads.com/book/show/48511359-surveillance) |
 | Fatal Exchange | 2019 | Kindle confirmed. Exact Kindle identifier still open. | [Edition reference](https://russellblake.com/books/fatal-exchange/) |
-| JET | 2016, 2017 | Kindle confirmed for both years. Standalone versus bundle is open. | [Edition reference](https://russellblake.com/books/jet-series/) |
-| Triple Trouble | 2017 | Kindle confirmed. Exact Kindle identifier still open. | [Edition reference](https://russellblake.com/triple-trouble-jet-promotion/) |
+| JET | 2016, 2017 | Kindle confirmed. Standalone in 2016, then reread in the three-book Triple Trouble bundle in 2017. | [Edition reference](https://russellblake.com/books/jet-series/) |
+| Triple Trouble | 2017 | Kindle three-book bundle confirmed. Exact listing identifier still open. | [Edition reference](https://russellblake.com/triple-trouble-jet-promotion/) |
 
 ## Goodreads records to check
 
@@ -117,29 +117,29 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | Unicorn Rescue | 2019 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/29510340) (2016) |
 | Without a Trace | 2025 | Check ISBN, ASIN or publication year | [Kindle Edition](https://www.goodreads.com/book/show/61118276) (2022) |
 
-## Further lookup
+## Further lookup · Kindle confirmed
 
 | Work | Reading year | Evidence | Source or next check |
 | --- | --- | --- | --- |
-| A Thyme to Die | 2017 | Jamie Lee Scott | Legacy ISBN needs re-lookup |
-| August Origins | 2019 | Alan Lee | Legacy ISBN needs re-lookup |
-| Death by a HoneyBee | 2016 | Abigail Keam | Legacy ISBN needs re-lookup |
-| Deep Blue | 2022 | Wayne Stinnett | Legacy ISBN needs re-lookup |
-| Five Minutes Late | 2015 | Rich Amooi | Legacy ISBN needs re-lookup |
-| Hazardous Duty | 2015 | Christy Barritt | Legacy ISBN needs re-lookup |
-| Heat Wave | 2015 | Richard Castle | Legacy ISBN needs re-lookup |
-| Insatiable | 2016 | Emily Kimelman | Legacy ISBN needs re-lookup |
-| Steady She Goes | 2024 | Wayne Stinnett | Legacy ISBN needs re-lookup |
-| Summer Crush | 2018 | B. B. Griffith | Legacy ISBN needs re-lookup |
-| Tapas, Carrot Cake and a Corpse | 2015 | Sherri Bryan | Legacy ISBN needs re-lookup |
-| The Burning Throne | 2016 | Amish Tripathi | Legacy ISBN needs re-lookup |
-| The Courbet Connection | 2014 | Estelle Ryan | Legacy ISBN needs re-lookup |
-| The Cove | 2015, 2021 | LJ Ross | Legacy ISBN needs re-lookup |
-| The Island Murder | 2014 | Sinclair Macleod | Legacy ISBN needs re-lookup |
-| The Lady Who Sang High | 2016 | Renee Pawlish | Legacy ISBN needs re-lookup |
-| The Mahogany Ship | 2016 | Christopher Cartwright | Legacy ISBN needs re-lookup |
-| The Mystery of the Clockwork Sparrow | 2015 | Katherine Woodfine | Legacy ISBN needs re-lookup |
-| Thunder Point | 2016 | Jack Higgins | Legacy ISBN needs re-lookup |
-| Torch Scene | 2016 | Renee Pawlish | Legacy ISBN needs re-lookup |
-| Way of the Sword | 2014 | Trevor Scott | Legacy ISBN needs re-lookup |
-| What Happens in Vegas... | 2019 | Mike Faricy | Legacy ISBN needs re-lookup |
+| A Thyme to Die | 2017 | Jamie Lee Scott | Kindle confirmed. Exact identifier open. |
+| August Origins | 2019 | Alan Lee | Kindle confirmed. Exact identifier open. |
+| Death by a HoneyBee | 2016 | Abigail Keam | Kindle confirmed. Exact identifier open. |
+| Deep Blue | 2022 | Wayne Stinnett | Kindle confirmed. Exact identifier open. |
+| Five Minutes Late | 2015 | Rich Amooi | Kindle confirmed. Exact identifier open. |
+| Hazardous Duty | 2015 | Christy Barritt | Kindle confirmed. Exact identifier open. |
+| Heat Wave | 2015 | Richard Castle | Kindle confirmed. Exact identifier open. |
+| Insatiable | 2016 | Emily Kimelman | Kindle confirmed. Exact identifier open. |
+| Steady She Goes | 2024 | Wayne Stinnett | Kindle confirmed. Exact identifier open. |
+| Summer Crush | 2018 | B. B. Griffith | Kindle confirmed. Exact identifier open. |
+| Tapas, Carrot Cake and a Corpse | 2015 | Sherri Bryan | Kindle confirmed. Exact identifier open. |
+| The Burning Throne | 2016 | Amish Tripathi | Kindle confirmed. Exact identifier open. |
+| The Courbet Connection | 2014 | Estelle Ryan | Kindle confirmed. Exact identifier open. |
+| The Cove | 2015, 2021 | LJ Ross | Kindle confirmed. Exact identifier open. |
+| The Island Murder | 2014 | Sinclair Macleod | Kindle confirmed. Exact identifier open. |
+| The Lady Who Sang High | 2016 | Renee Pawlish | Kindle confirmed. Exact identifier open. |
+| The Mahogany Ship | 2016 | Christopher Cartwright | Kindle confirmed. Exact identifier open. |
+| The Mystery of the Clockwork Sparrow | 2015 | Katherine Woodfine | Kindle confirmed. Exact identifier open. |
+| Thunder Point | 2016 | Jack Higgins | Kindle confirmed. Exact identifier open. |
+| Torch Scene | 2016 | Renee Pawlish | Kindle confirmed. Exact identifier open. |
+| Way of the Sword | 2014 | Trevor Scott | Kindle confirmed. Exact identifier open. |
+| What Happens in Vegas... | 2019 | Mike Faricy | Kindle confirmed. Exact identifier open. |
