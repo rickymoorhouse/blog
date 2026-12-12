@@ -74,6 +74,28 @@ test('uses sans for interface text and metadata, serif for editorial content, an
   await expect(page.locator('.e-content code').first()).toHaveCSS('font-family', /ui-monospace/);
 });
 
+test('aligns gallery dates with icon-labelled metadata', async ({ page }) => {
+  await openPage(page, '/photos/2026-10-10-beacon-hill/');
+  const metadata = page.locator('.journal-article-header .journal-metadata');
+  const date = metadata.locator('time');
+  const location = metadata.locator('dd:has(svg use[href$="#map-pin"])');
+  await expect(date).toBeVisible();
+  await expect(location).toBeVisible();
+
+  const dateTop = await date.evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect().top;
+  });
+  const locationTop = await location.evaluate(element => {
+    const value = element.lastChild;
+    const range = document.createRange();
+    range.selectNodeContents(value);
+    return range.getBoundingClientRect().top;
+  });
+  expect(Math.abs(dateTop - locationTop)).toBeLessThan(1);
+});
+
 test('shows the number of published photographs only on multi-image entries', async ({ page }) => {
   await openPage(page, '/photos/');
   const entries = page.locator('.journal-photo-entry');

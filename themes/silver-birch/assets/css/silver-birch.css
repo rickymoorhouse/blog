@@ -583,7 +583,9 @@ main .post-list .post:has(.journal-entry-kicker) > a.external:before { content:n
 main .post-list .post:has(.journal-entry-kicker) .post-summary { margin-top:9px; }
 main .post-list .post:has(.journal-entry-kicker) > a.u-url { display:block; line-height:1.35; }
 .journal-visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
-.journal-icon-metadata dd { display:flex; align-items:center; gap:7px; }
+.journal-icon-metadata dd { display:flex; align-items:baseline; gap:7px; }
+/* Let the value text establish the baseline shared with the date. */
+.journal-icon-metadata dd > .journal-icon { align-self:center; }
 /* Living theme reference */
 main.journal-style-guide { max-width:var(--journal-width); }
 .sg-brand-logo {
