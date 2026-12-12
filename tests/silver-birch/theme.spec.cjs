@@ -665,7 +665,8 @@ for (const [label, scheme] of [['daylight', 'light'], ['dusk', 'dark']]) {
       .toHaveAttribute('href', '/tags/apiconnect/');
     const yearCount = page.locator('.years-list li').filter({ has: page.getByRole('link', { name: '2004', exact: true }) }).locator('.count');
     await expect(yearCount).toHaveText('70');
-    expect(await yearCount.evaluate(el => getComputedStyle(el, '::before').borderTopWidth)).toBe('1px');
+    await expect(yearCount).toHaveCSS('background-color', scheme === 'light' ? 'rgb(150, 113, 50)' : 'rgb(212, 181, 121)');
+    expect(await yearCount.evaluate(el => parseFloat(getComputedStyle(el).paddingRight))).toBeGreaterThan(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(info.project.use.viewport.width);
 
     for (const [year, suffix] of [['2003', ''], ['2004', ''], ['2004', 'page/2/'], ['2025', ''], ['2026', '']]) {

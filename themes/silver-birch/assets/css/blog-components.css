@@ -1012,6 +1012,57 @@ main.archive pagefind-modal-trigger {
   width: 65ch;
 }
 
+.archive-section h2 {
+    margin-bottom: var(--space-md);
+    font-size: var(--text-xl);
+}
+
+.archive-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 80ch;
+    column-count: 4;
+    column-gap: var(--space-md);
+}
+.tags-list {
+  column-count: 3;
+}
+
+.archive-list li {
+  display: flex;
+  margin: var(--space-xs) var(--space-sm);
+  color: var(--text-muted);
+  background: var(--bg-code);
+  line-height: calc(var(--space-baseline) - var(--space-xs));
+  padding: var(--space-xs);
+  width: fit-content;
+}
+
+.archive-list a {
+    color: var(--link-color);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-decoration: none;
+}
+.tags-list a {
+    width: 7em;
+}
+.years-list a {
+    width: 4em;
+}
+
+.archive-list a:hover {
+    color: var(--colour-primary);
+}
+
+.archive-list .count {
+    font-family: var(--font-sans);
+    font-size: var(--text-2xs);
+    margin-left: var(--space-md);
+    padding-left: var(--space-xs);
+    padding-right: var(--archive-count-width, 0);
+}
 .archive :is(*, #\#):is(*, #\#):is(*, #\#) .pf-trigger-btn:hover {
   background: var(--colour-primary-light);
 }

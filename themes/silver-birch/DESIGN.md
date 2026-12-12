@@ -111,4 +111,4 @@ Give consecutive automatic photographs up to four places in a justified row. Kee
 
 The journal introduction explains what readers can find and links directly to API Connect, reading, photography, travel, shows and archive search. Topic controls use the same labels and interactions as the homepage. Annual archives group stream entries beneath serif month headings.
 
-The archive keeps search above separate year and tag lists. Counts align at the row end, with a thin ochre rule scaled to the largest count in each list. The printed numbers carry the exact values. Tag columns collapse on small phones to give longer names room to wrap in daylight and dusk.
+The archive keeps search above separate year and tag lists. Shaded ochre bars show relative counts and carry the exact numbers. The lists collapse to one column on small phones in daylight and dusk.
