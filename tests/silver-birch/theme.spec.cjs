@@ -344,8 +344,8 @@ test('finds an indexed article in Pagefind', async ({ page }) => {
   await page.locator('pagefind-modal-trigger').getByRole('button').click();
   await page.getByRole('searchbox', { name: 'Search this site' }).fill('GitOps Deployment of API Connect');
   const result = page.getByRole('list', { name: 'Search results' })
-    .getByRole('link', { name: 'From Architect to Product Manager' });
-  await expect(result).toHaveAttribute('href', '/blog/2026/from-architect-to-product-manager/');
+    .getByRole('link', { name: 'GitOps Deployment of API Connect' });
+  await expect(result).toHaveAttribute('href', article);
 });
 
 test('archive fits tablet columns and links to a published tag', async ({ page, request }) => {
@@ -635,7 +635,7 @@ test('reading journal links years and shows excerpts and accessible ratings', as
   await expect(page.locator('[id="2026-the-raven-scholar"]').getByRole('img')).toHaveCount(0);
   await expect(page.locator('[id="2026-wool"]')).toContainText('Enjoyed reading this book');
   await expect(page.locator('main a[href^="/microblog/"]')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Markdown', exact: true })).toHaveAttribute('href', '/reading/2026/index.md');
+  await expect(page.getByRole('link', { name: 'View Markdown', exact: true })).toHaveAttribute('href', '/reading/2026/index.md');
   await years.getByRole('link', { name: '2014' }).click();
   await expect(page.locator('[id="2014-the-braque-connection"]')).toContainText('Estelle Ryan');
   await expect(page.locator('main')).not.toContainText('Recent reading');
@@ -665,7 +665,7 @@ for (const [label, scheme] of [['daylight', 'light'], ['dusk', 'dark']]) {
       .toHaveAttribute('href', '/tags/apiconnect/');
     const yearCount = page.locator('.years-list li').filter({ has: page.getByRole('link', { name: '2004', exact: true }) }).locator('.count');
     await expect(yearCount).toHaveText('70');
-    await expect(yearCount).toHaveCSS('background-color', scheme === 'light' ? 'rgb(150, 113, 50)' : 'rgb(212, 181, 121)');
+    await expect(yearCount).toHaveCSS('background-color', scheme === 'light' ? 'rgb(208, 152, 56)' : 'rgb(212, 181, 121)');
     expect(await yearCount.evaluate(el => parseFloat(getComputedStyle(el).paddingRight))).toBeGreaterThan(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(info.project.use.viewport.width);
 
@@ -703,4 +703,66 @@ test('tag labels agree across taxonomy headings, metadata and article links', as
   await openPage(page, article);
   await expect(page.locator('.journal-tags').getByRole('link', { name: 'API Connect', exact: true }))
     .toHaveAttribute('href', '/tags/apiconnect/');
+});
+
+for (const scheme of ['light', 'dark']) {
+  test(`article endings across content types in ${scheme}`, async ({ page, request }, info) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const [route, destination, markdown] of [
+      [article, '/stream/', true],
+      [walk, '/travel/', true],
+      [sectionMap, '/travel/', false],
+      ['/shows/strictly-come-dancing-live-tour/', '/shows/', true],
+      [galleries[0], '/photos/', true],
+    ]) {
+      await openPage(page, route);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
+      const ending = page.locator('.journal-article-footer');
+      await expect(ending.locator('.journal-endmark')).toBeVisible();
+      await expect(page.locator('.journal-connections')).toHaveCount(0);
+      const back = page.getByRole('navigation', { name: 'Article navigation' })
+        .getByRole('link', { name: /^Back to / });
+      await expect(back).toHaveAttribute('href', destination);
+      const view = ending.getByRole('link', { name: 'View Markdown' });
+      await expect(view).toHaveCount(markdown ? 1 : 0);
+      if (markdown) {
+        expect((await request.get(await view.getAttribute('href'))).ok()).toBeTruthy();
+      }
+      const rightEdge = await ending.evaluate(footer => footer.getBoundingClientRect().right);
+      expect(rightEdge).toBeLessThanOrEqual(info.project.use.viewport.width);
+    }
+  });
+}
+
+test('renders curated Connections in editorial order with stream rows and no duplicate onward link', async ({ page, context, request }) => {
+  test.skip(Boolean(process.env.BIRCH_TEST_URL), 'Requires the fixture content mount');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openPage(page, '/test-connections/');
+  const connections = page.getByRole('region', { name: 'Connections' });
+  const rows = connections.locator('.journal-connection-list > li');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0).locator('.journal-show-link')).toHaveAttribute('href', '/shows/strictly-come-dancing-live-tour/');
+  await expect(rows.nth(0).locator('.journal-connection-note')).toHaveText('An editorial note about the performance.');
+  await expect(rows.nth(1).locator('.journal-photo-note img')).toBeVisible();
+  await expect(rows.nth(1).locator('.journal-connection-note')).toHaveCount(0);
+  await expect(rows.nth(2).getByRole('link', { name: 'Gilbert White walk, Selborne' })).toHaveAttribute('href', /\/blog\/2025\/selborne\/$/);
+  await expect(page.getByRole('group', { name: 'Tags' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Article navigation' }).getByRole('link')).toHaveCount(1);
+
+  const view = page.getByRole('link', { name: 'View Markdown' });
+  const markdown = await request.get(await view.getAttribute('href'));
+  await view.focus();
+  await page.keyboard.press('Tab');
+  const copy = page.getByRole('button', { name: 'Copy Markdown' });
+  await expect(copy).toBeFocused();
+  await expect(copy).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status').filter({ hasText: 'Markdown copied to clipboard.' })).toBeAttached();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await markdown.text());
+
+  await openPage(page, '/test-connections-heading/');
+  await expect(page.getByRole('region', { name: 'From the notebook' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'View Markdown' })).toHaveCount(0);
+  const nav = page.getByRole('navigation', { name: 'Article navigation' });
+  await expect(nav.getByRole('link', { name: 'Stockholm' })).toHaveAttribute('href', '/photos/2026-02-12-stockholm/');
 });

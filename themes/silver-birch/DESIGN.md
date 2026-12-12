@@ -85,7 +85,7 @@ Recovery baseline: b8ed9c7 (passing CI run 48955172815). Silver Birch now owns i
 
 ## Semantic foundations and visual review
 
-Use one primary heading in page templates, H2 entry headings in historical lists, non-heading metadata, named pagination, labelled related posts, and a keyboard skip link. Preserve Contact's authored primary heading and bespoke layout. The semantic pass leaves visual refinements for the subsequent review; content interfaces remain site-owned and unchanged. Expanded CI captures include full-page Contact at desktop, mobile and tablet widths in both appearances, plus standalone, discovery, gallery, travel and journal pages. Validate the rendered output before accepting the semantic pass.
+Use one primary heading in page templates, H2 entry headings in historical lists, non-heading metadata, named pagination, labelled Connections, and a keyboard skip link. Preserve Contact's authored primary heading and bespoke layout. The semantic pass leaves visual refinements for the subsequent review; content interfaces remain site-owned and unchanged. Expanded CI captures include full-page Contact at desktop, mobile and tablet widths in both appearances, plus standalone, discovery, gallery, travel and journal pages. Validate the rendered output before accepting the semantic pass.
 
 ## Standalone page review refinements
 
@@ -112,3 +112,11 @@ Give consecutive automatic photographs up to four places in a justified row. Kee
 The journal introduction explains what readers can find and links directly to API Connect, reading, photography, travel, shows and archive search. Topic controls use the same labels and interactions as the homepage. Annual archives group stream entries beneath serif month headings.
 
 The archive keeps search above separate year and tag lists. Shaded ochre bars show relative counts and carry the exact numbers. The lists collapse to one column on small phones in daylight and dusk.
+
+### Article endings and Connections
+
+Align the ending with the prose column and use the article's spacing step. A small decorative leaf sits between fine `#D09838` rules until the hand-drawn botanical SVG is ready. Icons use a deeper ochre in daylight and a lighter ochre at dusk. Tags use the taxonomy display names and appear as underlined links after a tag icon. The file icon groups Markdown view and copy controls. Copy keeps keyboard focus and announces the result.
+
+Connections reuse the journal stream's content-specific entries in the editor's chosen order. A short note can explain a relationship. The model and reference validation live in the site's shared layouts. The section appears when the editor supplies entries. The [authoring guide](../../docs/authoring-connections.md) documents references, the optional heading, and examples.
+
+Article navigation returns to the journal or the relevant collection. An authored onward link takes priority. A reading note can lead to the reading journal, and a show or gallery can lead to a chronological neighbour. The navigation omits destinations already offered as Connections.

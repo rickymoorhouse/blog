@@ -44,6 +44,8 @@
     </div>
     {{ end }}
     <a href="https://rickymoorhouse.uk/" rel="author" class="p-author h-card" hidden>{{ site.Params.author }}</a>
+    {{ partial "item-footer.html" . }}
 </article>
+{{ partial "article-navigation.html" . }}
 </main>
 {{ partial "footer.html" . }}

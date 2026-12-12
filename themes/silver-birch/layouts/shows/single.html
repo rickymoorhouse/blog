@@ -25,14 +25,6 @@
         </div>
         <h1 class="p-name" data-pagefind-weight="10"><a href="{{ .RelPermalink }}" class="u-url">{{ .Title }}</a></h1>
         {{ with .Description }}<p class="journal-deck">{{ . }}</p>{{ end }}
-        {{ if or .Params.tags .Params.theatricalia }}
-        <div class="tags">
-            {{ partial "journal-tag-links.html" . }}
-            {{ with .Params.theatricalia }}
-            <a href="{{ . }}" target="_blank" rel="noopener" class="theatricalia-link">Theatricalia</a>
-            {{ end }}
-        </div>
-        {{ end }}
     </header>
     {{ with $rating }}
     <script type="application/ld+json">
@@ -74,8 +66,9 @@
     {{ $content := .Content }}
     <div class="text-left e-content">{{ partial "photograph-rows.html" $content }}</div>
     {{ partial "closing-photographs.html" (dict "page" . "content" $content) }}
-    {{ partial "markdown-links.html" . }}
+    {{ partial "item-footer.html" . }}
     <a href="{{ .Site.BaseURL }}" rel="author" class="p-author h-card" hidden>{{ .Site.Params.author }}</a>
 </article>
+{{ partial "article-navigation.html" . }}
 </main>
 {{ partial "footer.html" . }}

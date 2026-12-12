@@ -1,0 +1,21 @@
+{{- /* Resolve site content independently of its presentation. */ -}}
+{{- $target := false -}}
+{{- if and (eq (printf "%T" .ref) "string") (findRE `^/[^/?#]+(?:/[^/?#]+)*/?$` .ref) -}}
+  {{- $path := strings.TrimSuffix "/" .ref -}}
+  {{- $matches := where site.RegularPages "Path" $path | union (where site.RegularPages "RelPermalink" "in" (slice $path (print $path "/"))) -}}
+  {{- if eq (len $matches) 1 -}}
+    {{- $target = index $matches 0 -}}
+    {{- if or (eq $target .source) (not ($target.OutputFormats.Get "html")) -}}
+      {{- errorf "%s: %s reference %q must point to another entry with an HTML output" .source.Path .field .ref -}}
+    {{- end -}}
+  {{- else if $matches -}}
+    {{- $paths := slice -}}
+    {{- range $matches -}}{{- $paths = $paths | append .Path -}}{{- end -}}
+    {{- errorf "%s: ambiguous %s reference %q matches %s" .source.Path .field .ref (delimit (sort $paths) ", ") -}}
+  {{- else -}}
+    {{- errorf "%s: unresolved %s reference %q" .source.Path .field .ref -}}
+  {{- end -}}
+{{- else -}}
+  {{- errorf "%s: %s requires a root-relative content path or canonical URL path, got %v" .source.Path .field .ref -}}
+{{- end -}}
+{{- return $target -}}

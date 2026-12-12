@@ -22,7 +22,7 @@ module.exports = defineConfig({
     })),
   ],
   webServer: process.env.BIRCH_TEST_URL ? undefined : {
-    command: 'bash scripts/preview-birch.sh',
+    command: 'bash scripts/preview-birch.sh --config config.yaml,tests/silver-birch/fixtures/hugo.yaml',
     cwd: root,
     url: baseURL,
     timeout: 180_000,

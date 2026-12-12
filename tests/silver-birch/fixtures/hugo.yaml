@@ -1,0 +1,6 @@
+module:
+  mounts:
+    - source: content
+      target: content
+    - source: tests/silver-birch/fixtures/content
+      target: content

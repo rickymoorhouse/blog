@@ -51,6 +51,8 @@ jobs:
           trap 'kill "$server_pid"' EXIT
           curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://localhost:1314/ > /dev/null
           BIRCH_TEST_URL=http://localhost:1314 npm --prefix tests/silver-birch test -- --grep @published-search
+      - name: Validate Connections references
+        run: python3 tests/check_connections.py
       - name: Validate performance photograph authoring
         run: python3 tests/check_photographs.py
       - name: Check interactions and assets
