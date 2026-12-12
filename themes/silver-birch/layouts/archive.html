@@ -9,12 +9,18 @@
                 <h2 id="archive-years">Years</h2>
                 <ul class="archive-list years-list">
                     {{ $pages := where .Site.Pages "Type" "in" "blog" }}
-                    {{ range $group := $pages.GroupByDate "2006" }}{{ if gt $group.Key 1981 }}
+                    {{ $years := where ($pages.GroupByDate "2006") "Key" "gt" "1981" }}
+                    {{ $maxCount := 0 }}
+                    {{ range $years }}
+                        {{ $maxCount = math.Max $maxCount (len .Pages) }}
+                    {{ end }}
+                    {{ range $years }}
+                    {{ $count := len .Pages }}
                     <li>
-                        <a href="{{ $.Site.BaseURL }}blog/{{ $group.Key }}/">{{ $group.Key }}</a>
-                        <span class="count" style="--archive-count-width: calc({{ len $group.Pages }} * 2pt);">{{ len $group.Pages }}</span>
+                        <a href="{{ $.Site.BaseURL }}blog/{{ .Key }}/">{{ .Key }}</a>
+                        <span class="count" style="--archive-year-share: {{ div (float $count) $maxCount }};">{{ $count }}</span>
                     </li>
-                    {{ end }}{{ end }}
+                    {{ end }}
                 </ul>
             </section>
 

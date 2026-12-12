@@ -360,6 +360,28 @@ test('archive fits tablet columns and links to a published tag', async ({ page, 
   expect((await request.get(tag)).ok()).toBeTruthy();
 });
 
+test('archive year bars preserve relative totals across columns', async ({ page }) => {
+  await openPage(page, '/archive/');
+  const years = page.locator('.years-list li');
+  for (const width of [390, 601, 701, 844, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const bars = await years.evaluateAll(rows => rows.map(row => {
+      const bar = row.querySelector('.count');
+      const rowBounds = row.getBoundingClientRect();
+      const barBounds = bar.getBoundingClientRect();
+      return {
+        count: Number(bar.textContent),
+        width: barBounds.width,
+        fits: barBounds.right <= rowBounds.right,
+      };
+    }));
+    const largest = bars.reduce((max, bar) => bar.count > max.count ? bar : max);
+    expect(bars.every(bar => bar.fits)).toBe(true);
+    expect(bars.filter(bar => bar.count < largest.count).every(bar => bar.width < largest.width)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
 test('keeps the desktop birch inside the masthead gutter at 851px', async ({ page }) => {
   await page.setViewportSize({ width: 851, height: 900 });
   await openPage(page, '/');
