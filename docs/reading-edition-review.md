@@ -28,7 +28,7 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | Spartan Gold | 2015 | Kindle Edition, 2011, `9780718159634` | [Goodreads edition](https://www.goodreads.com/book/show/18889861) |
 | The Adversary | 2020 | Kindle Edition, 2013, `9781477899021` | [Goodreads edition](https://www.goodreads.com/book/show/18800678) |
 | The Apollo Muders | 2021 | Kindle Edition, 2021, `9781529406818` | [Goodreads edition](https://www.goodreads.com/book/show/56972961) |
-| The Burning Page | 2016 | Paperback, 2016, `9781447256274` | [Goodreads edition](https://www.goodreads.com/book/show/29345916) |
+| The Burning Page | 2016 | Kindle confirmed. Goodreads paperback `9781447256274` ruled out for this read. | [Goodreads edition](https://www.goodreads.com/book/show/29345916) |
 | The Chase | 2016 | Kindle Edition, 2012, `9781405909907` | [Goodreads edition](https://www.goodreads.com/book/show/18824828) |
 | The Eagle Tree | 2016 | Kindle Edition, 2016, `9781503991644` | [Goodreads edition](https://www.goodreads.com/book/show/29482259) |
 | The Elias Network | 2024 | Kindle Edition, 2024, `9781662518522` | [Goodreads edition](https://www.goodreads.com/book/show/201915708) |
@@ -36,7 +36,7 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | The Law of the Heart | 2021 | Kindle Edition, 2021, `9781542028127` | [Goodreads edition](https://www.goodreads.com/book/show/58448010) |
 | The Lost Plot | 2017 | ebook, 2017, `9781509830718` | [Goodreads edition](https://www.goodreads.com/book/show/31690144) |
 | The Love Code | 2024 | Kindle Edition, 2024, `9781035025947` | [Goodreads edition](https://www.goodreads.com/book/show/139470885) |
-| The Masked City | 2015 | Paperback, 2015, `9781447256250` | [Goodreads edition](https://www.goodreads.com/book/show/25761086) |
+| The Masked City | 2015 | Kindle confirmed. Goodreads paperback `9781447256250` ruled out for this read. | [Goodreads edition](https://www.goodreads.com/book/show/25761086) |
 | The Mortal Word | 2019 | ebook, 2018, `9781509830732` | [Goodreads edition](https://www.goodreads.com/book/show/31690153) |
 | The Mountain | 2022 | Kindle Edition, 2020, `9781542021852` | [Goodreads edition](https://www.goodreads.com/book/show/51549308) |
 | The Phantom of New York: Volume I - Peter and the Crown | 2019 | Kindle Edition, 2017, `9780998316598` | [Goodreads edition](https://www.goodreads.com/book/show/36953964) |
@@ -48,6 +48,10 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | The Tombs | 2015 | Kindle Edition, 2013, `9781405909228` | [Goodreads edition](https://www.goodreads.com/book/show/19082884) |
 | Tide of Tricks | 2025 | Paperback, 2021, `9798495164963` | [Goodreads edition](https://www.goodreads.com/book/show/58301175) |
 | Wayward Sons | 2021 | Kindle Edition, 2021, `9781735623177` | [Goodreads edition](https://www.goodreads.com/book/show/55962250) |
+
+## Reader notes on format
+
+The reader used Kindle for most historical reading and switched to Kobo in 2026. Search Kindle first for earlier unknowns. The 2026 posts for [A Killer in Paradise](https://rickymoorhouse.uk/microblog/2026-08-29-finished-reading-a/) and [Reykjavík](https://rickymoorhouse.uk/microblog/2026-10-15-reykjavik/) link to Kobo and provide edition leads. The switch point and per-book platform remain open. Sunrise on the Reaping is the reported exception, with its exact format still open.
 
 ## Publisher and author lookup leads
 
