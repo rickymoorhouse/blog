@@ -8,7 +8,7 @@
     {{ $publication := .Params.publication | default "" }}
     {{ with .Params.link }}{{ if not $publication }}{{ $publication = (urls.Parse .).Host }}{{ if eq $publication "community.ibm.com" }}{{ $publication = "IBM Community" }}{{ end }}{{ end }}{{ end }}
     {{ if $external }}
-      <div class="journal-elsewhere-label">Published elsewhere</div>
+      <div class="journal-elsewhere-label">From elsewhere</div>
     {{ else if or $category .Params.link }}
       <div class="journal-entry-kicker">{{ if .Params.link }}{{ partial "journal-icon" "external" }}{{ else }}{{ partial "journal-icon" "file" }}{{ end }}{{ with $category }}<span>{{ . }}</span>{{ end }}{{ with $publication }}<span>{{ if $category }}· {{ end }}{{ . }}</span>{{ end }}</div>
     {{ end }}

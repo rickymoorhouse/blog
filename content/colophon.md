@@ -11,7 +11,7 @@ This site is built using [Hugo](https://gohugo.io) and custom scripts through Gi
 
 ## Silver Birch
 
-Silver Birch is an alternate theme for the journal. Birch artwork runs along the left-hand margin and the original monogram takes its colour from the page. The light palette uses ivory {{< swatch colour="#f8f6ef" >}} and a moss-green link colour {{< swatch colour="#405c37" >}}. In dark mode those become {{< swatch colour="#202720" >}} and {{< swatch colour="#c0d4ae" >}}.
+Silver Birch is an alternate theme for the journal. Birch artwork runs along the left-hand margin and the original monogram takes its colour from the page. The light palette uses ivory {{< swatch colour="#f8f6ef" >}} and woodland green {{< swatch colour="#24543e" >}} for links, headings and the site footer, with fern green {{< swatch colour="#397b55" >}} for the handwritten welcome signature. In dark mode the paper and link colours become {{< swatch colour="#202720" >}} and {{< swatch colour="#c0d4ae" >}}.
 
 I use the Transitional stack from [Modern Font Stacks](https://modernfontstacks.com/) for both headings and body text in Silver Birch, with system sans-serif and monospace for navigation and metadata. The [style guide](/style-guide/) shows the palette, type, icons and artwork, and links to the adaptive favicon and matching Apple touch and Hypergraph icons. [Pagefind](https://pagefind.app/) provides search.
 

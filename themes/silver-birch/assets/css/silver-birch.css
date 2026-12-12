@@ -857,3 +857,30 @@ body > footer.journal-site-footer { position:relative; margin-top:2.5rem; }
 .journal-site-footer .copyright { text-align:left; margin:1.3rem 0 0; padding-top:.8rem; border-top:1px solid currentColor; }
 .journal-site-footer a:focus-visible { outline-color:currentColor; }
 @media (max-width:600px) { .journal-footer-links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; } }
+
+/* Journal entry formats: quiet labels, distinct content, consistent date column. */
+main .post-list .journal-note .journal-entry-kicker,
+main .post-list .journal-photo-note .journal-entry-kicker,
+main .post-list .journal-flight-note .journal-entry-kicker { margin-bottom:.45rem; }
+main .post-list .journal-note-copy { min-width:0; }
+main .post-list .journal-note .e-content > :first-child { margin-top:0; }
+main .post-list .journal-note .e-content > :last-child { margin-bottom:0; }
+main .post-list .journal-reading .e-content { font:1rem/1.55 var(--font-transitional); }
+main .post-list .journal-reading .e-content a { color:var(--link-color); text-underline-offset:.18em; }
+main .post-list .journal-note-with-cover {
+  display:grid; grid-template-columns:minmax(0,1fr) clamp(48px,9vw,80px); gap:1rem; align-items:start;
+}
+main .post-list .journal-book-cover { display:block; width:100%; height:auto; margin:0; object-fit:contain; }
+main .post-list .journal-photo-note .photo-image-wrapper { max-width:100%; }
+main .post-list .journal-photo-note img { max-width:100%; height:auto; }
+main.landing .post-list > li > .journal-flight-note,
+main.unified-feed .post-list > li > .journal-flight-note { grid-column:2; grid-row:1; min-width:0; overflow-wrap:anywhere; }
+@media (max-width:700px) {
+  main.landing .post-list > li > .journal-flight-note,
+  main.unified-feed .post-list > li > .journal-flight-note { grid-column:1; grid-row:auto; }
+}
+/* Keep inherited category metadata quiet where older layouts still use tags. */
+main .post-list .post-date .item-tag.category {
+  display:inline-block; padding:0; border:0; background:transparent; color:var(--text-muted); margin-top:.25rem;
+}
+:root[data-birch-identity] main.single article.h-entry > .e-content > :is(h2,h3) { color:var(--link-color); }

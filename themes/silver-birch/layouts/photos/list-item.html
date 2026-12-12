@@ -1,0 +1,27 @@
+{{- $category := partial "short-list-category" . -}}
+<li class="h-entry">
+  <time class="post-date dt-published" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+  {{ if .Resources.ByType "image" }}
+    {{ $number := cond (eq 1 (.Resources.ByType "image" | len)) "single" "multi" }}
+    <div class="post photo-{{ $number }} journal-photo-note">
+      <div class="journal-entry-kicker">{{ partial "journal-icon" "camera" }} <span>Photography</span></div>
+      {{ with .Resources.GetMatch .Params.featured | default (index (.Resources.ByType "image") 0) }}
+        {{ if eq "single" $number }}<a class="glightbox" href="{{ .Permalink }}">{{ else }}<a href="{{ $.RelPermalink }}">{{ end }}
+          {{ $image := .Fill "560x350 Center webp q82" }}
+          <div class="photo-image-wrapper">
+            <img src="{{ $image.Permalink }}" class="featured-image" width="{{ $image.Width }}" height="{{ $image.Height }}" loading="lazy" decoding="async" alt="{{ $.Title }}" />
+            <div class="photo-overlay"><p>{{ $.Title }}</p></div>
+          </div>
+        </a>
+      {{ end }}
+    </div>
+  {{ else }}
+    <div class="post">
+      <div class="journal-entry-kicker">{{ partial "journal-icon" "camera" }} <span>Photography</span></div>
+      <a href="{{ .RelPermalink }}">
+        <span class="post-title">{{ .Title }}</span>
+        {{ with .Params.Location }} <span class="post-summary">- {{ . }}</span>{{ end }}
+      </a>
+    </div>
+  {{ end }}
+</li>

@@ -5,10 +5,7 @@
   {{- $category := lower (partial "short-list-category" $p | string | strings.TrimSpace) -}}
   {{- $tags := slice -}}
   {{- range $p.Params.tags -}}{{- $tags = $tags | append (lower (string .)) -}}{{- end -}}
-  {{- $reading := or (in (slice "reading" "books" "book" "book review") $category) (gt (len (intersect $tags (slice "reading" "books" "book" "book-review"))) 0) -}}
-  {{- if and (eq $p.Type "microblog") (not $reading) -}}
-    {{- $reading = gt (len (findRE "(?i)finished reading|currently reading|started reading|📚|📖" $p.Plain)) 0 -}}
-  {{- end -}}
+  {{- $reading := partial "journal-is-reading" $p -}}
   {{- $photo := or (eq $p.Type "photos") (in (slice "photos" "visual" "photography") $category) (gt (len (intersect $tags (slice "photos" "photography"))) 0) -}}
   {{- $travel := or (eq $p.Type "flights") (eq $category "travel") (gt (len (intersect $tags (slice "travel" "walk" "walking" "holiday" "flights"))) 0) -}}
   {{- $work := or (in (slice "work" "speaking") $category) (eq $p.Type "talks") (in $tags "work") -}}

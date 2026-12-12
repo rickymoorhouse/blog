@@ -60,3 +60,11 @@ Do not restore the old vertical navigation, blue link palette or entire split-co
 - Featured photographs use consistent 3:2 frames with centred cover crops, including tablet/mobile.
 - Woodland footer headings explicitly use ivory (#f8f6ef) for readability.
 - These refinements require browser verification.
+
+## Future enhancement — config-driven homepage selections (SB-24)
+
+Decouple homepage curation from individual content files. Consider an ordered list of stable Hugo content paths in a site-level config block (or a dedicated data file), with an explicit precedence rule over sticky/featuredOrder. Validate unresolved or duplicate entries and exclude drafts; preserve existing sticky fallback when the block is absent. This is a future enhancement, not part of the current pass.
+
+## Editorial consistency pass — first implementation
+
+Reading microblog entries now share detection logic with the Reading filter and receive a quiet book-icon label, with the original prose, links and ratings intact. Optional page-local cover resources are supported; no automatic remote cover fetching or guessed ISBN matches. Photos, flights and talks receive quiet contextual labels instead of category pills. Existing show/project layouts and content are retained. Article section headings use the chosen green; linked articles use the label “From elsewhere”. Colophon palette updated. Verify actual output, especially historical entries, in browser; seasonal desktop artwork remains the restored ink trunk, with seasonal twigs on mobile. Full seasonal ink trunk variants remain future artwork work.

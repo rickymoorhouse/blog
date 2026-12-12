@@ -1,0 +1,10 @@
+{{- $category := partial "short-list-category" . -}}
+<li class="h-entry">
+  <time class="post-date dt-published" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+  <div class="post talk">
+    <div class="journal-entry-kicker">{{ partial "journal-icon" "calendar" }} <span>Talk</span></div>
+    <span class="post-title" property="headline">{{ .Title }}</span>
+    <p class="talk-location">{{ .Params.Location }}</p>
+    {{ .Summary }}
+  </div>
+</li>

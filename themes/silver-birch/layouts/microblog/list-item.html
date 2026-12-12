@@ -1,0 +1,27 @@
+{{- $category := partial "short-list-category" . -}}
+{{- $reading := partial "journal-is-reading" . -}}
+{{- $cover := false -}}
+{{- if $reading -}}{{- with .Params.cover -}}{{- $cover = $.Resources.GetMatch . -}}{{- end -}}{{- end -}}
+<li class="h-entry{{ if $reading }} journal-reading{{ end }}">
+  <time class="post-date dt-published" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+  <div class="microblog journal-note{{ if $cover }} journal-note-with-cover{{ end }}">
+    <div class="journal-note-copy">
+      {{ if $reading }}<div class="journal-entry-kicker">{{ partial "journal-icon" "book" }} <span>Reading</span></div>
+      {{ else with $category }}<div class="journal-entry-kicker"><span>{{ . }}</span></div>{{ end }}
+      <div class="e-content">{{ .Content }}</div>
+      {{ with .Resources.ByType "image" }}
+        {{ range first 2 . }}
+          {{ if and $cover (eq .Name $cover.Name) }}{{ continue }}{{ end }}
+          {{ $image := .Fill "300x300 Center webp q80" }}
+          <a href="{{ .Permalink }}" class="glightbox"><img src="{{ $image.Permalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" loading="lazy" decoding="async" alt="" class="microblog-image" /></a>
+        {{ end }}
+      {{ end }}
+    </div>
+    {{ with $cover }}
+      {{ if in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") .MediaType.SubType }}
+        {{ $thumb := .Fit "160x240 webp q82" }}
+        <img class="journal-book-cover" src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="" loading="lazy" decoding="async">
+      {{ else }}<img class="journal-book-cover" src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async">{{ end }}
+    {{ end }}
+  </div>
+</li>

@@ -277,3 +277,13 @@ test('featured images keep a consistent 3:2 frame and footer headings contrast',
     }
   }
 });
+
+test('reading notes retain original prose and use the journal reading treatment', async ({ page }) => {
+  await openPage(page, '/');
+  await page.getByRole('group', { name: 'Filter recent journal entries' }).getByRole('button', { name: 'Reading', exact: true }).click();
+  const note = page.locator('[data-journal-results] .journal-reading').filter({ hasText: 'Sunrise on the Reaping' });
+  await expect(note).toBeVisible();
+  await expect(note.locator('.journal-entry-kicker')).toHaveText('Reading');
+  await expect(note.getByRole('link', { name: 'Sunrise on the Reaping' })).toBeVisible();
+  await expect(note).toContainText('★★★★★');
+});
