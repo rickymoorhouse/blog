@@ -1,0 +1,28 @@
+{{ partial "header" . }}
+{{/* Retain Hugo’s existing /reading/page/1/ redirect. */}}
+{{ $pager := .Paginator 15 }}
+<main id="main-content" tabindex="-1" class="single reading-journal" data-pagefind-body>
+  <h1>Reading journal</h1>
+  <p class="reading-intro">Books I’ve spent time with, with notes from the journal.</p>
+  {{ partial "reading-years" . }}
+  {{ $events := partialCached "reading/events.html" . }}
+  {{ $current := where $events "status" "reading" }}
+  {{ with $current }}
+    <section aria-labelledby="current-reading">
+      <h2 id="current-reading">Currently reading</h2>
+      {{ partial "reading-list" (dict "events" . "overview" true) }}
+    </section>
+  {{ end }}
+  {{ $recent := where (where $events "status" "ne" "reading") "posted" "ne" nil }}
+  {{ with $recent }}
+    <section aria-labelledby="recent-reading">
+      <h2 id="recent-reading">Recent reading</h2>
+      {{ partial "reading-list" (dict "events" (first 6 .) "overview" true) }}
+      {{ range first 1 $.RegularPages.ByDate.Reverse }}
+        <p class="reading-archive-link"><a href="{{ .RelPermalink }}">View the {{ .File.ContentBaseName }} reading archive →</a></p>
+      {{ end }}
+    </section>
+  {{ end }}
+  {{ partial "markdown-links.html" . }}
+</main>
+{{ partial "footer" . }}

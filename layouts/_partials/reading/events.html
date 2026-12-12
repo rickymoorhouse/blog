@@ -1,0 +1,34 @@
+{{- /* Join site-owned records and resolve the published note in the current build. */ -}}
+{{- $events := slice -}}
+{{- $posts := dict -}}
+{{- with site.GetPage "/microblog" -}}
+  {{- range .RegularPages -}}
+    {{- $path := printf "/%s" (strings.TrimPrefix site.Home.RelPermalink .RelPermalink) -}}
+    {{- $posts = merge $posts (dict $path .) -}}
+  {{- end -}}
+{{- end -}}
+{{- range $id, $event := hugo.Data.reading.events -}}
+  {{- $book := index hugo.Data.reading.catalogue $event.book -}}
+  {{- if not $book -}}{{- errorf "Reading event %s references missing book %s" $id $event.book -}}{{- end -}}
+  {{- $collection := "" -}}
+  {{- with $event.collection -}}
+    {{- $collection = (index hugo.Data.reading.catalogue .).title -}}
+  {{- end -}}
+  {{- $note := false -}}
+  {{- $excerpt := "" -}}
+  {{- with $event.post -}}
+    {{- $note = index $posts . -}}
+    {{- if not $note -}}{{- errorf "Reading event %s references missing post %s" $id . -}}{{- end -}}
+    {{- if $note -}}
+      {{- /* Reading notes place the comment after a dash or in a second paragraph. */ -}}
+      {{- $plain := strings.TrimSpace (htmlUnescape $note.Plain) -}}
+      {{- if findRE `(?i)^finished reading` $plain -}}
+        {{- $excerpt = replaceRE `(?is)^finished reading.*?(?:\s+-\s+|📚\s*(?:-\s*)?)(.*)$` "$1" $plain -}}
+        {{- if eq $excerpt $plain -}}{{- $excerpt = "" -}}{{- end -}}
+        {{- $excerpt = strings.TrimSpace (replaceRE `[★☆📚]+\s*$|[★☆]+\s*📚\s*$` "" $excerpt) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $events = $events | append (merge $event (dict "id" $id "work" $book "collectionTitle" $collection "note" $note "excerpt" $excerpt "sortDate" ($event.posted | default (printf "%v" $event.year)))) -}}
+{{- end -}}
+{{- return (sort $events "sortDate" "desc") -}}

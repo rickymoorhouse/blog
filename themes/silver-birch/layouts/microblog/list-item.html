@@ -6,7 +6,7 @@
   <time class="post-date dt-published" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
   <div class="microblog journal-note{{ if $cover }} journal-note-with-cover{{ end }}">
     <div class="journal-note-copy">
-      {{ if $reading }}<div class="journal-entry-kicker">{{ partial "journal-icon" "book" }} <span>Reading</span></div>
+      {{ if $reading }}<div class="journal-entry-kicker">{{ partial "journal-icon" "book" }} <a href="{{ "reading/" | relURL }}">Reading</a></div>
       {{ else }}{{ with $category }}<div class="journal-entry-kicker"><span>{{ . }}</span></div>{{ end }}{{ end }}
       <div class="e-content">{{ .Content }}</div>
       {{ with .Resources.ByType "image" }}

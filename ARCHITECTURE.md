@@ -15,3 +15,7 @@ Change content interfaces once at the site level. Keep semantic data helpers the
 ## Migration and release
 
 The passing baseline is b8ed9c7 (GitHub Actions run 48955172815). The separation is intended to preserve existing behaviour; the moved files use their original Git blobs. Production remains on 2026 until release. Run the existing production-equivalent URL/feed comparison and browser regression suite before accepting changes. The legacy base and 2026 directories can be retired after release and preservation of a historical revision, not as part of this refactor.
+
+## Reading journal
+
+`data/reading/catalogue.json` identifies works and `data/reading/events.json` records reading history. The site-owned `reading/events.html` partial resolves those records and their original microblog posts. Silver Birch owns the HTML and styles. The annual Markdown and other source records still supply the existing non-HTML interfaces. See the [reconciliation report](docs/reading-reconciliation.md) for provenance, unresolved claims and the authoring workflow.

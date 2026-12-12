@@ -33,7 +33,9 @@ jobs:
         run: |
           npm ci --prefix tests/silver-birch
           npm --prefix tests/silver-birch exec playwright -- install --with-deps chromium firefox webkit
-      - name: Compare canonical URLs and feeds
+      - name: Validate reading data
+        run: python3 tests/check_reading.py
+      - name: Compare canonical URLs, feeds and reading Markdown
         run: |
           # Compare publishable content only; the interactive preview intentionally includes drafts.
           SITE_DESTINATION="$PWD/.preview/silver-birch" HUGO_RESOURCEDIR="$PWD/.preview/resources" \
@@ -41,6 +43,7 @@ jobs:
           SITE_DESTINATION="$PWD/.preview/2026" HUGO_RESOURCEDIR="$PWD/.preview/legacy-resources" \
             HUGO_CACHEDIR="$PWD/.preview/cache" ./scripts/build.sh --baseURL http://localhost:1314/ --noBuildLock
           python3 scripts/compare-birch.py .preview/2026 .preview/silver-birch
+          python3 tests/check_reading.py .preview/2026 .preview/silver-birch
       - name: Check interactions and assets
         run: npm --prefix tests/silver-birch test -- --grep-invert @visual
       - name: Capture reference screenshots from the comparison revision

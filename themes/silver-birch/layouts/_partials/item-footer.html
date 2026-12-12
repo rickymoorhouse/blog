@@ -3,3 +3,7 @@
   <div class="journal-tags">{{ range .Params.tags }}<a class="item-tag p-category" href="{{ "tags/" | relURL }}{{ . | urlize }}/">{{ . }}</a>{{ end }}{{ with .Params.theatricalia }}<a href="{{ . }}">Theatricalia</a>{{ end }}</div>
 </footer>
 {{ end }}
+
+{{ if and (eq .Section "microblog") (partial "journal-is-reading" .) }}
+<p class="reading-archive-link"><a href="{{ "reading/" | relURL }}">Browse the reading journal →</a></p>
+{{ end }}
