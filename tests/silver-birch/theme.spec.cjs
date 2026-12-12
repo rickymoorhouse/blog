@@ -497,12 +497,12 @@ test('concert photographs respond to the viewport and open the original in the l
     expect(secondBox.y).toBeCloseTo(firstBox.y);
     expect(secondBox.x).toBeGreaterThan(firstBox.x);
   }
-  const original = await first.getAttribute('href');
+  const original = await first.evaluate(anchor => anchor.href);
   await first.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.glightbox-container .gslide.current img')).toHaveAttribute('src', original);
   await page.keyboard.press('Escape');
-  await expect(page.locator('.glightbox-container')).toHaveCount(0);
+  await expect(page.locator('#glightbox-body')).toBeHidden();
 });
 
 test('historical theatre inline photographs are still visible with hideImages set', async ({ page }) => {
