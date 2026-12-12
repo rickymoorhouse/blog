@@ -1,4 +1,5 @@
 public/
+content/blog/drafts
 /.preview/
 /tests/silver-birch/test-results/
 /tests/silver-birch/playwright-report/

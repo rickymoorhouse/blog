@@ -909,7 +909,10 @@ section.recent-posts {
 .post-list .post-featured-image {
   display: none;
 }
-.unified-feed .post-list .post-featured-image {
+:is(.unified-feed, .landing .journal-filter-widget) .post-list .post:has(> .post-featured-image) {
+  display: flow-root;
+}
+:is(.unified-feed, .landing .journal-filter-widget) .post-list .post-featured-image {
   display: block;
   margin-top: var(--space-xs);
 }

@@ -127,11 +127,11 @@ outputs:
 # Tag listing pages and individual tags only need HTML.
 cascade:
   - outputs: ["HTML"]
-    _target:
+    target:
       kind: taxonomy
       path: /tags
   - outputs: ["HTML"]
-    _target:
+    target:
       kind: term
       path: /tags/**
 services:

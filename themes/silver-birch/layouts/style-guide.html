@@ -10,10 +10,10 @@
     {{ partial "style-guide-palette.html" (dict "title" "Syntax highlighting" "tokens" (slice "snippet-bg" "snippet-ink" "snippet-keyword" "snippet-name" "snippet-string" "snippet-number" "snippet-function" "snippet-comment" "snippet-border" "snippet-highlight" "snippet-error" "snippet-deleted" "snippet-added")) }}
     {{ partial "style-guide-palette.html" (dict "title" "Inherited 2026 tokens" "tokens" (slice "colour-primary-dark" "colour-primary-light" "bg-selection" "colour-side-text" "colour-sage" "colour-seafoam" "colour-slate" "colour-secondary" "colour-secondary-bright" "colour-gray" "colour-gray-light" "colour-tag" "colour-code" "colour-chart" "bg-tag" "link-hover" "bsky-muted-color" "bsky-link-color" "bsky-link-hover" "bsky-link-underline" "bsky-link-underline-hover" "bsky-border-color" "pf-border" "pf-border-focus" "pf-background" "pf-text" "pf-text-muted" "pf-text-secondary" "pf-mark" "pf-hover" "pf-outline-focus")) }}
   </div>
-  <section class="sg-section" id="icons"><h2>Icon library</h2><p>Reusable outline SVGs; decorative icons inherit the current theme's link colour. Copy the name for front matter or the SVG for design work.</p>
+  <section class="sg-section" id="icons"><h2>Icon library</h2><p>Hand-drawn and outline SVGs. Decorative icons inherit the current theme's link colour. Copy the name for front matter or the SVG for design work.</p>
   <div class="sg-palette sg-icons">
   {{ range hugo.Data.silverBirch.icons }}
-    <div class="sg-token" data-icon="{{ .name }}">{{ partialCached "journal-icon" .name .name }}<code>{{ .name }}</code><button type="button" class="sg-copy" data-copy-icon="{{ .name }}">Copy name</button><button type="button" class="sg-copy" data-copy-svg>Copy SVG</button></div>
+    <div class="sg-token" data-icon="{{ .name }}">{{ partial "journal-icon" (dict "name" .name "inline" true) }}<code>{{ .name }}</code><button type="button" class="sg-copy" data-copy-icon="{{ .name }}">Copy name</button><button type="button" class="sg-copy" data-copy-svg>Copy SVG</button></div>
   {{ end }}
   </div>
   <h3>Automatic metadata mapping</h3>
@@ -22,7 +22,7 @@
     <div><dt>{{ $label }}</dt><dd>{{ partialCached "journal-icon" $name $name }} <code>{{ $name }}</code></dd></div>
   {{ end }}
   </dl>
-  <h3>Other interface icons</h3><p>Sun and moon: theme toggle. Magnifier: Pagefind search. Pagination arrows, gallery indicators, site logo and flight symbols are supplied by the underlying theme or its components, not by the journal icon partial.</p>
+  <h3>Other interface icons</h3><p>The appearance picker uses contrast, moon and sun. Pagefind uses the hand-drawn magnifier. The shared components provide pagination arrows, gallery indicators, the site logo and flight symbols.</p>
   </section>
   <section class="sg-section" id="maps"><h2>Cartographic colours</h2><p>Overlay values from the walking and travel templates. The basemap itself is managed in Mapbox Studio.</p>
   <div class="sg-map-scroll"><table class="sg-map-table"><thead><tr><th>Layer</th><th>Daylight</th><th>Dusk</th></tr></thead><tbody>

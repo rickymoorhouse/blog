@@ -1,1 +1,16 @@
-{{- range where hugo.Data.silverBirch.icons "name" . -}}<svg class="journal-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ .svg | safeHTML }}</svg>{{- end -}}
+{{- $name := . -}}
+{{- $inline := false -}}
+{{- if reflect.IsMap . -}}
+  {{- $name = .name -}}
+  {{- $inline = .inline -}}
+{{- end -}}
+{{- range where hugo.Data.silverBirch.icons "name" $name -}}
+  <svg xmlns="http://www.w3.org/2000/svg" class="journal-icon{{ if eq .name "external" }} journal-icon-external{{ end }}" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    {{- if $inline -}}
+      {{- .svg | safeHTML -}}
+    {{- else -}}
+      {{- $sprite := partialCached "journal-icon-sprite.html" . -}}
+      <use href="{{ $sprite.RelPermalink }}#{{ .name }}"></use>
+    {{- end -}}
+  </svg>
+{{- end -}}

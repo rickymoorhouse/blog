@@ -103,7 +103,9 @@
                     </div>
                 </li>
                 <li>
-                    <pagefind-modal-trigger compact="true" hide-shortcut="true" shortcut="/" ></pagefind-modal-trigger>
+                    {{ $searchMarkup := partialCached "journal-icon" (dict "name" "search" "inline" true) "inline-search" }}
+                    {{ $searchMask := resources.FromString "images/journal-search.svg" (string $searchMarkup) | fingerprint }}
+                    <pagefind-modal-trigger compact="true" hide-shortcut="true" shortcut="/" style="{{ printf "--journal-search-mask:url(%q)" $searchMask.RelPermalink | safeCSS }}"></pagefind-modal-trigger>
                     <pagefind-modal>
                         <pagefind-modal-header>
                             <pagefind-input></pagefind-input>
