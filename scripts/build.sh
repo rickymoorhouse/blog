@@ -36,6 +36,10 @@ mkdir -p "$destination/.well-known"
 cp "$destination/about/index.md" "$destination/.well-known/about.md"
 mv "$destination/following.opml" "$destination/.well-known/following.opml"
 
+# Hugo generates an HTML redirect for the alias. Publish the same Markdown at the old URL for direct readers.
+cp "$destination/shows/strictly-come-dancing-live-tour/index.md" \
+    "$destination/blog/2009/strictly-come-dancing-live-tour/index.md"
+
 "$PYTHON_BIN" scripts/generate_flights.py "$destination/flights.json"
 
 "$PAGEFIND_BIN" --site "$destination"
