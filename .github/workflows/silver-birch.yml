@@ -35,7 +35,9 @@ jobs:
           npm --prefix tests/silver-birch exec playwright -- install --with-deps chromium
       - name: Compare canonical URLs and feeds
         run: |
-          bash scripts/preview-birch.sh --build-only
+          # Compare publishable content only; the interactive preview intentionally includes drafts.
+          SITE_DESTINATION="$PWD/.preview/silver-birch" HUGO_RESOURCEDIR="$PWD/.preview/resources" \
+            HUGO_CACHEDIR="$PWD/.preview/cache" ./scripts/build.sh --theme silver-birch --baseURL http://localhost:1314/ --noBuildLock
           SITE_DESTINATION="$PWD/.preview/2026" HUGO_RESOURCEDIR="$PWD/.preview/legacy-resources" \
             HUGO_CACHEDIR="$PWD/.preview/cache" ./scripts/build.sh --baseURL http://localhost:1314/ --noBuildLock
           python3 scripts/compare-birch.py .preview/2026 .preview/silver-birch
