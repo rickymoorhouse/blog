@@ -69,11 +69,11 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 | Valley of Monsters | 2018 | Kindle confirmed. Exact Kindle identifier still open. | [Author’s listing](https://www.unearthlytales.com/series/island-of-fog) |
 | On the Hunt | 2021 | Kindle confirmed. Exact Kindle identifier still open. | [Author’s listing](https://kerryjdonovan.com/ryan-kaine-series/) |
 | On the Outside | 2021 | Kindle confirmed. ASIN lead `B099X9Q31S`. | [Author’s listing](https://kerryjdonovan.com/book/on-the-outside/) |
-| Intrusion | 2020 | Format and exact edition open. | [Edition reference](https://www.goodreads.com/book/show/22780836-intrusion) |
-| Surveillance | 2020 | Format and exact edition open. | [Edition reference](https://www.goodreads.com/book/show/48511359-surveillance) |
-| Fatal Exchange | 2019 | Format and exact edition open. | [Edition reference](https://russellblake.com/books/fatal-exchange/) |
-| JET | 2016, 2017 | Format and exact edition open. | [Edition reference](https://russellblake.com/books/jet-series/) |
-| Triple Trouble | 2017 | Format and exact edition open. | [Edition reference](https://russellblake.com/triple-trouble-jet-promotion/) |
+| Intrusion | 2020 | Kindle confirmed. Exact Kindle identifier still open. | [Edition reference](https://www.goodreads.com/book/show/22780836-intrusion) |
+| Surveillance | 2020 | Kindle confirmed. Exact Kindle identifier still open. | [Edition reference](https://www.goodreads.com/book/show/48511359-surveillance) |
+| Fatal Exchange | 2019 | Kindle confirmed. Exact Kindle identifier still open. | [Edition reference](https://russellblake.com/books/fatal-exchange/) |
+| JET | 2016, 2017 | Kindle confirmed for both years. Standalone versus bundle is open. | [Edition reference](https://russellblake.com/books/jet-series/) |
+| Triple Trouble | 2017 | Kindle confirmed. Exact Kindle identifier still open. | [Edition reference](https://russellblake.com/triple-trouble-jet-promotion/) |
 
 ## Goodreads records to check
 
