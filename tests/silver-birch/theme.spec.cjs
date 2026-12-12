@@ -213,7 +213,7 @@ test('uses list headings on a historical index and an article heading on the pos
 
   const title = headers.getByRole('link', { name: 'Escuelita and Icons of Uruguay' });
   await expect(title).toBeVisible();
-  await expect(title.locator('..')).toHaveJSProperty('tagName', 'H4');
+  await expect(title.locator('..')).toHaveJSProperty('tagName', 'H2');
   await title.click();
   await expect(page.locator('.journal-article-header').getByRole('heading', { level: 1 }))
     .toHaveText('Escuelita and Icons of Uruguay');
@@ -317,3 +317,72 @@ test('woodland identity is permanent and does not depend on prototype parameters
   await expect(page.locator('body > footer.journal-site-footer')).toHaveCSS('background-color', 'rgb(36, 84, 62)');
   expect(await page.evaluate(() => document.documentElement.hasAttribute('data-birch-identity'))).toBe(false);
 });
+
+test('standalone pages have a single primary heading and keyboard skip target', async ({ page }) => {
+  for (const route of ['/about/', '/contact/', '/colophon/', '/blogroll/', '/archive/', '/page/2/']) {
+    await openPage(page, route);
+    await expect(page.locator('main')).toHaveCount(1);
+    await expect(page.locator('main h1')).toHaveCount(1);
+    await expect(page.locator('#main-content')).toHaveAttribute('tabindex', '-1');
+    const skip = page.getByRole('link', { name: 'Skip to content', exact: true });
+    await skip.focus();
+    await expect(skip).toBeFocused();
+    await skip.press('Enter');
+    await expect(page.locator('#main-content')).toBeFocused();
+  }
+  await openPage(page, '/contact/');
+  await expect(page.locator('main h1')).toHaveText('Let’s talk about APIs');
+  await expect(page.locator('.contact-message')).toBeVisible();
+});
+
+test('historical listings expose named pagination and entry headings', async ({ page }) => {
+  await openPage(page, '/blog/2004/page/3/');
+  await expect(page.locator('main h1')).toHaveCount(1);
+  await expect(page.locator('.bloglist article.item > header h2').first()).toBeVisible();
+  await expect(page.locator('.bloglist article.item > header h5')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Pagination', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Previous page', exact: true })).toHaveAttribute('rel', 'prev');
+});
+
+test('show metadata is not a heading and review structured data parses', async ({ page }) => {
+  await openPage(page, '/shows/');
+  const href = await page.locator('.journal-show-link').first().getAttribute('href');
+  await openPage(page, href);
+  await expect(page.locator('main h1')).toHaveCount(1);
+  await expect(page.locator('.show-meta')).toBeVisible();
+  await expect(page.locator('main header h5')).toHaveCount(0);
+  for (const script of await page.locator('script[type="application/ld+json"]').all()) {
+    expect(JSON.parse(await script.textContent())['@context']).toBe('https://schema.org');
+  }
+});
+
+for (const [name, route] of [
+  ['about', '/about/'], ['contact', '/contact/'], ['colophon', '/colophon/'],
+  ['blogroll', '/blogroll/'], ['archive', '/archive/'], ['projects', '/projects/'],
+  ['photos', '/photos/'], ['gallery', galleries[0]], ['shows', '/shows/'],
+  ['travel', '/travel/'], ['historical', '/blog/2004/page/3/'],
+  ['reading', '/reading/'], ['article-ending', article]
+]) {
+  for (const scheme of ['light', 'dark']) {
+    test(`${name} full review ${scheme} @visual`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      await openPage(page, route);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
+      if (name === 'article-ending') await page.locator('body > footer').scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page).toHaveScreenshot(`${name}-review-${scheme}.png`, { animations: 'disabled', timeout: 15000, fullPage: name !== 'article-ending' });
+    });
+  }
+}
+
+for (const scheme of ['light','dark']) {
+  test(`contact tablet ${scheme} @visual`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'Tablet capture only once');
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await openPage(page, '/contact/');
+    await expect(page.locator('#contact-title')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot(`contact-tablet-${scheme}.png`, { animations: 'disabled', fullPage: true, timeout: 15000 });
+  });
+}

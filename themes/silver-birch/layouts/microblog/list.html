@@ -1,6 +1,6 @@
 {{ partial "header" . }}
 
-  <main class="unified-feed">
+  <main id="main-content" tabindex="-1" class="unified-feed">
     <h1>{{ .Title }}</h1>
     {{ .Content }} {{/* This renders any text you put in _index.md */}}
     {{/* Filter for both posts and micro content */}}

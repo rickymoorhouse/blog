@@ -1,11 +1,11 @@
 {{ partial "header" . }}
 {{ $rating := .Params.rating }}
 {{ $best := .Params.bestRating | default 5 }}
-<main class="{{ .Type }} shows" data-pagefind-body>
-    <article{{ if $rating }} class="h-entry h-review"{{ end }}>
+<main id="main-content" tabindex="-1" class="{{ .Type }} shows" data-pagefind-body>
+    <article class="h-entry{{ if $rating }} h-review{{ end }}">
     <header>
         <h1 class="p-name"><a href="{{ .RelPermalink }}" class="u-url">{{ .Title }}</a></h1>
-        <h5>
+        <div class="journal-legacy-meta">
             <span class="show-meta">
                 <time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z0700" }}">{{ .Date.Format (.Site.Params.dateFormat | default "January 2, 2006") }}</time>
                 <span class="p-item h-event">
@@ -29,7 +29,7 @@
                 <a href="{{ . }}" target="_blank" class="theatricalia-link">Theatricalia</a>
                 {{ end }}
             </div>
-        </h5>
+        </div>
     </header>
     {{ with $rating }}
     <script type="application/ld+json">
@@ -68,7 +68,7 @@
     }
     </script>
     {{ end }}
-    <br> <div class="text-left{{ if $rating }} e-content{{ end }}">{{ .Content }}</div>
+    <br> <div class="text-left e-content">{{ .Content }}</div>
     <div class="featuredPhotos">
         {{ with .Resources.ByType "image" }}
             {{ range . }}
@@ -76,7 +76,7 @@
             {{ end }}
         {{ end }}
     </div>
-    {{ if $rating }}<a href="{{ .Site.BaseURL }}" rel="author" class="p-author h-card" hidden>{{ .Site.Params.author }}</a>{{ end }}
+    <a href="{{ .Site.BaseURL }}" rel="author" class="p-author h-card" hidden>{{ .Site.Params.author }}</a>
 </article>
 </main>
 {{ partial "footer.html" . }}

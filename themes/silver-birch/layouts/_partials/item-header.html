@@ -15,19 +15,19 @@
     {{- $category = "Visual" -}}
 {{- end -}}
 {{ if eq "event" .Params.layout }}
-<h4 class="p-name">{{ .Title }}</h4>
-<h5>
+{{ if eq $mode "single" }}<h1 class="p-name journal-entry-title">{{ .Title }}</h1>{{ else }}<h2 class="p-name journal-entry-title">{{ .Title }}</h2>{{ end }}
+<div class="journal-legacy-meta">
     <time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z0700" }}">{{ $subtitle }}</time>
     {{ if .Params.end }}
-    - <time>{{.Params.end | dateFormat $dateFormat }}</time>
+    - <time datetime="{{ .Params.end | dateFormat "2006-01-02" }}">{{.Params.end | dateFormat $dateFormat }}</time>
     {{ end}}
-</h5>
+</div>
 
 {{ else }}
-    <h4 class="{{ if .Params.link }}external{{ else }}p-name{{ end }}">{{ partial "journal-title-link.html" . }}</h4>
+    <h2 class="journal-entry-title {{ if .Params.link }}external{{ else }}p-name{{ end }}">{{ partial "journal-title-link.html" . }}</h2>
     {{ if ne .Type "page" }}
     {{ if eq "1 Jan 0001" $subtitle }}&nbsp;{{ else }}
-    <h5>
+    <div class="journal-legacy-meta">
         <span>
         <time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z0700" }}">{{ $subtitle }}</time>
         {{ if .Params.distance }}
@@ -36,9 +36,9 @@
         </span>
 
         {{- if compare.Gt .Lastmod .Date -}}
-        <h4 class="subtitle ml-2">
+        <div class="subtitle ml-2">
             Last updated <time datetime="{{ .Lastmod }}">{{ .Lastmod | time.Format ":date_medium" }}</time>
-        </h4>
+        </div>
         {{- end -}}    
         <div class="tags {{$category | lower}}">
             {{ range .Params.tags }}
@@ -49,7 +49,7 @@
             {{ end }}
         </div>
 
-    </h5>
+    </div>
     {{ end }}{{ end }}
 {{ end }}
 {{ end }}

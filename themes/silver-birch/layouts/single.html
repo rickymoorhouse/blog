@@ -1,7 +1,7 @@
 {{ partial "header" . }}
-<main class="{{ .Type }} single" data-pagefind-body >
+<main id="main-content" tabindex="-1" class="{{ .Type }} single" data-pagefind-body >
     <article class="h-entry">
-    {{ partial "item-header" (dict "page" . "mode" "single") }}
+    {{ if and .File (eq .File.ContentBaseName "contact") }}<meta class="p-name" content="{{ .Title }}">{{ else }}{{ partial "item-header" (dict "page" . "mode" "single") }}{{ end }}
 
     <script type="application/ld+json">
     {

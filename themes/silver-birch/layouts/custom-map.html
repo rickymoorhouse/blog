@@ -53,7 +53,8 @@
         #static { display: none;}
         footer { display: none;}
   </style>
-    <div class="site" id="custom">
+    <div class="site" id="custom" role="main" aria-label="{{ .Title }}">
+      <h1 id="main-content" tabindex="-1" class="journal-visually-hidden">{{ .Title }}</h1>
       <div class="site-content" id="map">
       </div>
       <!-- site-content -->

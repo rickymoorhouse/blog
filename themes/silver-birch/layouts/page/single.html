@@ -1,8 +1,8 @@
 {{ partial "header" . }}
 {{ $.Scratch.Set "template" "single"}}
-<main class="{{ .Type }} single">
+<main id="main-content" tabindex="-1" class="{{ .Type }} single">
     <article class="h-entry">
-      <h4 class="p-name">{{ .Title }}</h4>
+      {{ if not (findRE `(?i)<h1(?:\s|>)` .Content) }}<h1 class="p-name journal-page-title">{{ .Title }}</h1>{{ else }}<meta class="p-name" content="{{ .Title }}">{{ end }}
 
     <script type="application/ld+json">
     {
@@ -43,7 +43,7 @@
         {{ end }}
     </div>
     {{ end }}
-    <a href="https://rickymoorhouse.uk/" rel="author" class="p-author h-card"></a>
+    <a href="https://rickymoorhouse.uk/" rel="author" class="p-author h-card" hidden>{{ site.Params.author }}</a>
 </article>
 </main>
 {{ partial "footer.html" . }}

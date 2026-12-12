@@ -6,7 +6,8 @@
   {{ with .Params.distance }}<div><dt>Distance</dt><dd>{{ partialCached "journal-icon" $icons.labels.distance $icons.labels.distance }}{{ . }}</dd></div>{{ end }}
   {{ with .Params.metadata }}{{ range . }}{{ if and .label (isset . "value") }}
     {{ $icon := .icon | default (index $icons.labels (lower .label)) | default "" }}
-    <div><dt class="journal-visually-hidden">{{ .label }}</dt><dd>{{ with $icon }}{{ partialCached "journal-icon" . . }}{{ end }}{{ .value }}</dd></div>
+    {{ $knownIcon := and $icon (gt (len (where hugo.Data.silverBirch.icons "name" $icon)) 0) }}
+    <div><dt{{ if $knownIcon }} class="journal-visually-hidden"{{ end }}>{{ .label }}</dt><dd>{{ if $knownIcon }}{{ partialCached "journal-icon" $icon $icon }}{{ end }}{{ .value }}</dd></div>
   {{ end }}{{ end }}{{ end }}
 </dl>
 {{ end }}

@@ -1,7 +1,7 @@
 {{ partial "header" . }}
 {{ $assets := partialCached "journal-resources.html" . }}
 {{ $metadata := hugo.Data.silverBirch.metadata }}
-<main class="single journal-style-guide" data-style-guide>
+<main id="main-content" tabindex="-1" class="single journal-style-guide" data-style-guide>
   <h1>Silver Birch style guide</h1>
   <p class="sg-intro">A living reference for Silver Birch: colour tokens, icons, map overlays and resources. Use the site theme switch to inspect daylight and dusk. Swatches read the actual computed CSS values, including inherited colours.</p>
   <nav class="sg-nav" aria-label="Style guide sections"><a href="#colours">Colours</a><a href="#icons">Icons</a><a href="#maps">Maps</a><a href="#examples">Examples</a><a href="#resources">Resources</a></nav>

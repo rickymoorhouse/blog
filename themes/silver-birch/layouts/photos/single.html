@@ -1,5 +1,5 @@
 {{ partial "header" . }}
-<main class="{{ .Type }} single journal-gallery" data-pagefind-body>
+<main id="main-content" tabindex="-1" class="{{ .Type }} single journal-gallery" data-pagefind-body>
     {{ partial "item-header" (dict "page" . "mode" "single") }}
     {{ with .Content }}<div class="text-left journal-gallery-intro">{{ . }}</div>{{ end }}
     <section class="photo-list" aria-label="Photographs">

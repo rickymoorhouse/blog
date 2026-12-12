@@ -914,3 +914,12 @@ body > footer.journal-site-footer :is(a,.copyright,.journal-footer-welcome,.jour
 @media (max-width:600px) {
   body > footer.journal-site-footer { margin-left:0; padding:1rem; }
 }
+
+/* Semantic foundations: retain the inherited visual scale during review. */
+.journal-skip-link { position:fixed; inset:.5rem auto auto .5rem; z-index:10000; padding:.65rem 1rem; background:var(--woodland-green); color:var(--woodland-ivory); transform:translateY(-200%); }
+.journal-skip-link:focus { transform:none; color:var(--woodland-ivory); outline:2px solid currentColor; }
+#main-content:focus { outline:none; }
+main.single h1.journal-page-title,main h2.journal-entry-title { font-size:var(--text-lg); line-height:1.2; color:var(--text-primary); margin:0 0 var(--space-baseline) var(--space-md); }
+main h1.journal-index-title { font-size:var(--text-2xl); }
+article .journal-legacy-meta { font-family:var(--font-heading); font-size:.83em; font-weight:300; color:var(--colour-primary-bright); }
+#sidebar h2 { font-size:var(--text-xl); }

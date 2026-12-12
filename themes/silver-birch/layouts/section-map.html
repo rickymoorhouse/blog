@@ -30,13 +30,14 @@
   <div class="site-content" id="map"></div>
   <div class="map-page-content" id="summary">
     {{ with .Summary }}
+      <h1 class="journal-visually-hidden">{{ $.Title }}</h1>
       {{ . }}
     {{ else }}
       <h1>{{ .Title }}</h1>
     {{ end }}
   </div>
 </section>
-<main class="blog single" data-pagefind-body>
+<main id="main-content" tabindex="-1" class="blog single" data-pagefind-body>
   <article class="h-entry">
     <div class="text-left e-content">
       {{ .ContentWithoutSummary }}

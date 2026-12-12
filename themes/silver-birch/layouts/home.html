@@ -2,7 +2,7 @@
 	{{ $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
   {{ $paginator := .Paginate $pages 10 }}
   {{ if eq $paginator.PageNumber 1 }}
-<main class="landing" vocab="https://schema.org/" typeof="WebSite">
+<main id="main-content" tabindex="-1" class="landing" vocab="https://schema.org/" typeof="WebSite">
   <meta property="name" content="{{ .Site.Title }}">
   <meta property="abstract" content="Ricky's personal website - where you'll find photos, writing about technology and life.">
   <meta property="description" content="Ricky's personal site that mixes technical writing about API product and developer experience, API architecture and management (IBM API Connect), SRE, observability and AI agents with personal posts about travel, photography and walking.">
@@ -58,7 +58,8 @@
     {{ partial "journal-filters.html" (dict "pages" $pages "paginator" $paginator "page" .) }}
   </section>
   {{ else }}
-  <main class="unified-feed">
+  <main id="main-content" tabindex="-1" class="unified-feed">
+    <h1 class="journal-visually-hidden">Journal — page {{ $paginator.PageNumber }}</h1>
     <ul class="post-list">
       {{ range $paginator.Pages }} {{ .Render "list-item" }} {{ end }}
     </ul>

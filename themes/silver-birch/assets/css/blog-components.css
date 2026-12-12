@@ -201,10 +201,10 @@ p + h3 {
 }
 
 /* Pagination */
-div.pages { width: 100%; display: grid; grid-template-columns: 50% 50%;}
-div.pages .next { grid-column: 2; text-align: right;}
-div.pages .previous { grid-column: 1}
-div.pages svg {width: 1em; height: 1em; vertical-align: middle;}
+ .pages { width: 100%; display: grid; grid-template-columns: 50% 50%;}
+ .pages .next { grid-column: 2; text-align: right;}
+ .pages .previous { grid-column: 1}
+ .pages svg {width: 1em; height: 1em; vertical-align: middle;}
 
 svg.icon {
   width: 1em;
@@ -472,13 +472,13 @@ a.p-author {
 article h1 {
   margin-bottom: 0;
 }
-.photos header h4 {
+.photos header h4, .photos header .journal-entry-title {
   margin-bottom: 0;
 }
-.photos header h5 {
+.photos header h5, .photos header .journal-legacy-meta {
   margin-left: var(--space-sm);
 }
-article h5 {
+article h5, article .journal-legacy-meta {
   display: grid;
   grid-template-columns: 1fr auto;
   line-height: var(--space-baseline);
