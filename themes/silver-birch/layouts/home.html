@@ -11,7 +11,9 @@
     <h1 class="journal-visually-hidden">{{ .Site.Title }}</h1>
     <p class="bio p-note" vocab="https://schema.org/" property="author" typeof="Person">
       <meta property="name" content="Ricky Moorhouse">
+      Welcome to my collection of things I find interesting - photos, places and technology along my journey. I work with APIs, enjoy spending time with family, walking with the dog and being behind a camera. Enjoy your visit!
     </p>
+    <span class="journal-signature" role="img" aria-label="Ricky Moorhouse’s handwritten signature"></span>
   </section>
   <!-- Featured Posts -->
   {{- $featured := where (where site.RegularPages "Type" "in" site.Params.mainSections) "Params.sticky" "==" true -}}
@@ -19,7 +21,14 @@
   <section class="featured" aria-labelledby="selected-heading">
     <div class="journal-section-heading"><h2 id="selected-heading">Selected journal entries</h2></div>
     <div class="featured-grid">
-      {{ range $index, $page := first 3 $featured }}
+      {{ $selections := slice }}
+      {{ range $index, $entry := $featured }}
+        {{ $order := int ($entry.Params.featuredOrder | default 1000) }}
+        {{ $selections = $selections | append (dict "page" $entry "rank" (add (mul $order 100000) $index)) }}
+      {{ end }}
+      {{ range $index, $selection := first 3 (sort $selections "rank" "asc") }}
+      {{ $page := $selection.page }}
+      {{ with $page }}
       <article class="featured-card">
         <a href="{{ .RelPermalink }}">
           {{ $image := false }}
@@ -27,8 +36,8 @@
           {{ if not $image }}{{ with .Resources.ByType "image" }}{{ $image = index . 0 }}{{ end }}{{ end }}
           {{ with $image }}
             {{ if in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") .MediaType.SubType }}
-              {{ $thumb := .Fill "600x172 Center webp q78" }}
-              <img src="{{ $thumb.RelPermalink }}" alt="" width="600" height="172"{{ if eq $index 2 }} loading="lazy"{{ end }}>
+              {{ $thumb := .Fit "800x600 webp q82" }}
+              <img src="{{ $thumb.RelPermalink }}" alt="" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}"{{ if eq $index 2 }} loading="lazy"{{ end }}>
             {{ else }}<img src="{{ .RelPermalink }}" alt="">{{ end }}
           {{ else }}<div class="journal-feature-placeholder" aria-hidden="true">{{ $page.Type }}</div>{{ end }}
           <div class="journal-feature-copy">
@@ -37,6 +46,7 @@
           </div>
         </a>
       </article>
+      {{ end }}
       {{ end }}
     </div>
   </section>

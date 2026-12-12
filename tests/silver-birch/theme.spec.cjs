@@ -195,10 +195,10 @@ test('keeps the desktop birch inside the masthead gutter at 851px', async ({ pag
   expect(artworkWidth).toBeLessThanOrEqual(logo.x);
 });
 
-test('shows two featured cards only at tablet widths', async ({ page }) => {
+test('keeps all three selected entries visible at every width', async ({ page }) => {
   await openPage(page, '/');
   const cards = page.locator('.featured-grid .featured-card:visible');
-  for (const [width, count] of [[390, 3], [600, 3], [601, 2], [850, 2], [851, 3], [1024, 3], [1440, 3]]) {
+  for (const [width, count] of [[390, 3], [600, 3], [601, 3], [850, 3], [851, 3], [1024, 3], [1440, 3]]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(cards).toHaveCount(count);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -217,4 +217,17 @@ test('uses list headings on a historical index and an article heading on the pos
   await title.click();
   await expect(page.locator('.journal-article-header').getByRole('heading', { level: 1 }))
     .toHaveText('Escuelita and Icons of Uruguay');
+});
+
+test('restores the personal welcome and site exploration links', async ({ page }) => {
+  await openPage(page, '/');
+  await expect(page.locator('main.landing .bio')).toContainText('Enjoy your visit!');
+  await expect(page.getByRole('img', { name: 'Ricky Moorhouse’s handwritten signature' })).toBeVisible();
+  const footer = page.locator('body > footer.journal-site-footer');
+  await expect(footer.getByRole('link', { name: 'Blogroll' })).toHaveAttribute('href', '/blogroll/');
+  await expect(footer.getByRole('link', { name: 'Reading journal' })).toHaveAttribute('href', '/reading/');
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect(footer).toHaveCSS('margin-left', '60px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(footer).toHaveCSS('margin-left', '0px');
 });

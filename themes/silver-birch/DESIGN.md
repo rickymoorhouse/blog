@@ -30,13 +30,13 @@ Gaps: homepage hero has no visible introduction; signature.svg exists but is not
 Capture baseline; compare A: green masthead, B: green navigation, C: green typography and footer. Compare both original forest and proposed woodland green. Decision (12 December): woodland green and C (green typography and footer) preferred. The filled header/navigation treatments compete with the tree; keep the paper masthead. Extend the site footer to a 60px left margin on desktop/tablet rather than the journal gutter, with no margin on mobile where the trunk is absent. A header behind the tree is a possible future experiment, not planned now. Verify homepage and article in daylight/dusk, desktop/mobile/tablet before release.
 
 ### Pass 2 — personal homepage (SB-03–05, SB-07)
-Restore concise first-person welcome and existing signature. Replace generic card styling with editorial selection, less restrictive photographic crops and explicit ordering. Preserve mixed topics and recent stream; avoid hiding selected content by viewport.
+Implemented on personality branch (12 December): author-supplied welcome, original signature as a green mask, open editorial featured entries with fitted photographs, optional featuredOrder and all three visible at every width. Browser review pending. Preserve mixed topics and recent stream.
 
 ### Pass 3 — editorial consistency (SB-08–14)
 Review reading, shows, projects, photos, essays and external links; quiet metadata and labels; check heading rhythm, seasonal artwork and responsive balance. Update style guide and colophon.
 
 ### Pass 4 — exploration (SB-06, SB-15–18)
-Design a personal footer, surface existing blogroll/reading/archive/RSS. Consider archive selection, independent seasonal photograph and /now page; these additions are not release blockers.
+Initial personal footer implemented on personality branch, with links to existing blogroll, reading, archive, RSS, projects, photos and about. Browser review pending. Consider archive selection, independent seasonal photograph and /now page; these additions are not release blockers.
 
 ### Pass 5 — release validation (SB-21–23)
 Run Hugo preview and existing Playwright suite; compare canonical URLs and feeds with 2026; review actual Safari/mobile, breakpoint widths 600/601 and 850/851, keyboard focus, contrast, search and all content types. Visual tests must include real fonts and live maps in addition to fixtures. No release or merge until review.

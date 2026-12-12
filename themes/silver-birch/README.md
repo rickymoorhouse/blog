@@ -39,7 +39,7 @@ The **Silver Birch review** workflow checks canonical URLs and home feeds agains
 
 ## Content
 
-Sticky posts supply the homepage’s featured cards. The recent feed uses the existing list-item renderers, with topic filters and a link to the full stream.
+Sticky posts supply the homepage’s selected journal entries. Optional numeric `featuredOrder` (lower first, default 1000) sets their editorial order; ties retain the existing date order. Three selections remain visible at every viewport width. The recent feed uses the existing list-item renderers, with topic filters and a link to the full stream.
 
 Custom article metadata is an ordered list in front matter. Hugo supplies the date.
 
