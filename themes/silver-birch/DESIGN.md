@@ -86,3 +86,7 @@ Recovery baseline: b8ed9c7 (passing CI run 48955172815). Silver Birch now owns i
 ## Semantic foundations and visual review
 
 Use one primary heading in page templates, H2 entry headings in historical lists, non-heading metadata, named pagination, labelled related posts, and a keyboard skip link. Preserve Contact's authored primary heading and bespoke layout. The semantic pass leaves visual refinements for the subsequent review; content interfaces remain site-owned and unchanged. Expanded CI captures include full-page Contact at desktop, mobile and tablet widths in both appearances, plus standalone, discovery, gallery, travel and journal pages. Validate the rendered output before accepting the semantic pass.
+
+## Standalone page review refinements
+
+About, Contact and Colophon reviewed positively in daylight and dusk. Use the shared birch width for the actual background and footer contour, with a 5% viewport-height overscan to avoid exposing the bottom of the artwork; preserve its natural aspect ratio. Daylight footer stays woodland green (#24543e); dusk uses a dedicated deeper woodland tone (#1b382b), retaining ivory text. Mobile twig treatment unchanged. Verify on tall desktop/tablet viewports.

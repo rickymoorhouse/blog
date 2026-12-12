@@ -236,7 +236,7 @@ test('restores the personal welcome and site exploration links', async ({ page }
   const edge = await footer.evaluate(el => {
     const root = getComputedStyle(document.documentElement);
     const gutter = parseFloat(getComputedStyle(document.body, '::before').width);
-    const expected = .225 * Math.max(1.55 * gutter, innerHeight * 693 / 2160);
+    const expected = .225 * Math.max(1.55 * gutter, 1.05 * innerHeight * 693 / 2160);
     return { actual: parseFloat(getComputedStyle(el).marginLeft), expected };
   });
   expect(Math.abs(edge.actual - edge.expected)).toBeLessThan(1);
@@ -386,3 +386,22 @@ for (const scheme of ['light','dark']) {
     await expect(page).toHaveScreenshot(`contact-tablet-${scheme}.png`, { animations: 'disabled', fullPage: true, timeout: 15000 });
   });
 }
+
+test('birch covers the desktop viewport and dusk footer uses its own woodland tone', async ({ page }) => {
+  for (const [width, height] of [[851,900],[1024,1200],[1440,1000]]) {
+    await page.setViewportSize({ width, height });
+    await openPage(page, '/about/');
+    const coverage = await page.evaluate(async () => {
+      const style = getComputedStyle(document.body, '::before');
+      const image = new Image();
+      image.src = style.backgroundImage.match(/url\\(["']?(.*?)["']?\\)/)[1];
+      await image.decode();
+      return parseFloat(style.backgroundSize) * image.naturalHeight / image.naturalWidth / innerHeight;
+    });
+    expect(coverage).toBeGreaterThanOrEqual(1.04);
+    for (const [scheme, colour] of [['light','rgb(36, 84, 62)'],['dark','rgb(27, 56, 43)']]) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await expect(page.locator('body > footer.journal-site-footer')).toHaveCSS('background-color', colour);
+    }
+  }
+});
