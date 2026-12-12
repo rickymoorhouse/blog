@@ -51,7 +51,7 @@ The Goodreads rows can be reviewed in bulk. For editions without a usable ISBN, 
 
 ## Reader notes on format
 
-The reader used Kindle for most historical reading and switched to Kobo in 2026. Search Kindle first for earlier unknowns. The 2026 posts for [A Killer in Paradise](https://rickymoorhouse.uk/microblog/2026-08-29-finished-reading-a/) and [Reykjavík](https://rickymoorhouse.uk/microblog/2026-10-15-reykjavik/) link to Kobo and provide edition leads. The switch point and per-book platform remain open. Sunrise on the Reaping is the reported exception, with its exact format still open.
+The reader used Kindle for most historical reading. In 2026, all recorded reads were on Kobo except Sunrise on the Reaping, which was paperback. Search Kindle first for earlier unknowns. The 2026 posts for [A Killer in Paradise](https://rickymoorhouse.uk/microblog/2026-08-29-finished-reading-a/) and [Reykjavík](https://rickymoorhouse.uk/microblog/2026-10-15-reykjavik/) link to Kobo and provide edition leads. These format confirmations leave the exact edition identifiers open.
 
 ## Publisher and author lookup leads
 
