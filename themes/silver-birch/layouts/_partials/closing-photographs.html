@@ -1,0 +1,25 @@
+{{- if not .page.Params.hideImages -}}
+  {{- $pageURL := urls.Parse .page.Permalink -}}
+  {{- $embedded := slice -}}
+  {{- /* Read rendered image URLs and original URLs marked by figure partials. */ -}}
+  {{- range findRESubmatch `(?i)<(?:img|figure)\b[^>]*?\s(?:src|data-photo-source)=(?:"([^"]+)"|'([^']+)')` .content -}}
+    {{- $url := $pageURL.ResolveReference (urls.Parse (htmlUnescape (or (index . 1) (index . 2)))) -}}
+    {{- if eq $url.Host $pageURL.Host -}}
+      {{- $embedded = $embedded | append $url.Path -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $remaining := slice -}}
+  {{- range .page.Resources.ByType "image" -}}
+    {{- if and (ne .Name "featured-card.png") (not (in $embedded (urls.Parse .RelPermalink).Path)) -}}
+      {{- $remaining = $remaining | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $remaining }}
+    <section class="journal-closing-photos" aria-labelledby="closing-photos-title">
+      <h2 id="closing-photos-title">Photographs</h2>
+      <div class="journal-article-photos journal-article-photos--gallery">
+        {{ range . }}{{ partial "photographs/figure.html" (dict "photo" . "width" 760) }}{{ end }}
+      </div>
+    </section>
+  {{- end -}}
+{{- end -}}

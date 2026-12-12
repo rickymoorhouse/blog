@@ -1,0 +1,29 @@
+{
+  "photofull": {
+    "scope": "markdown",
+    "prefix": "photofull",
+    "body": [
+      "{{< photofull src=\"${1:stage.jpg}\" alt=\"${2:Describe the photograph}\" caption=\"${3:Caption}\" >}}",
+      "$0"
+    ],
+    "description": "Full-width photograph"
+  },
+  "photopair": {
+    "scope": "markdown",
+    "prefix": "photopair",
+    "body": [
+      "{{< photopair src1=\"${1:stage-left.jpg}\" alt1=\"${2:Describe the first photograph}\" caption1=\"${3:First caption}\" src2=\"${4:stage-right.jpg}\" alt2=\"${5:Describe the second photograph}\" caption2=\"${6:Second caption}\" >}}",
+      "$0"
+    ],
+    "description": "Two photographs side by side"
+  },
+  "photoinline": {
+    "scope": "markdown",
+    "prefix": "photoinline",
+    "body": [
+      "{{< photoinline src=\"${1:detail.jpg}\" alt=\"${2:Describe the photograph}\" caption=\"${3:Caption}\" >}}",
+      "$0"
+    ],
+    "description": "Compact photograph within an article"
+  }
+}

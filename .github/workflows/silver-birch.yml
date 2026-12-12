@@ -44,6 +44,8 @@ jobs:
             HUGO_CACHEDIR="$PWD/.preview/cache" ./scripts/build.sh --baseURL http://localhost:1314/ --noBuildLock
           python3 scripts/compare-birch.py .preview/2026 .preview/silver-birch
           python3 tests/check_reading.py .preview/2026 .preview/silver-birch
+      - name: Validate performance photograph authoring
+        run: python3 tests/check_photographs.py
       - name: Check interactions and assets
         run: npm --prefix tests/silver-birch test -- --grep-invert @visual
       - name: Capture reference screenshots from the comparison revision

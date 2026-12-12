@@ -1,0 +1,35 @@
+# Authoring photographs
+
+Put the photographs beside the article’s `index.md` in its Hugo page bundle. Use the exact filenames, including case. Put each shortcode on its own line with blank lines around it. In VS Code, type `photofull`, `photopair` or `photoinline` in a Markdown file, choose the snippet and Tab through its fields.
+
+## One photograph at article width
+
+```markdown
+{{< photofull src="stage.jpg" alt="The cast taking a bow beneath blue lights" caption="The final curtain call" >}}
+```
+
+## Two photographs side by side
+
+```markdown
+{{< photopair src1="stage-left.jpg" alt1="The singer at the microphone" caption1="Opening song" src2="stage-right.jpg" alt2="The drummer under amber lights" caption2="The encore" >}}
+```
+
+The photographs stack in the same order on narrow screens. Each has its own alt text, caption and link to the original.
+
+## A compact photograph within the article
+
+```markdown
+{{< photoinline src="programme.jpg" alt="The illustrated programme cover" caption="The programme for the evening" >}}
+```
+
+Use alt text to describe what the photograph shows and a caption to add context. Captions are optional. The HTML version can use the photo’s EXIF description when the caption is omitted. The Markdown export represents the shortcodes as individual Markdown images with any supplied captions underneath.
+
+## Closing gallery for theatre and concert articles
+
+Silver Birch adds a **Photographs** section after the article when bundle images are still available. Images shown with these shortcodes, the existing `fig` shortcode, or ordinary Markdown image syntax pointing to the same bundle image are omitted. A linked filename in the prose can still appear in the gallery. The reserved `featured-card.png` is excluded. If every photograph is already embedded, the section is omitted.
+
+To suppress the automatic gallery, put this in the article’s front matter. Photographs inserted in the prose still appear.
+
+```yaml
+hideImages: true
+```

@@ -1,0 +1,29 @@
+{{- $items := slice -}}
+{{- $fields := slice (slice "src" "alt" "caption") -}}
+{{- if eq .layout "pair" -}}
+  {{- $fields = slice (slice "src1" "alt1" "caption1") (slice "src2" "alt2" "caption2") -}}
+{{- end -}}
+{{- range $fields -}}
+  {{- $src := $.shortcode.Get (index . 0) -}}
+  {{- $photo := $.shortcode.Page.Resources.Get ($src | default "") -}}
+  {{- if and $photo (eq $photo.ResourceType "image") -}}
+    {{- $items = $items | append (dict "photo" $photo "alt" ($.shortcode.Get (index . 1)) "caption" ($.shortcode.Get (index . 2))) -}}
+  {{- else -}}
+    {{- errorf "%s: %s must name an image in the page bundle (got %q)" $.shortcode.Position (index . 0) $src -}}
+  {{- end -}}
+{{- end -}}
+{{- if eq .format "markdown" -}}
+  {{- range $items -}}
+    {{- $alt := .alt | default .caption | default "" -}}
+    {{- $alt = replaceRE `([\\\[\]])` `\$1` $alt -}}
+    {{- $url := .photo.Permalink | replaceRE `\(` "%28" | replaceRE `\)` "%29" -}}
+    {{- printf "\n\n![%s](%s)\n\n" $alt $url | safeHTML -}}
+    {{- with .caption }}{{ printf "%s\n\n" (. | htmlEscape) | safeHTML }}{{ end -}}
+  {{- end -}}
+{{ else }}
+<div class="journal-article-photos journal-article-photos--{{ .layout }}">
+  {{ range $items }}
+    {{ partial "photographs/figure.html" (merge . (dict "width" (cond (eq $.layout "full") 1440 760))) }}
+  {{ end }}
+</div>
+{{- end -}}

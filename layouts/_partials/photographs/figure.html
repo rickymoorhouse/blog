@@ -1,0 +1,18 @@
+{{- $photo := .photo -}}
+{{- $caption := .caption -}}
+{{- if and (not $caption) (reflect.IsImageResourceWithMeta $photo) -}}
+  {{- with $photo.Meta }}{{ with .Exif }}{{ $caption = strings.TrimSpace .ImageDescription }}{{ end }}{{ end -}}
+{{- end -}}
+{{- $alt := .alt | default $caption | default "" -}}
+{{- $label := $alt | default $photo.Name -}}
+{{- $preview := $photo -}}
+{{- $resizable := in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") $photo.MediaType.SubType -}}
+{{- if and $resizable (gt $photo.Width .width) -}}
+  {{- $preview = $photo.Resize (printf "%dx webp q82" .width) -}}
+{{- end -}}
+<figure data-photo-source="{{ $photo.RelPermalink }}">
+  <a class="glightbox" data-gallery="article-photographs" data-title="{{ $caption | default "" }}" aria-label="Open photo: {{ $label }}" href="{{ $photo.RelPermalink }}">
+    <img src="{{ $preview.RelPermalink }}"{{ if $resizable }} width="{{ $preview.Width }}" height="{{ $preview.Height }}"{{ end }} loading="lazy" decoding="async" alt="{{ $alt }}">
+  </a>
+  {{ with $caption }}<figcaption class="journal-photo-caption">{{ . }}</figcaption>{{ end }}
+</figure>

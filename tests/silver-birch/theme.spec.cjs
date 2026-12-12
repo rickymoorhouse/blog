@@ -481,6 +481,37 @@ test('show metadata is not a heading and review structured data parses', async (
   }
 });
 
+test('concert photographs respond to the viewport and open the original in the lightbox', async ({ page }) => {
+  await openPage(page, '/shows/passenger-live-at-hove-park/');
+  await expect(page.locator('.journal-article-header .show-meta')).toContainText('Concert');
+  const gallery = page.getByRole('region', { name: 'Photographs' });
+  const first = gallery.getByRole('link', { name: /^Open photo:/ }).first();
+  const second = gallery.getByRole('link', { name: /^Open photo:/ }).nth(1);
+  await expect(first).toBeVisible();
+  const firstBox = await first.boundingBox();
+  const secondBox = await second.boundingBox();
+  if (page.viewportSize().width <= 600) {
+    expect(secondBox.y).toBeGreaterThan(firstBox.y);
+    expect(secondBox.x).toBeCloseTo(firstBox.x);
+  } else {
+    expect(secondBox.y).toBeCloseTo(firstBox.y);
+    expect(secondBox.x).toBeGreaterThan(firstBox.x);
+  }
+  const original = await first.getAttribute('href');
+  await first.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.glightbox-container .gslide.current img')).toHaveAttribute('src', original);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.glightbox-container')).toHaveCount(0);
+});
+
+test('historical theatre inline photographs are still visible with hideImages set', async ({ page }) => {
+  await openPage(page, '/shows/strictly-come-dancing-live-tour/');
+  await expect(page.locator('.journal-article-header .show-meta')).toContainText('Theatre');
+  await expect(page.locator('.e-content .journal-inline-photo').first()).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Photographs' })).toHaveCount(0);
+});
+
 for (const [name, route] of [
   ['about', '/about/'], ['contact', '/contact/'], ['colophon', '/colophon/'],
   ['blogroll', '/blogroll/'], ['archive', '/archive/'], ['projects', '/projects/'],

@@ -1030,3 +1030,26 @@ article .journal-legacy-meta { font-family:var(--font-sans); font-size:.83em; fo
 .reading-excerpt { margin:.35rem 0 0; }
 .reading-note-link { display:inline-block; margin-top:.35rem; }
 .reading-archive-link { margin:1rem 0 0; }
+
+/* Performance articles and photographs. */
+:root { --journal-rating-gold:#79602e; }
+[data-theme="dark"] { --journal-rating-gold:#d4b574; }
+.shows.single .review-stars { color:var(--journal-rating-gold); }
+.show-meta > .p-item:not(:has(> .p-location)) { display:none; }
+.journal-article-photos {
+  display:grid;
+  gap:1rem;
+  margin-block:1.25rem;
+}
+.journal-article-photos--pair,
+.journal-article-photos--gallery { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.journal-article-photos--inline { max-width:24rem; }
+.journal-article-photos figure { margin:0; min-width:0; }
+.journal-article-photos a { display:block; }
+.journal-article-photos img { display:block; width:100%; height:auto; margin:0; border-radius:2px; }
+.journal-article-photos figcaption { margin-top:.25rem; }
+.journal-closing-photos { margin-block:2rem; }
+@media (max-width:600px) {
+  .journal-article-photos--pair,
+  .journal-article-photos--gallery { grid-template-columns:minmax(0,1fr); }
+}
