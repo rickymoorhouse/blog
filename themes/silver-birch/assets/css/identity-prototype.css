@@ -40,7 +40,7 @@
   padding:1.5rem;
   box-sizing:border-box;
 }
-:root[data-birch-identity="footer"] body > footer :is(a,.copyright) { color:var(--identity-on-green); }
+:root[data-birch-identity="footer"] body > footer :is(a,.copyright,.journal-footer-welcome,.journal-footer-links h2) { color:var(--identity-on-green); }
 @media (max-width:600px) {
   :root[data-birch-identity="footer"] body > footer { margin-left:0; padding:1rem; }
   :root[data-birch-identity="masthead"] .side.journal-masthead { padding-inline:8px; }

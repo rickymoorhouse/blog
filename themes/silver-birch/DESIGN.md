@@ -53,3 +53,10 @@ Run Hugo preview and existing Playwright suite; compare canonical URLs and feeds
 ## Non-goals
 
 Do not restore the old vertical navigation, blue link palette or entire split-column layout. No engagement-driven calls to action, generic stock imagery or unnecessary decorative components. Do not rebuild shared Hugo infrastructure or change production theme selection for a prototype.
+
+## Consolidation decisions
+
+- Signature sits below the welcome paragraph, right-aligned, smaller and in lighter fern green (#397b55; lighter sage in dusk).
+- Featured photographs use consistent 3:2 frames with centred cover crops, including tablet/mobile.
+- Woodland footer headings explicitly use ivory (#f8f6ef) for readability.
+- These refinements require browser verification.

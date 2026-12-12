@@ -222,7 +222,13 @@ test('uses list headings on a historical index and an article heading on the pos
 test('restores the personal welcome and site exploration links', async ({ page }) => {
   await openPage(page, '/');
   await expect(page.locator('main.landing .bio')).toContainText('Enjoy your visit!');
-  await expect(page.getByRole('img', { name: 'Ricky Moorhouse’s handwritten signature' })).toBeVisible();
+  const signature = await page.locator('main.landing .bio').evaluate(el => {
+    const style = getComputedStyle(el, '::after');
+    return { display: style.display, mask: style.maskImage, color: style.backgroundColor };
+  });
+  expect(signature.display).toBe('block');
+  expect(signature.mask).toContain('signature.svg');
+  expect(signature.color).not.toBe('rgba(0, 0, 0, 0)');
   const footer = page.locator('body > footer.journal-site-footer');
   await expect(footer.getByRole('link', { name: 'Blogroll' })).toHaveAttribute('href', '/blogroll/');
   await expect(footer.getByRole('link', { name: 'Reading journal' })).toHaveAttribute('href', '/reading/');
@@ -247,4 +253,27 @@ test('desktop birch uses full-height trunk artwork rather than a mobile twig', a
   expect(artwork.height).toBeGreaterThan(artwork.width * 2);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => getComputedStyle(document.body, '::before').content)).toBe('none');
+});
+
+test('featured images keep a consistent 3:2 frame and footer headings contrast', async ({ page }) => {
+  await openPage(page, '/');
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const frames = await page.locator('.featured-grid .journal-feature-image').evaluateAll(elements => elements.map(el => {
+      const { width, height } = el.getBoundingClientRect();
+      return { width, height };
+    }));
+    expect(frames).toHaveLength(3);
+    for (const frame of frames) {
+      expect(Math.abs(frame.width / frame.height - 1.5)).toBeLessThan(0.02);
+      expect(Math.abs(frame.height - frames[0].height)).toBeLessThan(1);
+    }
+  }
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await openPage(page, '/');
+    for (const heading of await page.locator('body > footer :is(.journal-footer-welcome,.journal-footer-links h2)').all()) {
+      await expect(heading).toHaveCSS('color', 'rgb(248, 246, 239)');
+    }
+  }
 });

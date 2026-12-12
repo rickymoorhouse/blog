@@ -13,7 +13,6 @@
       <meta property="name" content="Ricky Moorhouse">
       Welcome to my collection of things I find interesting - photos, places and technology along my journey. I work with APIs, enjoy spending time with family, walking with the dog and being behind a camera. Enjoy your visit!
     </p>
-    <span class="journal-signature" role="img" aria-label="Ricky Moorhouse’s handwritten signature"></span>
   </section>
   <!-- Featured Posts -->
   {{- $featured := where (where site.RegularPages "Type" "in" site.Params.mainSections) "Params.sticky" "==" true -}}
@@ -34,12 +33,14 @@
           {{ $image := false }}
           {{ with .Params.featured }}{{ $image = $page.Resources.GetMatch . }}{{ end }}
           {{ if not $image }}{{ with .Resources.ByType "image" }}{{ $image = index . 0 }}{{ end }}{{ end }}
+          <div class="journal-feature-image">
           {{ with $image }}
             {{ if in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") .MediaType.SubType }}
-              {{ $thumb := .Fit "800x600 webp q82" }}
+              {{ $thumb := .Fill "900x600 Center webp q82" }}
               <img src="{{ $thumb.RelPermalink }}" alt="" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}"{{ if eq $index 2 }} loading="lazy"{{ end }}>
             {{ else }}<img src="{{ .RelPermalink }}" alt="">{{ end }}
           {{ else }}<div class="journal-feature-placeholder" aria-hidden="true">{{ $page.Type }}</div>{{ end }}
+          </div>
           <div class="journal-feature-copy">
             <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
             <h3>{{ .Title }}</h3>
