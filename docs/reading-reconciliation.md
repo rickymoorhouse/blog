@@ -2,25 +2,25 @@
 
 Audit baseline [7dc3aac](https://github.com/rickymoorhouse/blog/commit/7dc3aac21ac42f176d8fd102dc3295e002a0f951). The sources are the 13 annual Markdown logs (2014–2026, 355 list items including collection headings and nested items), `data/books.json` (340 catalogue rows and 399 year values including repetitions), `data/reading/2023.yaml` (11 rows), and 12 microblog posts. The microblog scan covered reading phrases, book emoji and star glyphs, with a second pass for prose mentions and reading tags. Each selected post describes a finished book. No current-reading claim was found. The post timestamp records when the note was published.
 
-The [catalogue](../data/reading/catalogue.json) has 340 work records. The [history](../data/reading/events.json) has 365 book/year records including unresolved claims. Both files carry source pointers. A pointer such as `2026.md:24` means the original annual file and one-based line. `books.json#338/yearRead/1` means row 338 of the original books array and its first year value, both one-based. `2023.yaml#11` points to the 11th structured row, Intruders. Microblog pointers use repository paths, and the history stores their published permalinks and original timestamp strings.
+The [catalogue](../data/reading/catalogue.json) has 339 work records. The [history](../data/reading/events.json) has 364 book/year records. Both files carry source pointers. A pointer such as `2026.md:24` means the original annual file and one-based line. `books.json#338/yearRead/1` means row 338 of the original books array and its first year value, both one-based. `2023.yaml#11` points to the 11th structured row, Intruders. Microblog pointers use repository paths, and the history stores their published permalinks and original timestamp strings.
 
-Source files remain intact. Case, punctuation and clear same-author title variants are reconciled at work level. Longer source author credits are retained where other sources omit coauthors. Reported ISBNs are bibliographic leads only. A valid checksum cannot establish an edition, and the journal uses no cover images. Collection headings and members both remain represented. The Sam Reilly Collection and the duplicate Last Airship line share the 2016 work record for The Last Airship, with both original positions in its evidence. Alexander Hamilton retains the explicitly unfinished status. Blank bullets are formatting, with no reading claim.
+Source files remain intact. Canonical display titles use title case, with source spelling and styling retained in the original files. Clear title variants are reconciled at work level. Longer source author credits are retained where other sources omit coauthors. Reported ISBNs are bibliographic leads only. A valid checksum cannot establish an edition, and the journal uses no cover images. Collection headings and members both remain represented. The Sam Reilly Collection and the duplicate Last Airship line share the 2016 work record for The Last Airship, with both original positions in its evidence. Alexander Hamilton retains the explicitly unfinished status. Blank bullets are formatting, with no reading claim.
 
-Overlapping evidence for a book in a year is represented once. Repeated source rows and repeated values remain individually traceable. The history marks uncertain counts, and multiple recorded years remain visible without a reread label. A JSON-only year for a work with annual evidence in another year is carried as an unconfirmed record. The Sixth Factor and the shorter Armchair Detective catalogue entry also remain unconfirmed pending identity review. JSON-only rows with no conflicting title/year evidence remain source-attributed history. Catalogue rows without a year supply no event on their own.
+Each work has one reading record per year. Repeated source rows and repeated values are individually traceable on that record. Each recorded year after the first is treated as a reread. Year claims from the legacy JSON are valid even where an annual Markdown list omits them. Catalogue rows without a year supply no event on their own. All works identified in the sources are represented in the canonical catalogue, including the five absent from the legacy JSON.
 
-### Decisions for review
+The original Sixth Factor claims now point to The Sixth Faction. The 2026 history record retains the dated post and both sets of source pointers. The previous archive fragment still resolves to the merged entry. Both reported ISBNs remain leads for edition review.
 
-- Which conflicting year claims are rereads, which belong to a different work, and which are catalogue errors? In particular, check Kings of the Yukon, The Amber Spyglass, Blue Fall, The Cove, Graceless, Ruthless Charity, Timeless and JET.
-- Is The Sixth Factor a separate record or a second spelling of The Sixth Faction? Is The Armchair Detective ISBN for the pilot or a collection?
-- Do the repeated annual lines for The Last Airship, Fatal Intrusion, The Midnight Library and Reykjavík represent multiple readings? The dated microblog links establish one Reykjavík note and one Sixth Faction note.
+### Questions still open
+
+- Is The Armchair Detective ISBN for the pilot or a collection? Both source records are included, with the work relationship open.
 - Which editions were read where the sources disagree or a collection and a volume share an ISBN? Cover enrichment can follow once an edition and reuse rights are documented.
 - Is the asterisk after Wayne Stinnett in the Elusive Charity entry meaningful? It is preserved in the original log, with no status inferred.
 
 ### Maintenance
 
-Use explicit stable IDs for new works and event records. Keep IDs when display titles or credits change. Add distinct event IDs when a reread is independently attested, even within one year. Store the post's published path and timestamp, plus the stated rating if present. The HTML derives commentary from the source post. Leave the legacy Markdown route data in place for published Markdown and RSS compatibility. When using `scripts/add_book.py` to update the older sources, also record the catalogue/event changes and provenance in the same commit. Avoid reordering legacy source arrays or shifting cited lines while these pointers are in use.
+Use explicit stable IDs for new works and event records. Keep IDs when display titles or credits change. Use one event record per work per year and add repeated source evidence to that record. The journal derives the reread label from earlier recorded years. Store the post's published path and timestamp, plus the stated rating if present. The HTML derives commentary from the source post. Leave the legacy Markdown route data in place for published Markdown and RSS compatibility. When using `scripts/add_book.py` to update the older sources, also record the catalogue/event changes and provenance in the same commit. Avoid reordering legacy source arrays or shifting cited lines while these pointers are in use.
 
-## Unresolved history claims
+## Accepted JSON year claims previously held for review
 
 - `blue-fall` — 2022: books.json#149/yearRead/1
 - `graceless-a-tropical-authors-novella` — 2023: books.json#206/yearRead/1
@@ -30,7 +30,6 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `the-amber-spyglass` — 2015: books.json#161/yearRead/1
 - `the-armchair-detective` — 2014: books.json#265/yearRead/1, books.json#265/yearRead/2
 - `the-cove` — 2015: books.json#180/yearRead/1
-- `the-sixth-factor` — 2026: 2026.md:27, books.json#338/yearRead/1
 - `timeless-a-tropical-authors-novella` — 2023: books.json#207/yearRead/1
 
 ## Work identity and editions
@@ -43,7 +42,7 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `a-mischief-of-rats` — Reported ISBN 9781913333209 fails ISBN-13 validation.
 - `a-murder-of-crows` — Reported ISBN 9781913333216 fails ISBN-13 validation.
 - `a-thyme-to-die` — Reported ISBN 9781944747003 fails ISBN-13 validation.
-- `the-armchair-detective-the-pilot` — Could JSON’s shorter title describe the pilot or a collection? Keep both source claims, with the JSON-only match unresolved.
+- `the-armchair-detective-the-pilot` — Could JSON’s shorter title describe the pilot or a collection? Both records are included while the identity is under review.
 - `august-origins` — Reported ISBN 9781947756017 fails ISBN-13 validation.
 - `black-nowhere` — Reported ISBN 9781642100214 fails ISBN-13 validation.
 - `career-of-evil` — Reported ISBN 9780316207101 fails ISBN-13 validation.
@@ -72,7 +71,7 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `insatiable` — Reported ISBN 9780983806217 fails ISBN-13 validation.
 - `interference` — Reported ISBN 9780751551850 fails ISBN-13 validation.
 - `intrusion` — Reported ISBN 9781642100245 fails ISBN-13 validation.
-- `jet` — JSON’s 2016 JET claims overlap the year of the prequel in Markdown. No evidence that the 2016 claims refer to the 2017 series opener.
+- `jet` — The 2016 JSON claims and the separate Markdown prequel entry are retained under their recorded works.
 - `jet` — Reported ISBN 9781500176109 fails ISBN-13 validation.
 - `jinxed` — Reported ISBN 9781957899011 fails ISBN-13 validation.
 - `lake-of-spirits` — Reported ISBN 9780998867933 fails ISBN-13 validation.
@@ -149,7 +148,7 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `the-secret-chapter` — Reported ISBN 9781447242848 fails ISBN-13 validation.
 - `the-shape-of-water` — Reported ISBN 9780141032671 fails ISBN-13 validation.
 - `the-silkworm` — Reported ISBN 9780316206937 fails ISBN-13 validation.
-- `the-sixth-factor` — Annual and JSON claims are distinct from the dated Sixth Faction post. Confirm whether there is a separate work or a duplicate title with a questionable ISBN.
+- `the-sixth-faction` — The merged records report ISBNs 9780008790431 and 9780008848859. The edition read remains unverified.
 - `the-snack-thief` — Reported ISBN 9780141032688 fails ISBN-13 validation.
 - `the-three-musketeers` — Reported ISBN 9780141192459 fails ISBN-13 validation.
 - `the-tombs` — Reported ISBN 9780451417999 fails ISBN-13 validation.
@@ -229,7 +228,7 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `voyage-of-the-damned` — 2025: 2025.md:10, books.json#65/yearRead/1, books.json#65/yearRead/2
 - `way-of-the-sword` — 2014: 2014.md:20, books.json#181/yearRead/1, books.json#181/yearRead/2
 
-## Possible rereads across years
+## Rereads across years
 
 - `all-ahead-full` — 2021, 2024
 - `blue-fall` — 2017, 2022
@@ -285,6 +284,7 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `the-phantom-of-new-york-volume-ii-the-sword-and-the-circus` — The Phantom of New York: Volume II - The Sword and the Circus / A.L. Janney; The Phantom of New York Volume II / A.L. Janney
 - `the-rose-field` — The Rose Field / Phillip Pullman; The Rose Field / Philip Pullman
 - `the-secret-commonwealth` — The Secret Commonweath / Phillip Pullman; The Secret Commonwealth / Phillip Pullman; The Secret Commonwealth / Philip Pullman
+- `the-sixth-faction` — The Sixth Faction / Veronica Roth; The Sixth Factor / Veronica Roth
 - `the-solomon-curse` — The Solomon Curse / Clive Cussler, Russell Blake; The Solomon Curse / Clive Cussler
 - `the-thief` — The Thief / Clive Cussler, Justin Scott; The Thief / Clive Cussler
 - `the-third-temple` — The Third Temple / Christopher Cartwright, Kris Densley; The Third Temple / Christopher Cartwright
@@ -317,7 +317,7 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `the-devil-s-code` — books.json#281
 - `the-immortal-hindus` — books.json#283
 
-## Works absent from the JSON catalogue
+## Works added to the canonical catalogue from other sources
 
 - `intruders` — 2023.yaml#11
 - `jet-betrayal` — 2017.md:8

@@ -549,7 +549,15 @@ test('reading journal links years, original notes, and their accessible ratings'
   await page.getByRole('link', { name: 'Browse the reading journal →' }).click();
   await years.getByRole('link', { name: '2026' }).click();
   await expect(years.getByRole('link', { name: '2026' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('[id="2026-the-sixth-factor"]')).toContainText('Unconfirmed record');
+  await expect(page.getByRole('heading', { name: 'The Sixth Factor', exact: true })).toHaveCount(0);
+  const faction = page.locator('[id="2026-the-sixth-faction"]');
+  await expect(faction.locator('[id="2026-the-sixth-factor"]')).toHaveCount(1);
+  await expect(faction.getByRole('img', { name: '5 out of 5 stars' })).toBeVisible();
+  await expect(page.locator('[id="2026-talon"]')).toContainText('Reread');
+  await expect(page.locator('[id="2026-wool"]')).not.toContainText('Reread');
+  await years.getByRole('link', { name: '2022' }).click();
+  await expect(page.locator('[id="2022-blue-fall"]')).toContainText('Reread');
+  await years.getByRole('link', { name: '2026' }).click();
   await expect(page.locator('[id="2026-the-raven-scholar"]')).toContainText('Antonia Hodgson');
   await expect(page.locator('[id="2026-the-raven-scholar"]').getByRole('img')).toHaveCount(0);
   await expect(page.locator('[id="2026-wool"]')).toContainText('Enjoyed reading this book');

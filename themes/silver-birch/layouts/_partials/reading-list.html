@@ -2,14 +2,16 @@
   {{ range .events }}
     {{ $title := .work.title }}
     <li id="{{ .id }}">
+      {{ if not $.overview }}{{ range .formerIDs }}<span id="{{ . }}"></span>{{ end }}{{ end }}
       {{ if $.overview }}<h3 class="reading-title">{{ $title }}</h3>{{ else }}<h2 class="reading-title">{{ $title }}</h2>{{ end }}
-      {{ if or .work.author .work.series .work.kind .status .posted .rating .collectionTitle }}
+      {{ if or .work.author .work.series .work.kind .status .reread .posted .rating .collectionTitle }}
         <ul class="reading-meta" aria-label="Book details">
           {{ with .work.author }}<li>{{ . }}</li>{{ end }}
           {{ with .work.series }}<li>{{ . }}</li>{{ end }}
           {{ with .collectionTitle }}<li>In {{ . }}</li>{{ end }}
           {{ if eq .work.kind "collection" }}<li>Collection</li>{{ end }}
-          {{ with .status }}<li>{{ index (dict "unfinished" "Unfinished" "unresolved" "Unconfirmed record" "reading" "In progress") . }}</li>{{ end }}
+          {{ if .reread }}<li>Reread</li>{{ end }}
+          {{ with .status }}<li>{{ index (dict "unfinished" "Unfinished" "reading" "In progress") . }}</li>{{ end }}
           {{ if and .posted .note }}
             <li><time datetime="{{ .posted }}">{{ .note.Date.Format "2 Jan 2006" }}</time></li>
           {{ end }}

@@ -7,6 +7,10 @@
     {{- $posts = merge $posts (dict $path .) -}}
   {{- end -}}
 {{- end -}}
+{{- $firstYear := dict -}}
+{{- range hugo.Data.reading.events -}}
+  {{- $firstYear = merge $firstYear (dict .book (math.Min .year (index $firstYear .book | default .year))) -}}
+{{- end -}}
 {{- range $id, $event := hugo.Data.reading.events -}}
   {{- $book := index hugo.Data.reading.catalogue $event.book -}}
   {{- if not $book -}}{{- errorf "Reading event %s references missing book %s" $id $event.book -}}{{- end -}}
@@ -29,6 +33,6 @@
       {{- end -}}
     {{- end -}}
   {{- end -}}
-  {{- $events = $events | append (merge $event (dict "id" $id "work" $book "collectionTitle" $collection "note" $note "excerpt" $excerpt "sortDate" ($event.posted | default (printf "%v" $event.year)))) -}}
+  {{- $events = $events | append (merge $event (dict "id" $id "reread" (gt $event.year (index $firstYear $event.book)) "work" $book "collectionTitle" $collection "note" $note "excerpt" $excerpt "sortDate" ($event.posted | default (printf "%v" $event.year)))) -}}
 {{- end -}}
 {{- return (sort $events "sortDate" "desc") -}}

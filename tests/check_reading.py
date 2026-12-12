@@ -100,7 +100,6 @@ class ReadingTests(unittest.TestCase):
     def test_repeated_evidence_and_distinct_occurrences(self):
         midnight = [item for item in EVENTS.values() if item["book"] == "the-midnight-library"]
         self.assertEqual(len(midnight), 1)
-        self.assertTrue(midnight[0]["occurrencesUncertain"])
         self.assertEqual(len(midnight[0]["sources"]), 6)
         hard_kill = [item for item in EVENTS.values() if item["book"] == "hard-kill"]
         self.assertEqual({item["year"] for item in hard_kill}, {2020, 2022})
@@ -108,9 +107,23 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual(EVENTS["2016-the-last-airship"]["collection"], "the-sam-reilly-collection")
         self.assertEqual(EVENTS["2020-alexander-hamilton"]["status"], "unfinished")
         self.assertIn("2023-intruders", EVENTS)
-        self.assertEqual(EVENTS["2022-blue-fall"]["status"], "unresolved")
-        self.assertEqual(EVENTS["2026-the-sixth-factor"]["status"], "unresolved")
-        self.assertEqual(EVENTS["2026-the-sixth-faction"]["rating"], 5)
+        self.assertIn("books.json#149/yearRead/1", EVENTS["2022-blue-fall"]["sources"])
+        self.assertNotIn("the-sixth-factor", CATALOGUE)
+        self.assertNotIn("2026-the-sixth-factor", EVENTS)
+        faction = EVENTS["2026-the-sixth-faction"]
+        self.assertEqual(faction["rating"], 5)
+        self.assertIn("books.json#338/yearRead/1", faction["sources"])
+        self.assertIn("2026-the-sixth-factor", faction["formerIDs"])
+        self.assertEqual(CATALOGUE["everyone-on-this-train-is-a-suspect"]["title"],
+                         "Everyone on This Train Is a Suspect")
+        self.assertIn("the-armchair-detective-the-pilot", CATALOGUE)
+
+    def test_at_most_one_read_per_work_and_year(self):
+        keys = [(event["book"], event["year"]) for event in EVENTS.values()]
+        self.assertEqual(len(keys), len(set(keys)))
+        for event in EVENTS.values():
+            self.assertNotIn("occurrencesUncertain", event)
+            self.assertNotEqual(event.get("status"), "unresolved")
         self.assertEqual(len(CATALOGUE["the-chase"]["reportedISBNs"]), 2)
 
     def test_book_ids_and_metadata(self):
