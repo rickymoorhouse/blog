@@ -69,7 +69,7 @@ jobs:
           path: public
 
       - name: Deploy to Bunny
-        uses: R-J-dev/bunny-deploy@v2.0.6
+        uses: R-J-dev/bunny-deploy@v3.0.0
         with:
           access-key: ${{ secrets.STORAGE_KEY }}
           directory-to-upload: "./public"
