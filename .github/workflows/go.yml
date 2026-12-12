@@ -14,14 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 1
 
       - name: Install tools via mise
-        uses: jdx/mise-action@main
-        with:
-          args: install
+        uses: jdx/mise-action@v5.6.0
 
       - name: Install Pagefind
         env:
@@ -51,7 +49,7 @@ jobs:
         run: .githooks/pre-commit
 
       - name: Archive production artifacts
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: blog-content
           path: public
@@ -65,7 +63,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - name: Download validated site
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8.0.2
         with:
           name: blog-content
           path: public
