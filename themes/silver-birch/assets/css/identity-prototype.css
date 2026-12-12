@@ -34,10 +34,11 @@
 :root:is([data-birch-identity="masthead"],[data-birch-identity="navigation"]) .side.journal-masthead :is(#theme-toggle,.journal-mobile-menu summary,button.pf-trigger-btn):hover { background:#ffffff20; color:var(--identity-on-green); }
 :root:is([data-birch-identity="masthead"],[data-birch-identity="navigation"]) .side.journal-masthead :is(a,button,summary):focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 :root[data-birch-identity="footer"] body > footer {
-  margin-left:60px;
+  margin-left:var(--journal-trunk-edge);
+  margin-right:0;
   background:var(--identity-green);
   color:var(--identity-on-green);
-  padding:1.5rem;
+  padding:1.5rem var(--journal-right) 1.5rem max(1.5rem,calc(var(--journal-left) - var(--journal-trunk-edge)));
   box-sizing:border-box;
 }
 :root[data-birch-identity="footer"] body > footer :is(a,.copyright,.journal-footer-welcome,.journal-footer-links h2) { color:var(--identity-on-green); }

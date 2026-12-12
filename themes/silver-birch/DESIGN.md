@@ -68,3 +68,7 @@ Decouple homepage curation from individual content files. Consider an ordered li
 ## Editorial consistency pass — first implementation
 
 Reading microblog entries now share detection logic with the Reading filter and receive a quiet book-icon label, with the original prose, links and ratings intact. Optional page-local cover resources are supported; no automatic remote cover fetching or guessed ISBN matches. Photos, flights and talks receive quiet contextual labels instead of category pills. Existing show/project layouts and content are retained. Article section headings use the chosen green; linked articles use the label “From elsewhere”. Colophon palette updated. Verify actual output, especially historical entries, in browser; seasonal desktop artwork remains the restored ink trunk, with seasonal twigs on mobile. Full seasonal ink trunk variants remain future artwork work.
+
+## Article landing refinement
+
+Reduce article title and section-heading scale, tighten title line height and balance wrapped titles. Footer background starts at a responsive approximation of the ink trunk's right contour, using the same artwork width as the desktop background rather than a fixed 60px margin. Footer content aligns to the journal column independently of its background; mobile remains full width. Verify the contour visually at multiple viewport sizes.

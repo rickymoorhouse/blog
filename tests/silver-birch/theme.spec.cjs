@@ -233,7 +233,13 @@ test('restores the personal welcome and site exploration links', async ({ page }
   await expect(footer.getByRole('link', { name: 'Blogroll' })).toHaveAttribute('href', '/blogroll/');
   await expect(footer.getByRole('link', { name: 'Reading journal' })).toHaveAttribute('href', '/reading/');
   await page.setViewportSize({ width: 1024, height: 900 });
-  await expect(footer).toHaveCSS('margin-left', '60px');
+  const edge = await footer.evaluate(el => {
+    const root = getComputedStyle(document.documentElement);
+    const gutter = parseFloat(getComputedStyle(document.body, '::before').width);
+    const expected = .225 * Math.max(1.55 * gutter, innerHeight * 693 / 2160);
+    return { actual: parseFloat(getComputedStyle(el).marginLeft), expected };
+  });
+  expect(Math.abs(edge.actual - edge.expected)).toBeLessThan(1);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(footer).toHaveCSS('margin-left', '0px');
 });
@@ -286,4 +292,22 @@ test('reading notes retain original prose and use the journal reading treatment'
   await expect(note.locator('.journal-entry-kicker')).toHaveText('Reading');
   await expect(note.getByRole('link', { name: 'Sunrise on the Reaping' })).toBeVisible();
   await expect(note).toContainText('★★★★★');
+});
+
+test('article heading scale and footer alignment remain restrained', async ({ page }) => {
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openPage(page, '/blog/2026/gitops-deployment-of-api-connect/');
+    const title = page.locator('.journal-article-header h1');
+    const sizes = await title.evaluate(el => ({ heading: parseFloat(getComputedStyle(el).fontSize), rem: parseFloat(getComputedStyle(document.documentElement).fontSize) }));
+    expect(sizes.heading / sizes.rem).toBeLessThanOrEqual(2.16);
+    const footer = page.locator('body > footer.journal-site-footer');
+    const alignment = await footer.evaluate(el => {
+      const heading = el.querySelector('.journal-footer-welcome').getBoundingClientRect();
+      const firstSection = el.querySelector('.journal-footer-links section').getBoundingClientRect();
+      return { heading: heading.x, section: firstSection.x, edge: el.getBoundingClientRect().x };
+    });
+    expect(Math.abs(alignment.heading - alignment.section)).toBeLessThan(1);
+    expect(alignment.heading - alignment.edge).toBeGreaterThan(10);
+  }
 });
