@@ -1,0 +1,6 @@
+{{- if in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") .MediaType.SubType -}}
+  {{- $thumb := .Fit "256x256 webp q78" -}}
+  <img class="journal-entry-thumb" src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="" loading="lazy" decoding="async">
+{{- else -}}
+  <img class="journal-entry-thumb" src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async">
+{{- end -}}

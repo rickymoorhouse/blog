@@ -1,6 +1,6 @@
 {{- $symbols := slice -}}
 {{- range hugo.Data.silverBirch.icons -}}
-  {{- $symbols = $symbols | append (printf "<symbol id=%q viewBox=\"0 0 24 24\">%s</symbol>" .name .svg) -}}
+  {{- $symbols = $symbols | append (printf `<symbol id="%s" viewBox="0 0 24 24">%s</symbol>` .name .svg) -}}
 {{- end -}}
-{{- $svg := printf "<svg xmlns=\"http://www.w3.org/2000/svg\">%s</svg>" (delimit $symbols "") -}}
-{{- return (resources.FromString "images/journal-icons.svg" $svg | fingerprint) -}}
+{{- $sprite := printf `<svg xmlns="http://www.w3.org/2000/svg">%s</svg>` (delimit $symbols "") -}}
+{{- return (resources.FromString "images/journal-icons.svg" $sprite | fingerprint) -}}
