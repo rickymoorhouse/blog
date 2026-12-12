@@ -311,3 +311,9 @@ test('article heading scale and footer alignment remain restrained', async ({ pa
     expect(alignment.heading - alignment.edge).toBeGreaterThan(10);
   }
 });
+
+test('woodland identity is permanent and does not depend on prototype parameters', async ({ page }) => {
+  await openPage(page, '/?birch-identity=baseline&birch-green=forest');
+  await expect(page.locator('body > footer.journal-site-footer')).toHaveCSS('background-color', 'rgb(36, 84, 62)');
+  expect(await page.evaluate(() => document.documentElement.hasAttribute('data-birch-identity'))).toBe(false);
+});

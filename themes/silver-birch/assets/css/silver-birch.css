@@ -6,9 +6,11 @@
   --text-primary:#293229;
   --text-secondary:#4e594d;
   --text-muted:#566250;
-  --link-color:#405c37;
-  --colour-primary:#526b47;
-  --colour-primary-bright:#405c37;
+  --woodland-green:#24543e;
+  --woodland-ivory:#f8f6ef;
+  --link-color:var(--woodland-green);
+  --colour-primary:var(--woodland-green);
+  --colour-primary-bright:var(--woodland-green);
   --font-heading:var(--font-transitional);
   --colour-side-text:var(--text-primary);
   --journal-line:#d3d4c8;
@@ -32,7 +34,7 @@
   --journal-category-surface:#333e30;
   --journal-category-line:#56654f;
 }
-body[class] { --colour-primary: #526b47; }
+body[class] { --colour-primary:var(--woodland-green); }
 
 /* Shared page frame and responsive gutters. */
 :root {
@@ -887,4 +889,20 @@ main.unified-feed .post-list > li > .journal-flight-note { grid-column:2; grid-r
 main .post-list .post-date .item-tag.category {
   display:inline-block; padding:0; border:0; background:transparent; color:var(--text-muted); margin-top:.25rem;
 }
-:root[data-birch-identity] main.single article.h-entry > .e-content > :is(h2,h3) { color:var(--link-color); }
+main.single article.h-entry > .e-content > :is(h2,h3) { color:var(--link-color); }
+
+/* Permanent woodland identity, selected during the design review. */
+main h1,main h2,main h3,main .featured-card h3,.side #sitetitle a { color:var(--link-color); }
+.side.journal-masthead { border-bottom-color:var(--link-color); }
+body > footer.journal-site-footer {
+  margin-left:var(--journal-trunk-edge);
+  margin-right:0;
+  background:var(--woodland-green);
+  color:var(--woodland-ivory);
+  padding:1.5rem var(--journal-right) 1.5rem max(1.5rem,calc(var(--journal-left) - var(--journal-trunk-edge)));
+  box-sizing:border-box;
+}
+body > footer.journal-site-footer :is(a,.copyright,.journal-footer-welcome,.journal-footer-links h2) { color:var(--woodland-ivory); }
+@media (max-width:600px) {
+  body > footer.journal-site-footer { margin-left:0; padding:1rem; }
+}

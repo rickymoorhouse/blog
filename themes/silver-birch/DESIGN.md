@@ -1,6 +1,6 @@
 # Silver Birch: design brief and finalisation plan
 
-Status: agreed direction, 12 December 2026. Baseline: feature/silver-birch-theme at 8a623a4. Prototypes are exploratory, not release decisions.
+Status: agreed direction, 12 December 2026. Baseline: feature/silver-birch-theme at 8a623a4. Woodland Green is the permanent design identity; production release remains subject to validation.
 
 ## Intent
 
@@ -27,7 +27,7 @@ Gaps: homepage hero has no visible introduction; signature.svg exists but is not
 ## Plan
 
 ### Pass 1 — visual identity (SB-01, SB-02, SB-09, SB-19, SB-20)
-Capture baseline; compare A: green masthead, B: green navigation, C: green typography and footer. Compare both original forest and proposed woodland green. Decision (12 December): woodland green and C (green typography and footer) preferred. The filled header/navigation treatments compete with the tree; keep the paper masthead. Extend the site footer to a 60px left margin on desktop/tablet rather than the journal gutter, with no margin on mobile where the trunk is absent. A header behind the tree is a possible future experiment, not planned now. Verify homepage and article in daylight/dusk, desktop/mobile/tablet before release.
+Capture baseline; compare A: green masthead, B: green navigation, C: green typography and footer. Compare both original forest and proposed woodland green. Decision (12 December): woodland green and C (green typography and footer) preferred. The filled header/navigation treatments compete with the tree; keep the paper masthead. Align the site footer background with the responsive trunk contour, with no margin on mobile where the trunk is absent. A header behind the tree is a possible future experiment, not planned now. Verify homepage and article in daylight/dusk, desktop/mobile/tablet before release.
 
 ### Pass 2 — personal homepage (SB-03–05, SB-07)
 Implemented on personality branch (12 December): author-supplied welcome, original signature as a green mask, open editorial featured entries with fitted photographs, optional featuredOrder and all three visible at every width. Browser review pending. Preserve mixed topics and recent stream.
@@ -72,3 +72,9 @@ Reading microblog entries now share detection logic with the Reading filter and 
 ## Article landing refinement
 
 Reduce article title and section-heading scale, tighten title line height and balance wrapped titles. Footer background starts at a responsive approximation of the ink trunk's right contour, using the same artwork width as the desktop background rather than a fixed 60px margin. Footer content aligns to the journal column independently of its background; mobile remains full width. Verify the contour visually at multiple viewport sizes.
+
+## Architecture and branch consolidation
+
+Woodland Green is permanent in the main Silver Birch stylesheet. Retire the experimental colour stylesheet and URL switches; retain light/dark/system appearance. Consolidate personality work into feature/silver-birch-theme (the existing CI branch). Keep the personality ref temporarily as a recovery pointer, not an active development branch. No production merge yet.
+
+Next milestone: make Silver Birch own its presentation independently of the base theme. Move content interfaces (feeds, Markdown, search, LLM discovery) and genuinely shared site helpers to site-level layouts as appropriate. First migrate effective templates and assets without changing output; validate routes, feeds, structured data and visual behaviour before removing legacy inheritance. Preserve 2026 as a historical release when Silver Birch ships.
