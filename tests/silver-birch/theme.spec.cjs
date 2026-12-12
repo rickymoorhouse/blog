@@ -231,3 +231,20 @@ test('restores the personal welcome and site exploration links', async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(footer).toHaveCSS('margin-left', '0px');
 });
+
+test('desktop birch uses full-height trunk artwork rather than a mobile twig', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openPage(page, '/');
+  const artwork = await page.evaluate(async () => {
+    const style = getComputedStyle(document.body, '::before');
+    const url = style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
+    if (!url) throw new Error('Desktop birch background missing');
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return { width: img.naturalWidth, height: img.naturalHeight };
+  });
+  expect(artwork.height).toBeGreaterThan(artwork.width * 2);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => getComputedStyle(document.body, '::before').content)).toBe('none');
+});
