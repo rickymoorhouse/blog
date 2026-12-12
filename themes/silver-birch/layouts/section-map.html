@@ -26,33 +26,71 @@
       }
     }
     </script>
-<section class="site journal-map-page journal-section-map" aria-label="{{ .Title }} map">
-  <div class="site-content" id="map"></div>
-  <div class="map-page-content" id="summary">
-    {{ with .Summary }}
-      <h1 class="journal-visually-hidden">{{ $.Title }}</h1>
-      {{ . }}
-    {{ else }}
-      <h1>{{ .Title }}</h1>
-    {{ end }}
-  </div>
-</section>
+{{ $itinerary := .Content }}
+{{ $story := "" }}
+{{ if in .RawContent "<!--more-->" }}
+  {{ $itinerary = .Summary }}
+  {{ $story = .ContentWithoutSummary }}
+{{ end }}
+{{/* The historical itineraries begin with a copy of the page title. Keep its anchor. */}}
+{{ $heading := findRESubmatch `^\s*<h[1-6](?: id="([^"]+)")?>([^<]+)</h[1-6]>` $itinerary 1 }}
+{{ $titleAnchor := "section-map-title" }}
+{{ with $heading }}
+  {{ if eq (htmlUnescape (index . 0 2)) $.Title }}
+    {{ $itinerary = strings.TrimPrefix (index . 0 0) $itinerary }}
+    {{ $titleAnchor = index . 0 1 | default $titleAnchor }}
+  {{ end }}
+{{ end }}
 <main id="main-content" tabindex="-1" class="blog single" data-pagefind-body>
-  <article class="h-entry">
-    <div class="text-left e-content">
-      {{ .ContentWithoutSummary }}
+  <section class="site journal-map-page journal-section-map" aria-labelledby="{{ $titleAnchor }}">
+    <h1 id="{{ $titleAnchor }}">{{ .Title }}</h1>
+    <div class="journal-section-map-layout">
+      <div class="site-content" id="map"></div>
+      {{ with $itinerary }}
+        <section class="journal-itinerary" id="summary" aria-labelledby="itinerary-title">
+          <h2 id="itinerary-title">Itinerary</h2>
+          {{ partial "photograph-rows.html" . }}
+        </section>
+      {{ end }}
     </div>
-  </article>
+  </section>
+  {{ with $story }}
+    <article class="h-entry journal-section-story">
+      <div class="text-left e-content">{{ partial "photograph-rows.html" . }}</div>
+    </article>
+  {{ end }}
 </main>
 {{ partial "journal-map-script.html" . }}
 <script>
 
 const sectionPoints = {{ .Params.geojson }};
 const sectionLines = {{ .Params.geojsonLines }};
-var map = createJournalMap({
+const bounds = new mapboxgl.LngLatBounds();
+let hasBounds = false;
+function extendBounds(coordinates) {
+  if (!Array.isArray(coordinates)) return;
+  if (Number.isFinite(coordinates[0]) && Number.isFinite(coordinates[1])) {
+    bounds.extend(coordinates.slice(0, 2));
+    hasBounds = true;
+  } else {
+    coordinates.forEach(extendBounds);
+  }
+}
+for (const collection of [sectionPoints, sectionLines]) {
+  for (const feature of collection?.features ?? []) {
+    extendBounds(feature.geometry?.coordinates);
+  }
+}
+
+const fitBoundsOptions = { padding: 36, maxZoom: 13, animate: false };
+const map = createJournalMap(hasBounds ? { bounds, fitBoundsOptions } : {
   center: [{{ .Params.lng }}, {{ .Params.lat }}],
   zoom: {{ .Params.zoom }}
-});
+}, { useCSSHeight: true });
+
+if (hasBounds) {
+  map.on('resize', () => map.fitBounds(bounds, fitBoundsOptions));
+}
 
 map.scrollZoom.disable();
 map.on('style.load', () => {

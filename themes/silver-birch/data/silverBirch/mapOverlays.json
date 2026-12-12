@@ -11,8 +11,8 @@
   },
   "places": {
     "label": "Visited places",
-    "light": "#a48142",
-    "dark": "#dfbc75"
+    "light": "#967132",
+    "dark": "#D4B579"
   },
   "markerOutline": {
     "label": "Marker outline",

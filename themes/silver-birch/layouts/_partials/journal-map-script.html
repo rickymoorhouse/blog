@@ -1,5 +1,5 @@
 <script>
-function createJournalMap(options) {
+function createJournalMap(options, { useCSSHeight = false } = {}) {
   const container = document.getElementById('map');
   const root = document.documentElement;
   const lightStyle = {{ site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }};
@@ -11,19 +11,20 @@ function createJournalMap(options) {
     container.style.height = Math.max(360, window.innerHeight - top - 24) + 'px';
   }
 
-  sizeMap();
+  if (!useCSSHeight) sizeMap();
   mapboxgl.accessToken = {{ .Site.Params.mapboxAccessToken }};
   let style = selectedStyle();
   const map = new mapboxgl.Map({ container, style, ...options });
 
   function resize() {
-    sizeMap();
+    if (!useCSSHeight) sizeMap();
     map.resize();
   }
 
   window.addEventListener('resize', resize);
   const masthead = document.querySelector('.journal-masthead');
-  if (window.ResizeObserver && masthead) new ResizeObserver(resize).observe(masthead);
+  const resizeTarget = useCSSHeight ? container : masthead;
+  if (window.ResizeObserver && resizeTarget) new ResizeObserver(resize).observe(resizeTarget);
 
   new MutationObserver(() => {
     const newStyle = selectedStyle();

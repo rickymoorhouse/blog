@@ -74,7 +74,7 @@
     </script>
     {{ end }}
     {{ $content := .Content }}
-    <div class="text-left e-content">{{ $content }}</div>
+    <div class="text-left e-content">{{ partial "photograph-rows.html" $content }}</div>
     {{ partial "closing-photographs.html" (dict "page" . "content" $content) }}
     {{ partial "markdown-links.html" . }}
     <a href="{{ .Site.BaseURL }}" rel="author" class="p-author h-card" hidden>{{ .Site.Params.author }}</a>

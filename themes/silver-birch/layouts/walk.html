@@ -5,10 +5,11 @@
     {{ partial "item-header" (dict "page" . "mode" "single") }}
     {{ partial "map" . }}
       <!-- site-content -->
-    <div class="text-left e-content">{{ .Content }}</div>
-    {{ if .Params.hideImages }}<!-- no images -->
-    {{ else }}
-    {{ partial "images" . }}
+    <div class="text-left e-content">{{ partial "photograph-rows.html" .Content }}</div>
+    {{ if not .Params.hideImages }}
+      {{ range partial "remaining-photographs.html" (dict "page" . "content" .Content) }}
+        {{ partial "photo.html" . }}
+      {{ end }}
     {{ end }}
     {{ partial "item-footer" . }}
     {{ partial "markdown-links.html" . }}

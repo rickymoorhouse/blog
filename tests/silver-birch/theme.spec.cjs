@@ -215,7 +215,7 @@ test('embeds the optimized API error demo as a controlled video', async ({ page,
   expect((await request.get(await source.getAttribute('src'))).ok()).toBeTruthy();
 });
 
-test('renders travel and section maps with their controls and overlays', async ({ page }) => {
+test('renders travel and section maps with their controls and overlays', async ({ page, isMobile }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await openPage(page, '/travel/');
   await expect(page.getByRole('checkbox', { name: 'Flights' })).toBeVisible();
@@ -225,13 +225,56 @@ test('renders travel and section maps with their controls and overlays', async (
   await openPage(page, sectionMap);
   await expect(page.locator('.journal-section-map')).toBeVisible();
   const map = page.locator('#map');
-  await expect(map).toHaveAttribute('data-point-color', '#a48142');
+  await expect(map).toHaveAttribute('data-point-color', '#967132');
+  await expect(map).toHaveAttribute('data-fitted-points', /^[1-9]\d*$/);
+  const heading = page.getByRole('heading', { level: 1, name: 'France 2024' });
+  const itinerary = page.getByRole('region', { name: 'Itinerary' });
+  await expect(itinerary.getByRole('link', { name: 'Cherbourg' })).toBeVisible();
+  const [titleBox, mapBox, itineraryBox] = await Promise.all(
+    [heading, map, itinerary].map(element => element.boundingBox())
+  );
+  expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(mapBox.y);
+  if (isMobile) {
+    expect(itineraryBox.y).toBeGreaterThanOrEqual(mapBox.y + mapBox.height);
+  } else {
+    expect(itineraryBox.x).toBeGreaterThanOrEqual(mapBox.x + mapBox.width);
+    expect(mapBox.width / itineraryBox.width).toBeCloseTo(2);
+  }
   await page.getByRole('button', { name: 'Appearance: System' }).click();
   await page.getByRole('group', { name: 'Appearance' }).getByRole('button', { name: 'Dark' }).click();
-  await expect(map).toHaveAttribute('data-point-color', '#dfbc75');
+  await expect(map).toHaveAttribute('data-point-color', '#D4B579');
 
   await openPage(page, '/blog/2026/netherlands/');
   await expect(page.locator('#map')).toHaveAttribute('data-line-color', '#b3c99a');
+});
+
+test('justifies a historical run of mixed orientations and keeps its lightbox order', async ({ page, isMobile }) => {
+  await openPage(page, '/blog/2026/netherlands/');
+  const rows = page.locator('.journal-section-story .journal-article-photos--row');
+  const sizes = await rows.evaluateAll(items => items.map(item => item.children.length));
+  expect(sizes).toContain(4);
+  expect(sizes.every(size => size >= 2 && size <= 4)).toBeTruthy();
+  const row = rows.filter({ has: page.locator('a[href$="/IMG_2043.jpeg"]') });
+  const images = row.locator('img');
+  await images.first().scrollIntoViewIfNeeded();
+  const [landscape, portrait] = await images.evaluateAll(items => items.slice(1, 3).map(image => {
+    const { y, width, height } = image.getBoundingClientRect();
+    return { y, width, height, ratio: Number(image.getAttribute('width')) / Number(image.getAttribute('height')) };
+  }));
+  expect(landscape.ratio).toBeGreaterThan(1);
+  expect(portrait.ratio).toBeLessThan(1);
+  expect(landscape.width / landscape.height).toBeCloseTo(landscape.ratio);
+  expect(portrait.width / portrait.height).toBeCloseTo(portrait.ratio);
+  if (isMobile) {
+    expect(portrait.y).toBeGreaterThan(landscape.y);
+  } else {
+    expect(Math.abs(portrait.height - landscape.height)).toBeLessThan(1);
+    expect(portrait.y).toBe(landscape.y);
+  }
+  await row.locator('a').nth(1).click();
+  await expect(page.locator('.gslide.current img')).toHaveAttribute('src', /IMG_2043\.jpeg$/);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.gslide.current img')).toHaveAttribute('src', /IMG_2054\.jpeg$/);
 });
 
 test('loads projects and shows listings', async ({ page }) => {
@@ -272,12 +315,15 @@ test('persists explicit theme choices and resumes following the system', async (
   await openPage(page, walk);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('#map polyline')).toHaveAttribute('stroke', '#b3c99a');
+  await expect(page.locator('#map')).toHaveAttribute('data-point-color', '#D4B579');
+  await expect(page.locator('.journal-metadata')).toContainText('6.95 km');
   await expect(page.locator('#map')).toHaveAttribute('data-fitted-points', /^[1-9]\d+$/);
   await expect(page.locator('#map')).toHaveAttribute('data-route-padding', '24');
   await expect(trigger).toHaveAccessibleName('Appearance: Dark');
   await trigger.click();
   await picker.getByRole('button', { name: 'Light' }).click();
   await expect(page.locator('#map polyline')).toHaveAttribute('stroke', '#526b47');
+  await expect(page.locator('#map')).toHaveAttribute('data-point-color', '#967132');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });

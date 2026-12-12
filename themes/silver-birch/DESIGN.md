@@ -96,3 +96,13 @@ About, Contact and Colophon reviewed positively in daylight and dusk. Use the sh
 Keep the Photos heading above the masonry columns. Use 2px corners and captions below the images, with quiet serif titles and muted dates and camera settings. Show a small gallery icon and photograph count beside the date for multi-image entries. Single-photo entries open directly in the original-image lightbox. Use bottom padding on masonry items to keep the vertical gutter from carrying into the next column in WebKit. Preserve photographic proportions, top alignment and compact gutters. Keep captions and gallery indicators below the images. Tape and decorative mounting corners are deferred.
 
 Use serif for prose, headings and photographic titles. Use system sans-serif for dates, metadata (including EXIF), interface labels and the masthead tagline. Use tabular numerals for dates, counts and camera settings. Reserve monospace for code and technical identifiers.
+
+### Travel and walking
+
+Place the trip title above the map and itinerary. On desktop, give the map roughly two thirds of the available width. On mobile, place the itinerary below the map. Preserve the itinerary’s chronological order and destination links. Fit the map to the trip’s route and place data at the displayed size.
+
+Use ochre `#967132` in daylight and `#D4B579` at dusk for visited places, itinerary markers and walking endpoints. Keep route lines woodland green. Show the walk distance as a value and unit in the metadata and keep the map at article width.
+
+### Photographs in articles
+
+Give consecutive automatic photographs up to four places in a justified row. Keep captions below each photograph, retain the original proportions, and stack rows of three or four in reading order on mobile. Explicit sizing, alignment, pairs and full-width images interrupt automatic grouping. The `photorow` shortcode sets a row explicitly. Closing galleries omit photographs already embedded in the article.

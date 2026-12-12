@@ -25,5 +25,14 @@
       "$0"
     ],
     "description": "Compact photograph within an article"
+  },
+  "photorow": {
+    "scope": "markdown",
+    "prefix": "photorow",
+    "body": [
+      "{{< photorow src1=\"${1:landscape.jpg}\" alt1=\"${2:Describe the first photograph}\" caption1=\"${3:First caption}\" src2=\"${4:portrait.jpg}\" alt2=\"${5:Describe the second photograph}\" caption2=\"${6:Second caption}\" >}}",
+      "$0"
+    ],
+    "description": "Justified row of two to four photographs"
   }
 }

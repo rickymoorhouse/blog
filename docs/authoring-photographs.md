@@ -1,6 +1,6 @@
 # Authoring photographs
 
-Put the photographs beside the article’s `index.md` in its Hugo page bundle. Use the exact filenames, including case. Put each shortcode on its own line with blank lines around it. In VS Code, type `photofull`, `photopair` or `photoinline` in a Markdown file, choose the snippet and Tab through its fields.
+Put the photographs beside the article’s `index.md` in its Hugo page bundle. Use the exact filenames, including case. Put each shortcode on its own line with blank lines around it. In VS Code, type `photofull`, `photopair`, `photorow` or `photoinline` in a Markdown file, choose the snippet and Tab through its fields.
 
 ## One photograph at article width
 
@@ -15,6 +15,21 @@ Put the photographs beside the article’s `index.md` in its Hugo page bundle. U
 ```
 
 The photographs stack in the same order on narrow screens. Each has its own alt text, caption and link to the original.
+
+## Justified rows of photographs
+
+Silver Birch groups adjacent `fig` shortcodes in rows of up to four. Text, headings and explicitly laid-out photographs break a run. Photographs share a display height while keeping their proportions and stack in order on narrow screens when a row contains three or four photographs.
+
+```markdown
+{{< fig "landscape.jpg" >}}
+{{< fig "portrait.jpg" >}}
+```
+
+Use `photorow` to set the grouping explicitly. Supply `src1` and `src2`, then add `src3` and `src4` as needed. Each photograph accepts a matching `altN` and `captionN`.
+
+```markdown
+{{< photorow src1="landscape.jpg" alt1="A path through open fields" src2="portrait.jpg" alt2="A gate beneath a beech tree" caption2="The entrance to the wood" >}}
+```
 
 ## A compact photograph within the article
 

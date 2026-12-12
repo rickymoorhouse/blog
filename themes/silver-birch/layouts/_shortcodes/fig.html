@@ -1,3 +1,20 @@
-{{ with $.Page.Resources.GetMatch (.Get 0)}}
-    {{ partial "photo.html" . }}
-{{ end }}
+{{- $src := "" -}}
+{{- $options := dict -}}
+{{- if .IsNamedParams -}}
+  {{- $src = .Get "src" -}}
+  {{- $options = .Params -}}
+{{- else -}}
+  {{- $src = .Get 0 -}}
+{{- end -}}
+{{- if $src -}}
+  {{- with .Page.Resources.GetMatch $src -}}
+    {{- $width := string ($options.width | default "") -}}
+    {{- if findRE `^\d+(\.\d+)?$` $width }}{{ $width = printf "%spx" $width }}{{ end -}}
+    {{- $align := $options.align | default "" -}}
+    {{- $full := eq (lower (string ($options.full | default false))) "true" -}}
+    {{- $eligible := and (not (or $options.width $options.height $align $full)) (reflect.IsImageResourceWithMeta .) (or $.IsNamedParams (eq (len $.Params) 1)) -}}
+    <div class="journal-inline-photo{{ if $full }} journal-inline-photo--full{{ end }}{{ if in (slice "left" "right" "center") $align }} journal-inline-photo--{{ $align }}{{ end }}"{{ if $eligible }} data-photo-row-item{{ end }}{{ if $eligible }} style="--photo-ratio:{{ div (float .Width) .Height }}"{{ else if findRE `^\d+(\.\d+)?(px|%|em|rem|vw)$` $width }} style="width:{{ $width | safeCSS }}"{{ end }}>
+      {{ partial "photographs/figure.html" (dict "photo" . "alt" $options.alt "caption" $options.caption "width" (cond $full 1440 760) "maxHeight" $options.height) }}
+    </div>
+  {{- end -}}
+{{- end -}}

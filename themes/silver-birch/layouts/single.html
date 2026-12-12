@@ -33,16 +33,14 @@
     {{ if .Params.zoom }}
     {{ partial "map" . }}
     {{ end }}
-    <div class="text-left e-content">{{ .Content }}</div>
+    <div class="text-left e-content">{{ partial "photograph-rows.html" .Content }}</div>
 
-    {{ if .Params.hideImages }}{{ else }}
-    <div class="featuredPhotos">
-        {{ with .Resources.ByType "image" }}
-            {{ range . }}
-                {{ if ne .Name "featured-card.png" }}{{ partial "photo.html" . }}{{ end }}
-            {{ end }}
-        {{ end }}
-    </div>
+    {{ if not .Params.hideImages }}
+      {{ with partial "remaining-photographs.html" (dict "page" . "content" .Content) }}
+        <div class="featuredPhotos">
+          {{ range . }}{{ partial "photo.html" . }}{{ end }}
+        </div>
+      {{ end }}
     {{ end }}
     {{ if templates.Exists "_partials/item-footer.html" }}{{ partial "item-footer" . }}{{ end }}
     {{ partial "markdown-links.html" . }}

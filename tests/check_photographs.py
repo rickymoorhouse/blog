@@ -18,6 +18,17 @@ PROSE = """First paragraph.
 
 {{< photoinline src="detail.jpg" alt="Programme cover" >}}
 
+{{< photorow src1="row-left.jpg" alt1="Wide photograph" src2="row-right.jpg" caption2="Tall photograph" src3="row-third.jpg" src4="row-fourth.jpg" >}}
+
+{{< fig "auto-one.jpg" >}}
+{{< fig "auto-two.jpg" >}}
+
+Separate paragraph.
+
+{{< fig "auto-three.jpg" >}}
+{{< fig src="sized.jpg" width="220" align="right" >}}
+{{< fig "auto-four.jpg" >}}
+
 ![Photograph from Markdown](markdown.jpg)
 
 <a href="remaining.jpg">An ordinary photo link</a>
@@ -46,21 +57,24 @@ bestRating: 5
 def check_output(output):
     performance = output / "shows" / "mixed"
     html = (performance / "index.html").read_text()
-    for layout in ("full", "pair", "inline"):
+    for layout in ("full", "pair", "inline", "row"):
         assert f'class="journal-article-photos journal-article-photos--{layout}"' in html
     assert 'role="img" aria-label="Rated 4.5 out of 5"' in html
     assert '"@type": "MusicEvent"' in html
     assert "The Hall, Brighton" in html
     assert '<figcaption class="journal-photo-caption">Opening number</figcaption>' in html
     assert 'alt="Singer [centre]"' in html
-    assert html.count('data-gallery="article-photographs"') == 5
+    assert html.count('data-gallery="article-photographs"') == 14
+    assert html.count("journal-article-photos--row") == 2
+    assert 'journal-inline-photo--right" style="width:220px"' in html
+    assert '<figcaption class="journal-photo-caption">Tall photograph</figcaption>' in html
     gallery = html.split('<section class="journal-closing-photos"', 1)[1].split("</section>", 1)[0]
     assert re.findall(r'data-photo-source="([^"]+)"', gallery) == [
         "/journal/shows/mixed/remaining.jpg"
     ]
 
     markdown = (performance / "index.md").read_text()
-    for filename in ("stage.jpg", "left.jpg", "right.jpg", "detail.jpg"):
+    for filename in ("stage.jpg", "left.jpg", "right.jpg", "detail.jpg", "row-left.jpg", "row-right.jpg", "row-third.jpg", "row-fourth.jpg"):
         assert f"](https://example.org/journal/shows/mixed/{filename})" in markdown
     assert r"![Singer \[centre\]]" in markdown
     assert "Opening number" in markdown
@@ -78,7 +92,9 @@ def main():
     with TemporaryDirectory() as directory:
         scratch = Path(directory)
         content = scratch / "content"
-        images = ["stage.jpg", "left.jpg", "right.jpg", "detail.jpg", "markdown.jpg"]
+        images = ["stage.jpg", "left.jpg", "right.jpg", "detail.jpg", "markdown.jpg",
+                  "row-left.jpg", "row-right.jpg", "row-third.jpg", "row-fourth.jpg",
+                  "auto-one.jpg", "auto-two.jpg", "auto-three.jpg", "auto-four.jpg", "sized.jpg"]
         write_article(content, "mixed", PROSE, images + ["remaining.jpg", "featured-card.png"])
         write_article(content, "hidden", PROSE, images + ["remaining.jpg"], hide=True)
         write_article(content, "all-embedded", PROSE, images)

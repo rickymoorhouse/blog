@@ -32,7 +32,7 @@
     {{ if .Params.zoom }}
     {{ partial "map" . }}
     {{ end }}
-    <div class="text-left e-content">{{ .Content }}</div>
+    <div class="text-left e-content">{{ partial "photograph-rows.html" .Content }}</div>
 
     {{ if .Params.hideImages }}{{ else }}
     <div class="featuredPhotos">
