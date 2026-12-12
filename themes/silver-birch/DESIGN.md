@@ -1,0 +1,55 @@
+# Silver Birch: design brief and finalisation plan
+
+Status: agreed direction, 12 December 2026. Baseline: feature/silver-birch-theme at 8a623a4. Prototypes are exploratory, not release decisions.
+
+## Intent
+
+A curated corner of the web, not a corporate blog template. A personal space on the independent web, shaped by curiosity rather than a publishing schedule. Work, life, photography, reading and experiences should feel deliberately collected, not automatically assembled.
+
+Someone arriving for an API article should discover photography; someone arriving for a photograph should discover the journal. The site is primarily for its author, with visitors invited to explore.
+
+## Goals and principles
+
+- Visible authorship: warm welcome, authentic handwritten signature, original monogram, personal photography and seasonal botanical artwork.
+- Confident green identity: recover the 2026 forest green (#006646) or a richer woodland green (#24543e); keep warm paper (#f8f6ef) and ink (#293229). Avoid spreading accents indiscriminately.
+- Editorial rather than corporate: expressive serif type, clear hierarchy, quiet metadata, open compositions, fewer generic cards and pills.
+- Curation alongside chronology: intentional featured selection and ordering; mixed interests, not publishing frequency, shape the front page.
+- Shared visual language, distinct treatments for essays, reading, shows, photographs, travel, projects and links.
+- Independent-web discovery: make the existing archive, reading history, blogroll, colophon and feeds easy to find.
+- Mobile has equal personality; preserve readability, accessibility, performance and existing URLs/feeds.
+
+## Baseline audit
+
+Implemented: warm paper and dotted texture, moss palette (#526b47), monogram, botanical gutter, mobile seasonal twigs, light/dark/system appearance, sticky featured posts, topic filters, chronological stream, dedicated show and gallery layouts, compact external links, article rhythm, archive, blogroll, reading history, colophon, RSS/JSON Feed and regression suite.
+
+Gaps: homepage hero has no visible introduction; signature.svg exists but is not used there. Transparent masthead and neutral headings weaken green identity. Featured cards use uniform 600x172 image crops; third selection is hidden at tablet widths. Footer is utility-oriented and omits blogroll/reading links. Verify desktop seasonal asset selection, reading cover treatment and older category styling in the browser.
+
+## Plan
+
+### Pass 1 — visual identity (SB-01, SB-02, SB-09, SB-19, SB-20)
+Capture baseline; compare A: green masthead, B: green navigation, C: green typography and footer. Compare both original forest and proposed woodland green. Prefer B as the first hypothesis, not a decision. Review homepage and article in daylight/dusk, desktop/mobile/tablet. Choose only after visual review.
+
+### Pass 2 — personal homepage (SB-03–05, SB-07)
+Restore concise first-person welcome and existing signature. Replace generic card styling with editorial selection, less restrictive photographic crops and explicit ordering. Preserve mixed topics and recent stream; avoid hiding selected content by viewport.
+
+### Pass 3 — editorial consistency (SB-08–14)
+Review reading, shows, projects, photos, essays and external links; quiet metadata and labels; check heading rhythm, seasonal artwork and responsive balance. Update style guide and colophon.
+
+### Pass 4 — exploration (SB-06, SB-15–18)
+Design a personal footer, surface existing blogroll/reading/archive/RSS. Consider archive selection, independent seasonal photograph and /now page; these additions are not release blockers.
+
+### Pass 5 — release validation (SB-21–23)
+Run Hugo preview and existing Playwright suite; compare canonical URLs and feeds with 2026; review actual Safari/mobile, breakpoint widths 600/601 and 850/851, keyboard focus, contrast, search and all content types. Visual tests must include real fonts and live maps in addition to fixtures. No release or merge until review.
+
+## Acceptance questions
+
+- Would someone who knows the author recognise the site without the name?
+- Does the homepage introduce a person, not a brand or job title?
+- Can visitors discover different interests naturally, including from an article landing page?
+- Does green feel intentional without overwhelming the artwork or reading experience?
+- Is curated content available at every width?
+- Are accessibility, independent-web outputs and existing functionality preserved?
+
+## Non-goals
+
+Do not restore the old vertical navigation, blue link palette or entire split-column layout. No engagement-driven calls to action, generic stock imagery or unnecessary decorative components. Do not rebuild shared Hugo infrastructure or change production theme selection for a prototype.
