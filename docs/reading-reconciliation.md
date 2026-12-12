@@ -21,7 +21,7 @@ The 2014 Markdown log specifies Ian Shimwell’s *The Armchair Detective: ‘The
 
 ### Edition lookup and review
 
-The work and edition audit found 123 checksum failures. They remain source evidence for re-lookup. Search by title and author and compare format, publisher and publication date with the reading record. Preserve the reported ISBN as source evidence. Add a publisher-backed ISBN as an edition candidate and use it as the edition read only when there is evidence from the reader’s copy, library or purchase history. The publication date can rule out an edition released after the reading year.
+The work and edition audit found 123 checksum failures. The original values remain source evidence. Reader-confirmed corrections are stored as `isbn13` on the canonical work, alongside the original `reportedISBNs`. Search by title and author and compare format, publisher and publication date with the reading record. Preserve the reported ISBN as source evidence. Add a publisher-backed ISBN as an edition candidate and use it as the edition read only when there is evidence from the reader’s copy, library or purchase history. The publication date can rule out an edition released after the reading year.
 
 Initial publisher lookup results are below. Career of Evil is also listed as an ebook in Goodreads and has no ISBN in the export.
 
@@ -59,9 +59,9 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 
 ## Work identity and editions
 
-- `a-cast-of-falcons` — Reported ISBN 9781913333247 fails ISBN-13 validation.
-- `a-clean-kill` — Reported ISBN 9781957899035 fails ISBN-13 validation.
-- `a-generation-of-vipers` — Reported ISBN 9781913333278 fails ISBN-13 validation.
+- `a-cast-of-falcons` — Reader confirmed ISBN `9781471412875`. The original invalid ISBN `9781913333247` remains in the source evidence.
+- `a-clean-kill` — Reader confirmed ISBN `9781662509254`. The original invalid ISBN `9781957899035` remains in the source evidence.
+- `a-generation-of-vipers` — Reader confirmed ISBN `9781471414312`. The original invalid ISBN `9781913333278` remains in the source evidence.
 - `a-hired-kill` — Reported ISBN 9781957899042 fails ISBN-13 validation.
 - `a-killer-s-game` — Reported ISBN 9781641971198 fails ISBN-13 validation.
 - `a-mischief-of-rats` — Reported ISBN 9781913333209 fails ISBN-13 validation.
