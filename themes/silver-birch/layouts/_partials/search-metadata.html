@@ -1,0 +1,21 @@
+{{- $types := dict "blog" "Article" "photos" "Photo gallery" "shows" "Show" "reading" "Reading journal" "microblog" "Short note" "projects" "Project" "talks" "Talk" -}}
+{{- $type := index $types .Section | default "Page" -}}
+{{- if or (eq .Layout "walk") (in .Params.tags "walk") -}}
+  {{- $type = "Walk" -}}
+{{- end -}}
+{{- $title := .Title -}}
+{{- if and (eq .Section "microblog") (not .Params.title) -}}
+  {{- $title = .Plain | htmlUnescape | strings.TrimSpace | truncate 85 | default $title -}}
+{{- end }}
+<meta data-pagefind-meta="title[content]" content="{{ $title }}">
+<meta data-pagefind-meta="kind[content]" content="{{ $type }}">
+{{ with .Description }}<meta data-pagefind-meta="description[content]" content="{{ . }}">{{ end }}
+{{ with partial "short-list-category.html" . }}<meta data-pagefind-meta="category[content]" content="{{ . }}">{{ end }}
+{{ with .GetTerms "tags" }}
+  {{ $tags := slice }}
+  {{ range . }}{{ $tags = $tags | append (replace .LinkTitle "-" " ") }}{{ end }}
+  <meta data-pagefind-meta="tags[content]" content="{{ delimit $tags ", " }}">
+{{ end }}
+{{ if and .IsPage (ne .Section "reading") (not .Date.IsZero) }}
+  <meta data-pagefind-meta="date[content]" content="{{ .Date.Format (site.Params.dateFormat | default "2 Jan 2006") }}">
+{{ end }}

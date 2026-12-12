@@ -1,0 +1,10 @@
+{{/* Pagefind evaluates this template in the browser. Emit the markup verbatim. */}}
+<pagefind-results>
+  {{ `<script type="text/pagefind-template">
+    <li class="pf-result journal-search-result">
+      <a class="pf-result-link journal-search-title" href="{{ url | safeUrl }}">{{ meta.title }}</a>
+      <span class="journal-search-meta">{{ meta.kind }}{{#if meta.date}} · {{ meta.date }}{{/if}}</span>
+      {{#if excerpt}}<span class="journal-search-excerpt">{{+ excerpt +}}</span>{{/if}}
+    </li>
+  </script>` | safeHTML }}
+</pagefind-results>

@@ -44,10 +44,17 @@ jobs:
             HUGO_CACHEDIR="$PWD/.preview/cache" ./scripts/build.sh --baseURL http://localhost:1314/ --noBuildLock
           python3 scripts/compare-birch.py .preview/2026 .preview/silver-birch
           python3 tests/check_reading.py .preview/2026 .preview/silver-birch
+      - name: Check search against published content
+        run: |
+          python3 scripts/serve-preview.py 1314 .preview/silver-birch &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://localhost:1314/ > /dev/null
+          BIRCH_TEST_URL=http://localhost:1314 npm --prefix tests/silver-birch test -- --grep @published-search
       - name: Validate performance photograph authoring
         run: python3 tests/check_photographs.py
       - name: Check interactions and assets
-        run: npm --prefix tests/silver-birch test -- --grep-invert @visual
+        run: npm --prefix tests/silver-birch test -- --grep-invert '@visual|@published-search'
       - name: Capture reference screenshots from the comparison revision
         id: reference
         continue-on-error: true

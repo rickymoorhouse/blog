@@ -12,6 +12,7 @@
       {{ $description = $tag.description }}
     {{ end }}
     <title>{{ $title }}</title>
+    {{ if or .IsPage (eq .Section "reading") }}{{ partial "search-metadata.html" . }}{{ end }}
     {{ $assets := partialCached "journal-resources.html" . }}
     <link rel="icon" href="{{ $assets.favicon.RelPermalink }}" type="image/svg+xml">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $assets.appleTouch.RelPermalink }}">
@@ -120,7 +121,8 @@
                         </pagefind-modal-header>
                         <pagefind-modal-body>
                             <pagefind-summary></pagefind-summary>
-                            <pagefind-results show-images="true"></pagefind-results>
+                            <p class="journal-search-hint" hidden>Try fewer words or a name from the title.</p>
+                            {{ partial "search-results.html" . }}
                         </pagefind-modal-body>
                         <pagefind-modal-footer>
                             <pagefind-keyboard-hints></pagefind-keyboard-hints>
@@ -145,7 +147,16 @@
         </nav>
     </header>
     <link href="/pagefind/pagefind-component-ui.css" rel="stylesheet">
-    <script src="/pagefind/pagefind-component-ui.js" type="module"></script>
+    <script type="module">
+        import "/pagefind/pagefind-component-ui.js";
+
+        const search = window.PagefindComponents.getInstanceManager().getInstance("default");
+        const hint = document.querySelector(".journal-search-hint");
+        search.on("search", () => { hint.hidden = true; });
+        search.on("results", ({ results }) => {
+            hint.hidden = !search.searchTerm || results.length > 0;
+        });
+    </script>
     <script>
       (() => {
         const root = document.documentElement;

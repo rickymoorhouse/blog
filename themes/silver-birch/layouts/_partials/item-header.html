@@ -4,8 +4,8 @@
 <header{{ if $single }} class="journal-article-header"{{ end }}>
 {{ if $single }}
   {{ partial "journal-metadata" . }}
-  <h1 class="p-name">{{ partial "journal-title-link.html" . }}</h1>
-  {{ with .Description }}<p class="journal-deck">{{ . }}</p>{{ end }}
+  <h1 class="p-name" data-pagefind-weight="10">{{ partial "journal-title-link.html" . }}</h1>
+  {{ with .Description }}<p class="journal-deck" data-pagefind-weight="2">{{ . }}</p>{{ end }}
   {{ if gt .Lastmod .Date }}<p class="journal-updated">Last updated <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "2 Jan 2006" }}</time></p>{{ end }}
 {{ else }}
 {{ $dateFormat := .Site.Params.dateFormat | default "January 2, 2006" }}
@@ -15,7 +15,7 @@
     {{- $category = "Visual" -}}
 {{- end -}}
 {{ if eq "event" .Params.layout }}
-{{ if eq $mode "single" }}<h1 class="p-name journal-entry-title">{{ .Title }}</h1>{{ else }}<h2 class="p-name journal-entry-title">{{ .Title }}</h2>{{ end }}
+{{ if eq $mode "single" }}<h1 class="p-name journal-entry-title" data-pagefind-weight="10">{{ .Title }}</h1>{{ else }}<h2 class="p-name journal-entry-title">{{ .Title }}</h2>{{ end }}
 <div class="journal-legacy-meta">
     <time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z0700" }}">{{ $subtitle }}</time>
     {{ if .Params.end }}

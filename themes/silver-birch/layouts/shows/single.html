@@ -23,7 +23,7 @@
                 </span>
             {{ end }}
         </div>
-        <h1 class="p-name"><a href="{{ .RelPermalink }}" class="u-url">{{ .Title }}</a></h1>
+        <h1 class="p-name" data-pagefind-weight="10"><a href="{{ .RelPermalink }}" class="u-url">{{ .Title }}</a></h1>
         {{ with .Description }}<p class="journal-deck">{{ . }}</p>{{ end }}
         {{ if or .Params.tags .Params.theatricalia }}
         <div class="tags">

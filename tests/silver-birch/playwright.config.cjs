@@ -13,8 +13,8 @@ module.exports = defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL, trace: 'retain-on-failure', timezoneId: 'Europe/London' },
   projects: [
-    { name: 'desktop', testMatch: 'theme.spec.cjs', use: { viewport: { width: 1440, height: 1000 } } },
-    { name: 'mobile', testMatch: 'theme.spec.cjs', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: 'desktop', testMatch: ['theme.spec.cjs', 'search.spec.cjs'], use: { viewport: { width: 1440, height: 1000 } } },
+    { name: 'mobile', testMatch: ['theme.spec.cjs', 'search.spec.cjs'], use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
     ...['chromium', 'firefox', 'webkit'].map(browserName => ({
       name: `masonry-${browserName}`,
       testMatch: 'photo-masonry.spec.cjs',

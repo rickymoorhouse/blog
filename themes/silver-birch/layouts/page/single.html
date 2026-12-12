@@ -1,6 +1,6 @@
 {{ partial "header" . }}
 {{ $.Scratch.Set "template" "single"}}
-<main id="main-content" tabindex="-1" class="{{ .Type }} single">
+<main data-pagefind-body id="main-content" tabindex="-1" class="{{ .Type }} single">
     <article class="h-entry">
       {{ if not (findRE `(?i)<h1(?:\s|>)` .Content) }}<h1 class="p-name journal-page-title">{{ .Title }}</h1>{{ else }}<meta class="p-name" content="{{ .Title }}">{{ end }}
 

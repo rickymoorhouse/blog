@@ -50,3 +50,44 @@ metadata:
 ```
 
 Set `showMetadata: false` to hide article metadata.
+
+## Site search
+
+The search dialog reads the Pagefind index built from published HTML by
+`scripts/build.sh`. The separate `/search.json` feed serves the site's MCP
+integration.
+
+The former Pagefind glob only scanned photo and blog year directories. Its
+`[!page]*` segment was a negated character class, so it omitted every blog
+path whose first character was `p`, `a`, `g`, or `e`. That excluded both
+Allan King Way walks and Google SafeSearch. Gilbert White walk’s
+`selborne` URL was eligible. The glob also skipped shows, reading,
+short notes, talks and projects regardless of their titles.
+
+Pagefind now discovers HTML across the site and indexes pages whose
+templates opt in with `data-pagefind-body`. This covers articles (including
+walks and external-link entries), galleries, shows, short notes, talks,
+projects, reading records and selected standalone pages. Home, archive,
+pagination, taxonomy and alias pages have no indexable body. Flight routes
+currently render empty standalone HTML and remain available through the
+flight log and map. Generated topic fragments lack a document root.
+
+A local Silver Birch index audit found 347 results under the old glob
+(301 blog entries and 46 galleries). The expanded publishable build indexed
+534 pages, including 389 blog entries, 51 galleries, 31 short notes, 23
+shows, 15 talks, 14 reading pages, three projects and eight standalone
+pages. Counts change with publication.
+
+Pagefind still handles tokenisation and relevance. Canonical page titles
+are set explicitly as search metadata and article/show headlines receive
+a higher weight. Explicit descriptions, category and tag labels are
+searchable alongside the rendered body. Tag slugs with hyphens are indexed
+as words. The dialog uses Pagefind's keyboard navigation and highlights
+matching excerpts. Its title, content type and date follow the journal's
+typography.
+
+The Silver Birch workflow builds publishable HTML and runs the
+`@published-search` Playwright regressions against it on desktop and
+mobile. The queries exercise historic entries, near-exact titles, both
+productions of *As You Like It*, and the December 2026 Sunrise short note
+and reading journal.
