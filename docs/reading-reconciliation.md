@@ -2,7 +2,7 @@
 
 Audit baseline [7dc3aac](https://github.com/rickymoorhouse/blog/commit/7dc3aac21ac42f176d8fd102dc3295e002a0f951). The sources are the 13 annual Markdown logs (2014–2026, 355 list items including collection headings and nested items), `data/books.json` (340 catalogue rows and 399 year values including repetitions), `data/reading/2023.yaml` (11 rows), and 12 microblog posts. The microblog scan covered reading phrases, book emoji and star glyphs, with a second pass for prose mentions and reading tags. Each selected post describes a finished book. No current-reading claim was found. The post timestamp records when the note was published.
 
-The [catalogue](../data/reading/catalogue.json) has 339 work records. The [history](../data/reading/events.json) has 364 book/year records. Both files carry source pointers. A pointer such as `2026.md:24` means the original annual file and one-based line. `books.json#338/yearRead/1` means row 338 of the original books array and its first year value, both one-based. `2023.yaml#11` points to the 11th structured row, Intruders. Microblog pointers use repository paths, and the history stores their published permalinks and original timestamp strings.
+The [catalogue](../data/reading/catalogue.json) has 338 work records. The [history](../data/reading/events.json) has 363 book/year records. Both files carry source pointers. A pointer such as `2026.md:24` means the original annual file and one-based line. `books.json#338/yearRead/1` means row 338 of the original books array and its first year value, both one-based. `2023.yaml#11` points to the 11th structured row, Intruders. Microblog pointers use repository paths, and the history stores their published permalinks and original timestamp strings.
 
 Source files remain intact. Canonical display titles use title case, with source spelling and styling retained in the original files. Clear title variants are reconciled at work level. Longer source author credits are retained where other sources omit coauthors. Reported ISBNs are bibliographic leads only. A valid checksum cannot establish an edition, and the journal uses no cover images. Collection headings and members both remain represented. The Sam Reilly Collection and the duplicate Last Airship line share the 2016 work record for The Last Airship, with both original positions in its evidence. Alexander Hamilton retains the explicitly unfinished status. Blank bullets are formatting, with no reading claim.
 
@@ -12,19 +12,18 @@ The original Sixth Factor claims now point to The Sixth Faction. The 2026 histor
 
 ### Questions still open
 
-- Does the short JSON entry for The Armchair Detective refer to the 2014 pilot? Apple Books lists the pilot under that short title, but the recorded ISBN fails validation. See the lookup below.
 - Which editions were read where the sources disagree or a collection and a volume share an ISBN? Cover enrichment can follow once an edition and reuse rights are documented.
 - The asterisk after Wayne Stinnett in the Elusive Charity entry has no meaning and remains in the source transcription.
 
 ### The Armchair Detective
 
-The 2014 Markdown log specifies Ian Shimwell’s *The Armchair Detective: ‘The Pilot’*. Lulu’s listing in Apple Books shows the same main title with *‘The Pilot’* as the subtitle and dates the 30-page ebook to 25 March 2014. The setup has local reporter Trench meeting Old Tom, who helps investigate a secret at the Mayflower Court Flats from his armchair. The short JSON title could refer to this work. Its recorded ISBN, `9781912184704`, fails the checksum and does not identify a format or edition. Both source claims remain traceable pending identification. [Apple Books listing and sample](https://books.apple.com/gb/book/the-armchair-detective/id849082063).
+The 2014 Markdown log specifies Ian Shimwell’s *The Armchair Detective: ‘The Pilot’*. Lulu’s listing in Apple Books shows the same main title with *‘The Pilot’* as the subtitle and dates the 30-page ebook to 25 March 2014. The setup has local reporter Trench meeting Old Tom, who helps investigate a secret at the Mayflower Court Flats from his armchair. The short JSON title could refer to this work. Its recorded ISBN, `9781912184704`, fails the checksum and does not identify a format or edition. The reader recognised the pilot and recalled reading it on Kindle. The two 2014 records now share the pilot’s catalogue and event IDs, and the old archive fragment still resolves. Kindle is recorded at the event level. The exact Kindle ASIN remains unknown. [Apple Books listing and sample](https://books.apple.com/gb/book/the-armchair-detective/id849082063).
 
 ### Edition lookup and review
 
-The 123 checksum failures in the work and edition audit are the re-lookup queue. Search by title and author and compare format, publisher and publication date with the reading record. Preserve the reported ISBN as source evidence. Add a publisher-backed ISBN as an edition candidate and use it as the edition read only when there is evidence from the reader’s copy, library or purchase history. The publication date can rule out an edition released after the reading year.
+The work and edition audit found 123 checksum failures. They remain source evidence for re-lookup. Search by title and author and compare format, publisher and publication date with the reading record. Preserve the reported ISBN as source evidence. Add a publisher-backed ISBN as an edition candidate and use it as the edition read only when there is evidence from the reader’s copy, library or purchase history. The publication date can rule out an edition released after the reading year.
 
-Publisher lookup results for five checksum failures are below. The other 118 claims still need a fresh lookup, and Career of Evil still needs a candidate compatible with the reading year.
+Initial publisher lookup results are below. Career of Evil is also listed as an ebook in Goodreads and has no ISBN in the export.
 
 | Work | Publisher-listed candidate |
 | --- | --- |
@@ -35,6 +34,12 @@ Publisher lookup results for five checksum failures are below. The other 118 cla
 | Lethal White | UK ebook, `9780751572841` ([Hachette UK](https://www.hachette.co.uk/titles/robert-galbraith/lethal-white/9780751572841/)), or UK paperback, `9780751572872` ([Hachette UK](https://www.hachette.co.uk/titles/robert-galbraith/lethal-white/9780751572872/)) |
 
 Send edition evidence as **title · reading year · ISBN, exact edition link or photo of the barcode or copyright page**. A Kindle ASIN, Kobo or Apple Books listing, or library record with edition details is useful when there is no accessible ISBN. If only the format or platform is remembered, record that and leave the exact edition open. One reading year per line helps when rereads used different editions.
+
+### Goodreads edition evidence
+
+The Goodreads export matched 187 read-shelf rows to 186 works already in the journal, using title and author and checking clear spelling variants. The [edition leads](../data/reading/goodreads-edition-leads.json) retain public Goodreads book IDs, bindings, publication years and checksum-valid ISBNs for 80 works with failed legacy ISBNs. Of these, 44 works have a valid ISBN lead and 42 have at least one dated ISBN lead compatible with a recorded read. The Goodreads editions for The Invisible Library and The Secret Chapter with an ISBN were published after the corresponding archive entries. Around the World in Eighty Days has both a compatible paperback and a Kindle edition published after the recorded read. Use the ISBN leads as candidates only.
+
+The export contains neither a row for the Armchair Detective pilot nor an identifier for its Kindle edition. Its confirmation comes from the reader. The export, private fields, additional reads and shelf lists were kept outside the repository. Reading years and ratings continue to come from the existing journal sources.
 
 ### Maintenance
 
@@ -48,7 +53,7 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `kings-of-the-yukon-an-alaskan-river-journey` — 2015: books.json#44/yearRead/1
 - `ruthless-charity` — 2019: books.json#210/yearRead/1
 - `the-amber-spyglass` — 2015: books.json#161/yearRead/1
-- `the-armchair-detective` — 2014: books.json#265/yearRead/1, books.json#265/yearRead/2
+- `the-armchair-detective-the-pilot` — 2014: books.json#265/yearRead/1, books.json#265/yearRead/2
 - `the-cove` — 2015: books.json#180/yearRead/1
 - `timeless-a-tropical-authors-novella` — 2023: books.json#207/yearRead/1
 
@@ -62,7 +67,6 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `a-mischief-of-rats` — Reported ISBN 9781913333209 fails ISBN-13 validation.
 - `a-murder-of-crows` — Reported ISBN 9781913333216 fails ISBN-13 validation.
 - `a-thyme-to-die` — Reported ISBN 9781944747003 fails ISBN-13 validation.
-- `the-armchair-detective-the-pilot` — Could JSON’s shorter title describe the pilot or a collection? Both records are included while the identity is under review.
 - `august-origins` — Reported ISBN 9781947756017 fails ISBN-13 validation.
 - `black-nowhere` — Reported ISBN 9781642100214 fails ISBN-13 validation.
 - `career-of-evil` — Reported ISBN 9780316207101 fails ISBN-13 validation.
@@ -127,7 +131,7 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `the-adversary` — Reported ISBN 9781642100238 fails ISBN-13 validation.
 - `the-amazon-code` — Reported ISBN 9781944131450 fails ISBN-13 validation.
 - `the-apollo-muders` — Reported ISBN 9780316552602 fails ISBN-13 validation.
-- `the-armchair-detective` — Reported ISBN 9781912184704 fails ISBN-13 validation.
+- `the-armchair-detective-the-pilot` — Reported ISBN 9781912184704 fails ISBN-13 validation.
 - `the-burning-page` — Reported ISBN 9781447242725 fails ISBN-13 validation.
 - `the-burning-throne` — Reported ISBN 9789356291851 fails ISBN-13 validation.
 - `the-chase` — Competing catalogue ISBNs: 9780425197730, 9780425224427.
@@ -219,7 +223,7 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 - `reykjavik` — 2026: 2026.md:23, 2026.md:26, books.json#335/yearRead/1, content/microblog/2026-10-15-reykjavik.md
 - `secret-service` — 2020: 2020.md:18, books.json#86/yearRead/1, books.json#86/yearRead/2
 - `the-apollo-muders` — 2021: 2021.md:36, books.json#257/yearRead/1, books.json#257/yearRead/2
-- `the-armchair-detective` — 2014: books.json#265/yearRead/1, books.json#265/yearRead/2
+- `the-armchair-detective-the-pilot` — 2014: books.json#265/yearRead/1, books.json#265/yearRead/2
 - `the-chase` — 2016: 2016.md:9, books.json#42/yearRead/1, books.json#124/yearRead/1
 - `the-eagle-tree` — 2016: 2016.md:12, books.json#178/yearRead/1, books.json#178/yearRead/2, books.json#179/yearRead/1, books.json#179/yearRead/2
 - `the-elias-network` — 2024: 2024.md:28, books.json#57/yearRead/1, books.json#57/yearRead/2
@@ -332,7 +336,6 @@ Use explicit stable IDs for new works and event records. Keep IDs when display t
 
 - `deep-blue` — books.json#218
 - `intruders` — 2023.yaml#11
-- `the-armchair-detective` — books.json#265
 - `the-burning-throne` — books.json#282
 - `the-devil-s-code` — books.json#281
 - `the-immortal-hindus` — books.json#283

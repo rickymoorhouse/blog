@@ -5,7 +5,7 @@
   "2014-the-cuckoo-s-calling": {"book": "the-cuckoo-s-calling", "year": 2014, "sources": ["2014.md:9", "books.json#14/yearRead/1"]},
   "2014-as-the-crow-flies": {"book": "as-the-crow-flies", "year": 2014, "sources": ["2014.md:10", "books.json#296/yearRead/1"]},
   "2014-the-flinck-connection": {"book": "the-flinck-connection", "year": 2014, "sources": ["2014.md:11", "books.json#104/yearRead/1"]},
-  "2014-the-armchair-detective-the-pilot": {"book": "the-armchair-detective-the-pilot", "year": 2014, "sources": ["2014.md:12"]},
+  "2014-the-armchair-detective-the-pilot": {"book": "the-armchair-detective-the-pilot", "year": 2014, "sources": ["2014.md:12", "books.json#265/yearRead/1", "books.json#265/yearRead/2"], "formerIDs": ["2014-the-armchair-detective"], "format": "Kindle"},
   "2014-a-warrior-s-redemption": {"book": "a-warrior-s-redemption", "year": 2014, "sources": ["2014.md:13", "books.json#152/yearRead/1"]},
   "2014-a-warrior-s-journey": {"book": "a-warrior-s-journey", "year": 2014, "sources": ["2014.md:14", "books.json#153/yearRead/1"]},
   "2014-a-warrior-s-legacy": {"book": "a-warrior-s-legacy", "year": 2014, "sources": ["2014.md:15", "books.json#154/yearRead/1"]},
@@ -359,7 +359,6 @@
   "2026-sunrise-on-the-reaping": {"book": "sunrise-on-the-reaping", "year": 2026, "post": "/microblog/2026-12-05-sunrise-on-the-reaping/", "posted": "2026-12-05T07:14:00+01:00", "rating": 5, "sources": ["2026.md:30", "books.json#337/yearRead/1", "content/microblog/2026-12-05-sunrise-on-the-reaping.md"]},
   "2023-intruders": {"book": "intruders", "year": 2023, "sources": ["2023.yaml#11"]},
   "2022-deep-blue": {"book": "deep-blue", "year": 2022, "sources": ["books.json#218/yearRead/1"]},
-  "2014-the-armchair-detective": {"book": "the-armchair-detective", "year": 2014, "sources": ["books.json#265/yearRead/1", "books.json#265/yearRead/2"]},
   "2024-the-devil-s-code": {"book": "the-devil-s-code", "year": 2024, "sources": ["books.json#281/yearRead/1"]},
   "2016-the-burning-throne": {"book": "the-burning-throne", "year": 2016, "sources": ["books.json#282/yearRead/1"]},
   "2019-the-immortal-hindus": {"book": "the-immortal-hindus", "year": 2019, "sources": ["books.json#283/yearRead/1"]}

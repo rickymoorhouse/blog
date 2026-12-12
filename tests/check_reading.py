@@ -116,7 +116,27 @@ class ReadingTests(unittest.TestCase):
         self.assertIn("2026-the-sixth-factor", faction["formerIDs"])
         self.assertEqual(CATALOGUE["everyone-on-this-train-is-a-suspect"]["title"],
                          "Everyone on This Train Is a Suspect")
-        self.assertIn("the-armchair-detective-the-pilot", CATALOGUE)
+        self.assertNotIn("the-armchair-detective", CATALOGUE)
+        pilot = EVENTS["2014-the-armchair-detective-the-pilot"]
+        self.assertEqual(pilot["format"], "Kindle")
+        self.assertIn("books.json#265/yearRead/1", pilot["sources"])
+        self.assertIn("2014-the-armchair-detective", pilot["formerIDs"])
+
+    def test_goodreads_edition_leads(self):
+        leads = read_json(DATA / "goodreads-edition-leads.json")
+        seen = set()
+        for book_id, records in leads.items():
+            self.assertIn(book_id, CATALOGUE)
+            self.assertTrue(records)
+            for record in records:
+                self.assertLessEqual(set(record), {"goodreadsId", "binding", "publicationYear", "isbn13"})
+                self.assertRegex(record["goodreadsId"], r"^\d+$")
+                self.assertNotIn(record["goodreadsId"], seen)
+                seen.add(record["goodreadsId"])
+                if isbn := record.get("isbn13"):
+                    self.assertRegex(isbn, r"^97[89]\d{10}$")
+                    self.assertEqual(sum(int(d) * (1 if i % 2 == 0 else 3)
+                                         for i, d in enumerate(isbn)) % 10, 0)
 
     def test_at_most_one_read_per_work_and_year(self):
         keys = [(event["book"], event["year"]) for event in EVENTS.values()]
