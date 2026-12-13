@@ -648,14 +648,17 @@ test('birch covers the desktop viewport and dusk footer uses its own woodland to
       image.src = url;
       await image.decode();
       const footer = document.querySelector('body > footer.journal-site-footer');
+      const imageWidth = parseFloat(style.backgroundSize);
+      const imageLeft = parseFloat(style.backgroundPositionX);
       return {
-        height: parseFloat(style.backgroundSize) * image.naturalHeight / image.naturalWidth / innerHeight,
-        artWidth: parseFloat(style.width),
+        height: imageWidth * image.naturalHeight / image.naturalWidth / innerHeight,
+        // The footer meets the trunk 38% across the artwork, including its transparent margin.
+        trunkEdge: imageLeft + 0.38 * imageWidth,
         footerLeft: footer.getBoundingClientRect().left,
       };
     });
     expect(coverage.height).toBeGreaterThanOrEqual(1.04);
-    expect(coverage.footerLeft).toBeGreaterThanOrEqual(coverage.artWidth - 0.02);
+    expect(coverage.footerLeft).toBeCloseTo(coverage.trunkEdge, 1);
     for (const [scheme, colour] of [['light','rgb(36, 84, 62)'],['dark','rgb(27, 56, 43)']]) {
       await page.emulateMedia({ colorScheme: scheme });
       await expect(page.locator('body > footer.journal-site-footer')).toHaveCSS('background-color', colour);
