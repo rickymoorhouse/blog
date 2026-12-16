@@ -790,7 +790,7 @@ for (const scheme of ['light', 'dark']) {
   });
 }
 
-test('renders curated Connections in editorial order with stream rows and no duplicate onward link', async ({ page, context, request }) => {
+test('renders curated Connections in editorial order with stream rows and no duplicate onward link', async ({ page, context, request, isMobile }) => {
   test.skip(Boolean(process.env.BIRCH_TEST_URL), 'Requires the fixture content mount');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openPage(page, '/test-connections/');
@@ -802,6 +802,13 @@ test('renders curated Connections in editorial order with stream rows and no dup
   await expect(rows.nth(1).locator('.journal-photo-note img')).toBeVisible();
   await expect(rows.nth(1).locator('.journal-connection-note')).toHaveCount(0);
   await expect(rows.nth(2).getByRole('link', { name: 'Gilbert White walk, Selborne' })).toHaveAttribute('href', /\/blog\/2025\/selborne\/$/);
+  if (isMobile) {
+    for (const row of await rows.all()) {
+      const date = await row.locator('.post-date').boundingBox();
+      const content = await row.locator('.post').boundingBox();
+      expect(date.y + date.height).toBeLessThanOrEqual(content.y);
+    }
+  }
   await expect(page.getByRole('group', { name: 'Tags' })).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Article navigation' }).getByRole('link')).toHaveCount(1);
 

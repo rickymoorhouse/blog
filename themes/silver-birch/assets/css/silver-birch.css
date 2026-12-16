@@ -1194,11 +1194,21 @@ main.single :is(.journal-article-footer,.journal-article-followup) {
 main .journal-connections .post-list { margin:0; padding:0; width:100%; }
 main .journal-connection-list > li { border-bottom:1px solid var(--journal-line); }
 main .journal-connections .post-list > li { border:0; }
+.journal-connections .journal-photo-note .photo-image-wrapper img { display:block; }
+.journal-connections .journal-photo-note .photo-overlay { bottom:0; }
+@media (max-width:600px) {
+  main .journal-connections .post-list > li { grid-template-columns:minmax(0,1fr); }
+  main .journal-connections .post-list > li > :is(.post-date,.post,.microblog) {
+    grid-column:1;
+    grid-row:auto;
+    min-width:0;
+  }
+}
 .journal-connection-note {
   margin:0 0 calc(2 * var(--article-step));
   color:var(--text-secondary);
   overflow-wrap:anywhere;
 }
-@media (width > 700px) {
+@media (width > 600px) {
   .journal-connection-note { margin-inline-start:120px; }
 }
