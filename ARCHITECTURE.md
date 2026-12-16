@@ -18,7 +18,7 @@ The passing baseline is b8ed9c7 (GitHub Actions run 48955172815). The separation
 
 ## Reading journal
 
-`data/reading/catalogue.json` identifies works and `data/reading/events.json` records reading history. The site-owned `reading/events.html` partial resolves those records and their original microblog posts. Silver Birch owns the HTML and styles. The annual Markdown and other source records still supply the existing non-HTML interfaces. See the [reconciliation report](docs/reading-reconciliation.md) for provenance, unresolved claims and the authoring workflow.
+`data/reading/catalogue.json` identifies works and `data/reading/events.json` records reading history. The site-owned `reading/events.html` partial resolves those records and their original microblog posts. Silver Birch owns the HTML and styles. The annual Markdown and other source records still supply the existing non-HTML interfaces. See the [reconciliation report](docs/reading-reconciliation.md) for provenance and unresolved claims. See [Adding books to the reading journal](docs/authoring-books.md) for the authoring workflow.
 
 ## Journal discovery
 

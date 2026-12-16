@@ -6,3 +6,5 @@ Built using [hugo](http://gohugo.io)
 
 See [Authoring photographs](docs/authoring-photographs.md) for Hugo shortcodes, VS Code snippets and closing gallery behaviour.
 See [Authoring Connections](docs/authoring-connections.md) for curated relationships and onward links.
+
+See [Adding books to the reading journal](docs/authoring-books.md) for new reads, rereads and notes.
