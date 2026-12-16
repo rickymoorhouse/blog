@@ -3,6 +3,8 @@ author: rickymoorhouse
 comments: true
 date: "2009-02-16T21:51:57Z"
 slug: strictly-come-dancing-live-tour
+aliases:
+  - /blog/2009/strictly-come-dancing-live-tour/
 title: Strictly Come Dancing Live Tour
 wordpress_id: 1438
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3moswekax7z2p"

@@ -1,0 +1,52 @@
+{{- $groups := dict -}}
+{{- $topics := slice "Technology" "Work" "Reading" "Photos" "Travel" "Life" "Elsewhere" -}}
+{{- range .pages -}}
+  {{- $p := . -}}
+  {{- $category := lower (partial "short-list-category" $p | string | strings.TrimSpace) -}}
+  {{- $tags := slice -}}
+  {{- range $p.Params.tags -}}{{- $tags = $tags | append (lower (string .)) -}}{{- end -}}
+  {{- $reading := partial "journal-is-reading" $p -}}
+  {{- $photo := or (eq $p.Type "photos") (in (slice "photos" "visual" "photography") $category) (gt (len (intersect $tags (slice "photos" "photography"))) 0) -}}
+  {{- $travel := or (eq $p.Type "flights") (eq $category "travel") (gt (len (intersect $tags (slice "travel" "walk" "walking" "holiday" "flights"))) 0) -}}
+  {{- $work := or (in (slice "work" "speaking") $category) (eq $p.Type "talks") (in $tags "work") -}}
+  {{- $tech := or (in (slice "technical" "technology") $category) (eq $p.Type "projects") (gt (len (intersect $tags (slice "apiconnect" "api" "apis" "coding" "technology" "technical" "ai" "architecture"))) 0) -}}
+  {{- $life := or (in (slice "personal" "life" "shows") $category) (eq $p.Type "shows") (eq $p.Section "shows") (not (or $reading $photo $travel $work $tech)) -}}
+  {{- $elsewhere := and (eq $p.Type "blog") $p.Params.link -}}
+  {{- range $topic, $matches := dict "Technology" $tech "Work" $work "Reading" $reading "Photos" $photo "Travel" $travel "Life" $life "Elsewhere" $elsewhere -}}
+    {{- if $matches -}}
+      {{- $items := index $groups $topic | default (slice) -}}
+      {{- if lt (len $items) 30 -}}
+        {{- $groups = merge $groups (dict $topic ($items | append $p)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<script>document.documentElement.classList.add("journal-filters-enabled");</script>
+<div class="journal-filter-widget" data-journal-filters>
+  <div class="journal-filter-bar">
+    <div class="journal-filter-buttons" role="group" aria-label="Filter {{ if .paginator }}recent {{ end }}journal entries" hidden>
+      <button type="button" data-topic="all" aria-pressed="true">All</button>
+      {{ range $topics }}
+        {{ $topic := lower . }}
+        {{ $entries := slice }}
+        {{ range (index $groups .) }}{{ $entries = $entries | append (.Render "list-item") }}{{ end }}
+        {{ $fragment := resources.FromString (printf "journal-topics/%s/%s.html" (cond $.page.IsHome "home" "stream") $topic) (delimit $entries "\n") | minify | fingerprint }}
+        <button type="button" data-topic="{{ $topic }}" data-topic-source="{{ $fragment.RelPermalink }}" aria-pressed="false">{{ . }}</button>
+      {{ end }}
+    </div>
+    {{ if .paginator }}<a href="{{ "stream/" | relURL }}" class="journal-all-entries">All entries →</a>{{ end }}
+  </div>
+  <p class="journal-filter-status" role="status" aria-live="polite"></p>
+  <div data-journal-all>
+    {{ with .paginator }}
+      {{ partial "journal-stream.html" (dict "pages" .Pages) }}
+      {{ partial "paginator" $.page }}
+    {{ else }}
+      {{ partial "journal-stream.html" (dict "pages" .pages) }}
+    {{ end }}
+  </div>
+  <ul class="post-list h-feed" data-journal-results hidden></ul>
+  <button type="button" class="journal-more" data-journal-more hidden>Show more entries</button>
+</div>
+{{ $assets := partialCached "journal-resources.html" . }}
+<script defer src="{{ $assets.filtersJS.RelPermalink }}"></script>

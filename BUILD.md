@@ -26,6 +26,18 @@ The equivalent direct command is:
 ./scripts/build.sh
 ```
 
+Both visual themes import `themes/base` for the default layouts, output formats and shared components. 2026 supplies the default palette and masthead styles. Silver Birch supplies its own styles and overrides the layouts it customises. Each theme bundles its CSS with the shared component stylesheet.
+
+Select Silver Birch through the build script.
+
+```sh
+./scripts/build.sh --theme silver-birch
+```
+
+See the [Silver Birch theme guide](themes/silver-birch/README.md) for preview and validation details.
+
+For the Silver Birch overlay, run `mise run preview-birch`. See the [theme README](themes/silver-birch/README.md) for browser checks and screenshot reports.
+
 ## Blogroll
 
 `data/blogroll.yaml` drives `/blogroll/` and `/.well-known/following.opml`. Import feed reader OPML exports (several at once is fine) with:

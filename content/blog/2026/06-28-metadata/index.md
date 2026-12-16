@@ -10,8 +10,8 @@ summary: Applying metadata standards and formats to improve the readability of m
 ---
 I've always been interested in ensuring my blog was readable to humans and machines - so over the years I've added and experimented with different ways to do this as what it means to be machine readable has changed. I currently have a range of these supported from embedded metadata to alternate versions that can be used with an LLM. Currently on this blog I am using the following:
 
-- [RSS](https://www.rssboard.org/rss-specification) Feed - [my RSS feed](/feed)
-- [JSON Feed](https://www.jsonfeed.org) ([validator](https://validator.jsonfeed.org))- [my json feed](/jsonfeed)
+- [RSS](https://www.rssboard.org/rss-specification) Feed - [my RSS feed](/feed.xml)
+- [JSON Feed](https://www.jsonfeed.org) ([validator](https://validator.jsonfeed.org))- [my json feed](/feed.json)
 - [hentry](microformats.org/wiki/h-entry) ([validator](https://indiewebify.me/validate-h-entry/))
 - [TechArticle](https://schema.org/TechArticle) ([validator](https://validator.schema.org))
 - [OpenGraph](https://ogp.me)  ([validator](https://opengraph.dev))

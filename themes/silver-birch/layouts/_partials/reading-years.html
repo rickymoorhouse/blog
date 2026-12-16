@@ -1,0 +1,10 @@
+{{ with site.GetPage "reading" }}
+<nav class="reading-years" aria-label="Reading archive by year">
+  {{ if not $.IsSection }}<a href="{{ .RelPermalink }}">Reading journal</a>{{ end }}
+  <ul>
+    {{ range .RegularPages.ByDate.Reverse }}
+      <li><a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>{{ .File.ContentBaseName }}</a></li>
+    {{ end }}
+  </ul>
+</nav>
+{{ end }}

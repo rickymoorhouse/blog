@@ -1,0 +1,36 @@
+{{- $entries := slice -}}
+{{- $config := site.Params.silverBirch | default dict -}}
+{{- if isset $config "featured" -}}
+  {{- $paths := $config.featured -}}
+  {{- if or (not (reflect.IsSlice $paths)) (gt (len $paths) 3) -}}
+    {{- errorf "params.silverBirch.featured must be a list of up to three content paths" -}}
+  {{- else -}}
+    {{- $seen := slice -}}
+    {{- range $paths -}}
+      {{- $path := . -}}
+      {{- if not (and (eq (printf "%T" $path) "string") (strings.HasPrefix $path "/")) -}}
+        {{- errorf "params.silverBirch.featured: %v must be an absolute Hugo content path" $path -}}
+        {{- continue -}}
+      {{- end -}}
+      {{- $page := site.GetPage $path -}}
+      {{- if not (and $page $page.IsPage (in site.Params.mainSections $page.Type) (not $page.Draft) (in $ $page)) -}}
+        {{- errorf "params.silverBirch.featured: %q must resolve to a published entry in a main section" $path -}}
+      {{- else if in $seen $page.Path -}}
+        {{- errorf "params.silverBirch.featured: duplicate entry %q" $path -}}
+      {{- else -}}
+        {{- $seen = $seen | append $page.Path -}}
+        {{- $entries = $entries | append $page -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- $ranked := slice -}}
+  {{- range $index, $entry := where . "Params.sticky" "==" true -}}
+    {{- $order := int ($entry.Params.featuredOrder | default 1000) -}}
+    {{- $ranked = $ranked | append (dict "page" $entry "rank" (add (mul $order 100000) $index)) -}}
+  {{- end -}}
+  {{- range first 3 (sort $ranked "rank" "asc") -}}
+    {{- $entries = $entries | append .page -}}
+  {{- end -}}
+{{- end -}}
+{{- return $entries -}}

@@ -73,7 +73,7 @@ def main():
     }
 
     # Upload to atmosphere and get the blob reference
-    blob_ref = upload_image(agent, '/Users/rickymoorhouse/blog/themes/2026/static/apple-touch-icon.png')
+    blob_ref = upload_image(agent, '/Users/rickymoorhouse/blog/themes/base/static/apple-touch-icon.png')
     publication_record['icon'] = blob_ref
 
     # if there is already an atUri in the frontmatter, we can update

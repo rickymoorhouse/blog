@@ -1,0 +1,18 @@
+{{ partial "header" . }}
+
+<main id="main-content" tabindex="-1" class="{{ .Type }} unified-feed">
+    <section class="">
+    {{ if and (eq .Kind "term") (eq .Data.Singular "tag") }}
+      {{ $tag := partial "journal-tag-info.html" . }}
+      <h1>{{ $tag.name }}</h1>
+      {{ with $tag.description }}<p class="journal-index-intro">{{ . }}</p>{{ end }}
+    {{ else }}
+      <h1>{{ .Title }}</h1>
+    {{ end }}
+    {{ partial "journal-stream.html" (dict "pages" (.Paginator 15).Pages) }}
+{{ partial "paginator" . }}
+</section>
+
+</main>
+
+{{ partial "footer" . }}

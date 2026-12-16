@@ -1,0 +1,17 @@
+<footer class="journal-article-footer">
+  <div class="journal-endmark" aria-hidden="true">
+    {{ partial "journal-icon.html" "leaf" }}
+  </div>
+  {{ with .GetTerms "tags" }}
+    <div class="journal-tags" role="group" aria-label="Tags">
+      {{ partial "journal-icon.html" "tag" }}
+      <span class="journal-tag-names">
+        {{ range . }}
+          <a class="p-category" href="{{ .RelPermalink }}">{{ (partial "journal-tag-info.html" .).name }}</a>
+        {{ end }}
+      </span>
+    </div>
+  {{ end }}
+  {{ with .Params.theatricalia }}<p class="journal-article-source"><a href="{{ . }}">Theatricalia</a></p>{{ end }}
+  {{ partial "markdown-links.html" . }}
+</footer>

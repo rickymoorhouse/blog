@@ -1,0 +1,218 @@
+{{- partialCached "connections/validate.html" . -}}
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Locale | default "en" }}">
+  <head>
+    <meta name="theme-color" content="{{ .Site.Params.header | default "#354F52" }}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{ $title := .Title }}
+    {{ $description := .Description }}
+    {{ if and (eq .Kind "term") (eq .Data.Singular "tag") }}
+      {{ $tag := partial "journal-tag-info.html" . }}
+      {{ $title = $tag.name }}
+      {{ $description = $tag.description }}
+    {{ end }}
+    <title>{{ $title }}</title>
+    {{ if or .IsPage (eq .Section "reading") }}{{ partial "search-metadata.html" . }}{{ end }}
+    {{ $assets := partialCached "journal-resources.html" . }}
+    <link rel="icon" href="{{ $assets.favicon.RelPermalink }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ $assets.appleTouch.RelPermalink }}">
+    <link rel="me" href="https://sifa.id/p/rickymoorhouse.uk">
+    <link rel="pgpkey" href="/key.pub">
+    <link rel="blogroll" type="text/x-opml" title="Feeds I follow" href="/.well-known/following.opml">
+    <link rel="following" type="text/x-opml" href="/.well-known/following.opml">
+    {{- /* HyperTexting profile metadata (no email: contact is via the Letterbird form) */}}
+    <meta name="hypergraph:site_name" content="{{ site.Title }}">
+    <meta name="hypergraph:name" content="{{ site.Params.author }}">
+    <meta name="hypergraph:favicon" content="{{ $assets.hypergraph.Permalink }}">
+    <meta name="hypergraph:cover" content="{{ "images/social-share.png" | absURL }}">
+    <link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json">
+    <link rel="site.standard.publication" href="at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.publication/3mos5q3a7jf2w">
+    {{ if .Params.atUri }}
+        {{ with .Params.atUri }}
+        <link rel="site.standard.document" href="{{ . | safeURL }}">
+        {{ end }}
+    {{ end }}
+    {{- /* Site feeds on every page for auto-discovery; home's own feed formats are skipped below to avoid duplicates */}}
+    {{- with site.Home.OutputFormats.Get "feedxml" }}
+    <link rel="alternate" {{ printf "type=%q" .MediaType.Type | safeHTMLAttr }} title="{{ site.Title }}" href="{{ .Permalink | safeURL }}">
+    {{- end }}
+    {{- with site.Home.OutputFormats.Get "feedjson" }}
+    <link rel="alternate" {{ printf "type=%q" .MediaType.Type | safeHTMLAttr }} title="{{ site.Title }}" href="{{ .Permalink | safeURL }}">
+    {{- end }}
+    {{ range .AlternativeOutputFormats -}}
+    {{- if and $.IsHome (in (slice "feedxml" "feedjson") .Name) }}{{ continue }}{{ end }}
+    <link rel="{{ .Rel }}" {{ printf "type=%q" .MediaType.Type | safeHTMLAttr }} href="{{ .Permalink | safeURL }}">
+    {{- end -}}
+    {{ partial "css" . }}
+    {{- hugo.Generator -}}
+    {{- if .Resources.ByType "image" -}}
+        {{- if .Params.featured -}}
+        {{- with .Resources.Match .Params.featured -}}
+            {{- range first 1 . -}}
+            {{- $image := .Fit "1200x630" -}}
+                <meta name="twitter:card" content="summary_large_image">
+                <meta property="og:image" content="{{ $image.Permalink }}" />
+                <meta property="og:image:width" content="{{ $image.Width }}" />
+                <meta property="og:image:height" content="{{ $image.Height }}" />
+            {{- end -}}
+        {{- end -}}
+        {{- else -}}
+            {{- with .Resources.ByType "image" -}}
+            {{- range first 1 . -}}
+                <meta name="twitter:card" content="summary_large_image">
+                <meta property="og:image" content="{{ .Permalink }}" />
+                <meta property="og:image:width" content="{{ .Width }}" />
+                <meta property="og:image:height" content="{{ .Height }}" />
+            {{- end -}}
+            {{- end -}}
+        {{ end }}
+    {{- else -}}
+    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://rickymoorhouse.uk/images/social-share.png" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content="1200" />
+    {{- end -}}
+    <meta name="description" content="{{ with $description }}{{ . }}{{ else }}{{ with .Summary }}{{ . }}{{ else }}{{ site.Params.metaDescription | default site.Params.description }}{{ end }}{{ end }}" />
+    <meta property="og:description" content="{{ with $description }}{{ . }}{{ else }}{{ with .Summary }}{{ . }}{{ else }}{{ site.Params.metaDescription | default site.Params.description }}{{ end }}{{ end }}" />
+    <meta property="og:title" content="{{ $title }}" />
+    <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}" />
+    <meta property="og:url" content="{{ .Permalink }}" />
+    <meta property="og:site_name" content="{{ .Site.Title }}" />
+    <meta name="twitter:site" content="@rickymoorhouse" />
+    {{ if .Params.keywords }}
+    <meta name="keywords" content="{{ delimit .Params.keywords ", " }}" />
+    {{ end }}
+    <link rel="canonical" href="{{ .Permalink }}" />
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    {{ if .Params.bsky }}<script type="module" src="{{ "js/bskycomments.js" | relURL }}"></script>{{ end }}
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="82e79ef7-d0f5-4488-83a8-c357ace64f06"></script>
+  </head>
+  <body id="top" class="{{ .Site.Params.build }} y{{ .Params.Date.Year }}">
+      <a class="journal-skip-link" href="#main-content">Skip to content</a>
+      <header class="side journal-masthead">
+        <div class="journal-brand"><a href="{{ site.Home.RelPermalink }}" class="logo u-logo" aria-label="Home">{{ partial "journal-logo.html" . }}</a><div id="sitetitle"><a href="{{ site.Home.RelPermalink }}" class="h-card p-name">{{ .Site.Title }}</a><span class="journal-tagline">{{ .Site.Params.description }}</span></div></div>
+        <nav aria-label="Main navigation">
+            
+            <ul class="nav navbar-nav navbar-left">
+                <li><a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>Journal</a></li>
+                {{ range sort .Site.Menus.main }}
+                <li{{ if ne (lower .Name) "photos" }} class="journal-nav-secondary"{{ end }}><a href="{{ .URL }}"{{ if or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+                {{ end }}
+                <li class="journal-theme-control">
+                    {{ $appearance := slice (dict "mode" "system" "icon" "contrast") (dict "mode" "dark" "icon" "moon") (dict "mode" "light" "icon" "sun") }}
+                    <button type="button" id="theme-toggle" aria-label="Appearance: System" title="Appearance: System" aria-expanded="false" aria-controls="journal-theme-picker">
+                        {{ range $appearance }}<span class="theme-icon" data-theme-icon="{{ .mode }}"{{ if ne .mode "system" }} hidden{{ end }}>{{ partial "journal-icon" .icon }}</span>{{ end }}
+                    </button>
+                    <div id="journal-theme-picker" class="journal-theme-picker" role="group" aria-label="Appearance" hidden>
+                        {{ range $appearance }}
+                        <button type="button" data-theme-choice="{{ .mode }}" aria-pressed="{{ eq .mode "system" }}">
+                            {{ partial "journal-icon" .icon }}{{ .mode | title }}<span class="journal-theme-check" aria-hidden="true">✓</span>
+                        </button>
+                        {{ end }}
+                    </div>
+                </li>
+                <li>
+                    {{ $searchMarkup := partialCached "journal-icon" (dict "name" "search" "inline" true) "inline-search" }}
+                    {{ $searchMask := resources.FromString "images/journal-search.svg" (string $searchMarkup) | fingerprint }}
+                    <pagefind-modal-trigger compact="true" hide-shortcut="true" shortcut="/" style="{{ printf "--journal-search-mask:url(%q)" $searchMask.RelPermalink | safeCSS }}"></pagefind-modal-trigger>
+                    <pagefind-modal>
+                        <pagefind-modal-header>
+                            <pagefind-input></pagefind-input>
+                        </pagefind-modal-header>
+                        <pagefind-modal-body>
+                            <pagefind-summary></pagefind-summary>
+                            <p class="journal-search-hint" hidden>Try fewer words or a name from the title.</p>
+                            {{ partial "search-results.html" . }}
+                        </pagefind-modal-body>
+                        <pagefind-modal-footer>
+                            <pagefind-keyboard-hints></pagefind-keyboard-hints>
+                        </pagefind-modal-footer>
+                        </pagefind-modal>
+                </li>
+                <li class="journal-mobile-menu-item">
+                    <details class="journal-mobile-menu">
+                        <summary aria-label="More navigation">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        </summary>
+                        <ul class="journal-mobile-menu-panel">
+                            {{ range sort .Site.Menus.main }}
+                            {{ if ne (lower .Name) "photos" }}
+                            <li><a href="{{ .URL }}"{{ if or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+                            {{ end }}
+                            {{ end }}
+                        </ul>
+                    </details>
+                </li>
+            </ul>
+        </nav>
+    </header>
+    <link href="/pagefind/pagefind-component-ui.css" rel="stylesheet">
+    <script type="module">
+        import "/pagefind/pagefind-component-ui.js";
+
+        const search = window.PagefindComponents.getInstanceManager().getInstance("default");
+        const hint = document.querySelector(".journal-search-hint");
+        search.on("search", () => { hint.hidden = true; });
+        search.on("results", ({ results }) => {
+            hint.hidden = !search.searchTerm || results.length > 0;
+        });
+    </script>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const media = matchMedia('(prefers-color-scheme: dark)');
+        const trigger = document.getElementById('theme-toggle');
+        const picker = document.getElementById('journal-theme-picker');
+        const choices = picker.querySelectorAll('[data-theme-choice]');
+        const icons = trigger.querySelectorAll('[data-theme-icon]');
+        let preference = 'system';
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'dark' || saved === 'light') preference = saved;
+        } catch {}
+
+        const apply = () => {
+          const theme = preference === 'system' ? (media.matches ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.pfTheme = theme;
+          const label = 'Appearance: ' + preference[0].toUpperCase() + preference.slice(1);
+          trigger.setAttribute('aria-label', label);
+          trigger.title = label;
+          icons.forEach(icon => { icon.hidden = icon.dataset.themeIcon !== preference; });
+          choices.forEach(choice => {
+            choice.setAttribute('aria-pressed', String(choice.dataset.themeChoice === preference));
+          });
+        };
+        const setOpen = open => {
+          picker.hidden = !open;
+          trigger.setAttribute('aria-expanded', String(open));
+        };
+        apply();
+        trigger.addEventListener('click', () => setOpen(picker.hidden));
+        choices.forEach(choice => choice.addEventListener('click', () => {
+          preference = choice.dataset.themeChoice;
+          try {
+            if (preference === 'system') localStorage.removeItem('theme');
+            else localStorage.setItem('theme', preference);
+          } catch {}
+          apply();
+          setOpen(false);
+          trigger.focus();
+        }));
+        const control = trigger.parentElement;
+        control.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && !picker.hidden) {
+            setOpen(false);
+            trigger.focus();
+          }
+        });
+        document.addEventListener('focusin', event => {
+          if (!control.contains(event.target)) setOpen(false);
+        });
+        document.addEventListener('pointerdown', event => {
+          if (!control.contains(event.target)) setOpen(false);
+        });
+        media.addEventListener('change', () => { if (preference === 'system') apply(); });
+      })();
+    </script>

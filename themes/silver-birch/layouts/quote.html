@@ -1,0 +1,10 @@
+{{ partial "header" . }}
+<main class="single" data-pagefind-body id="main-content" tabindex="-1">
+    <article class="quote">
+      <h1 class="journal-visually-hidden">{{ .Title }}</h1>
+      <figure class="text-left">{{ .Content }}</figure>
+    </article>
+{{ partial "item-footer.html" . }}
+{{ partial "article-navigation.html" . }}
+</main>
+{{ partial "footer.html" . }}

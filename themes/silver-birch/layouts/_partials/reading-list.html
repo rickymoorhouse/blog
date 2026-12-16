@@ -1,0 +1,27 @@
+<ul class="reading-list">
+  {{ range .events }}
+    {{ $title := .work.title }}
+    <li id="{{ .id }}">
+      {{ if not $.overview }}{{ range .formerIDs }}<span id="{{ . }}"></span>{{ end }}{{ end }}
+      {{ if $.overview }}<h3 class="reading-title">{{ $title }}</h3>{{ else }}<h2 class="reading-title">{{ $title }}</h2>{{ end }}
+      {{ if or .work.author .work.series .work.kind .format .status .reread .posted .rating .collectionTitle }}
+        <ul class="reading-meta" aria-label="Book details">
+          {{ with .work.author }}<li>{{ . }}</li>{{ end }}
+          {{ with .format }}<li>{{ . }}</li>{{ end }}
+          {{ with .work.series }}<li>{{ . }}</li>{{ end }}
+          {{ with .collectionTitle }}<li>In {{ . }}</li>{{ end }}
+          {{ if eq .work.kind "collection" }}<li>Collection</li>{{ end }}
+          {{ if .reread }}<li>Reread</li>{{ end }}
+          {{ with .status }}<li>{{ index (dict "unfinished" "Unfinished" "reading" "In progress") . }}</li>{{ end }}
+          {{ if and .posted .note }}
+            <li><time datetime="{{ .posted }}">{{ .note.Date.Format "2 Jan 2006" }}</time></li>
+          {{ end }}
+          {{ with .rating }}
+            <li><span role="img" aria-label="{{ . }} out of 5 stars" class="reading-rating">{{ strings.Repeat . "★" }}{{ strings.Repeat (sub 5 .) "☆" }}</span></li>
+          {{ end }}
+        </ul>
+      {{ end }}
+      {{ with .excerpt }}<p class="reading-excerpt">{{ . }}</p>{{ end }}
+    </li>
+  {{ end }}
+</ul>

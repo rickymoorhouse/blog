@@ -1,0 +1,5 @@
+{{ with .Resources.ByType "image" }}
+{{ range . }}
+    {{ if ne .Name "featured-card.png" }}{{ partial "photo" . }}{{ end }}
+{{ end }}
+{{ end }}

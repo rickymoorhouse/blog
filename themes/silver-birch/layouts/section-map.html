@@ -1,0 +1,142 @@
+{{ partial "header" . }}
+{{ partial "mapbox-assets" . }}
+{{ $overlays := hugo.Data.silverBirch.mapOverlays }}
+      <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": {{ partial "schema-type.html" . }},
+      "headline": {{ .Title }},
+      "description": {{ partial "plain-description.html" . }},
+      "url": {{ .Permalink }},
+      {{ if not .Date.IsZero }}"datePublished": {{ .Date.Format "2006-01-02T15:04:05-07:00" }},{{ end }}
+      {{ if not .Lastmod.IsZero }}"dateModified": {{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }},{{ end }}
+      {{ if .Resources.ByType "image" }}{{ if .Params.featured }}{{ with .Resources.Match .Params.featured }}{{ range first 1 . }}"image": {{ .Permalink }},{{ end }}{{ end }}{{ else }}{{ with .Resources.ByType "image" }}{{ range first 1 . }}"image": {{ .Permalink }},{{ end }}{{ end }}{{ end }}{{ end }}
+      "author": {
+        "@type": "Person",
+        "name": {{ .Site.Params.author }},
+        "url": {{ .Site.BaseURL }}
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": {{ .Site.Params.author }}
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": {{ .Permalink }}
+      }
+    }
+    </script>
+{{ $itinerary := .Content }}
+{{ $story := "" }}
+{{ if in .RawContent "<!--more-->" }}
+  {{ $itinerary = .Summary }}
+  {{ $story = .ContentWithoutSummary }}
+{{ end }}
+{{/* The historical itineraries begin with a copy of the page title. Keep its anchor. */}}
+{{ $heading := findRESubmatch `^\s*<h[1-6](?: id="([^"]+)")?>([^<]+)</h[1-6]>` $itinerary 1 }}
+{{ $titleAnchor := "section-map-title" }}
+{{ with $heading }}
+  {{ if eq (htmlUnescape (index . 0 2)) $.Title }}
+    {{ $itinerary = strings.TrimPrefix (index . 0 0) $itinerary }}
+    {{ $titleAnchor = index . 0 1 | default $titleAnchor }}
+  {{ end }}
+{{ end }}
+<main id="main-content" tabindex="-1" class="blog single" data-pagefind-body>
+  <section class="site journal-map-page journal-section-map" aria-labelledby="{{ $titleAnchor }}">
+    <h1 id="{{ $titleAnchor }}">{{ .Title }}</h1>
+    <div class="journal-section-map-layout">
+      <div class="site-content" id="map"></div>
+      {{ with $itinerary }}
+        <section class="journal-itinerary" id="summary" aria-labelledby="itinerary-title">
+          <h2 id="itinerary-title">Itinerary</h2>
+          {{ partial "photograph-rows.html" . }}
+        </section>
+      {{ end }}
+    </div>
+  </section>
+  {{ with $story }}
+    <article class="h-entry journal-section-story">
+      <div class="text-left e-content">{{ partial "photograph-rows.html" . }}</div>
+    </article>
+  {{ end }}
+  {{ partial "item-footer.html" . }}
+  {{ partial "article-navigation.html" . }}
+</main>
+{{ partial "journal-map-script.html" . }}
+<script>
+
+const sectionPoints = {{ .Params.geojson }};
+const sectionLines = {{ .Params.geojsonLines }};
+const bounds = new mapboxgl.LngLatBounds();
+let hasBounds = false;
+function extendBounds(coordinates) {
+  if (!Array.isArray(coordinates)) return;
+  if (Number.isFinite(coordinates[0]) && Number.isFinite(coordinates[1])) {
+    bounds.extend(coordinates.slice(0, 2));
+    hasBounds = true;
+  } else {
+    coordinates.forEach(extendBounds);
+  }
+}
+for (const collection of [sectionPoints, sectionLines]) {
+  for (const feature of collection?.features ?? []) {
+    extendBounds(feature.geometry?.coordinates);
+  }
+}
+
+const fitBoundsOptions = { padding: 36, maxZoom: 13, animate: false };
+const map = createJournalMap(hasBounds ? { bounds, fitBoundsOptions } : {
+  center: [{{ .Params.lng }}, {{ .Params.lat }}],
+  zoom: {{ .Params.zoom }}
+}, { useCSSHeight: true });
+
+if (hasBounds) {
+  map.on('resize', () => map.fitBounds(bounds, fitBoundsOptions));
+}
+
+map.scrollZoom.disable();
+map.on('style.load', () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  if (sectionLines) {
+    map.addSource('lines', { type: 'geojson', data: sectionLines });
+    map.addLayer({
+      id: 'lines',
+      type: 'line',
+      source: 'lines',
+      paint: {
+        'line-color': dark ? {{ $overlays.walking.dark }} : {{ $overlays.walking.light }},
+        'line-width': 2,
+        'line-emissive-strength': 1
+      }
+    });
+  }
+  if (sectionPoints) {
+    map.addSource('points', { type: 'geojson', data: sectionPoints });
+    map.addLayer({
+      id: 'points',
+      type: 'circle',
+      source: 'points',
+      paint: {
+        'circle-color': dark ? {{ $overlays.places.dark }} : {{ $overlays.places.light }},
+        'circle-radius': 6,
+        'circle-emissive-strength': 1,
+        'circle-stroke-width': 1,
+        'circle-stroke-color': dark ? {{ $overlays.markerOutline.dark }} : {{ $overlays.markerOutline.light }}
+      }
+    });
+  }
+});
+
+if (sectionPoints) {
+  const popup = new mapboxgl.Popup({ closeButton: true, closeOnClick: true });
+  map.on('mouseenter', 'points', () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'points', () => { map.getCanvas().style.cursor = ''; });
+  map.on('click', 'points', event => {
+    const feature = event.features[0];
+    popup.setLngLat(feature.geometry.coordinates)
+      .setHTML(feature.properties.content)
+      .addTo(map);
+  });
+}
+</script>
+{{ partial "footer" . }}

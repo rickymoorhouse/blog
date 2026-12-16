@@ -1,0 +1,48 @@
+{{- $model := partialCached "connections/model.html" . .Path -}}
+<div class="journal-article-followup">
+  {{ with $model.entries }}
+    <section class="journal-connections" aria-labelledby="connections-heading" data-pagefind-ignore>
+      <h2 id="connections-heading">{{ $.Params.connections_heading | default "Connections" }}</h2>
+      <ul class="journal-connection-list" role="list">
+        {{ range . }}
+          <li>
+            {{ partial "journal-stream.html" (dict "pages" (slice .page)) }}
+            {{ with .note }}<p class="journal-connection-note">{{ . }}</p>{{ end }}
+          </li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
+  {{ $back := site.GetPage "/stream" }}
+  {{ $label := "Journal" }}
+  {{ if in (slice "walk" "section-map") .Layout }}
+    {{ $back = site.GetPage "/travel" }}
+    {{ $label = "Travel" }}
+  {{ else if and .Section (ne .Section "blog") (ne .Section "microblog") }}
+    {{ with .Parent }}
+      {{ $back = . }}
+      {{ $label = .LinkTitle }}
+    {{ end }}
+  {{ end }}
+  {{ $onward := $model.onward }}
+  {{ $onwardLabel := "" }}
+  {{ if and (not .Params.onward) (not $onward) }}
+    {{ if and (eq .Section "microblog") (partial "journal-is-reading" .) }}
+      {{ $onward = site.GetPage "/reading" }}
+      {{ $onwardLabel = "Browse the reading journal" }}
+    {{ else if in (slice "shows" "photos") .Section }}
+      {{ $onward = .NextInSection | default .PrevInSection }}
+    {{ end }}
+  {{ end }}
+  {{ range $model.entries }}
+    {{ if eq .page $onward }}{{ $onward = false }}{{ end }}
+  {{ end }}
+  <nav class="journal-article-navigation" aria-label="Article navigation" data-pagefind-ignore>
+    {{ with $back }}
+      <a href="{{ .RelPermalink }}">{{ partial "journal-icon.html" "arrow-left" }} <span>Back to {{ $label }}</span></a>
+    {{ end }}
+    {{ if and $onward (ne $onward $back) }}
+      <a href="{{ $onward.RelPermalink }}"><span>{{ $onwardLabel | default $onward.LinkTitle }}</span> {{ partial "journal-icon.html" "arrow-right" }}</a>
+    {{ end }}
+  </nav>
+</div>

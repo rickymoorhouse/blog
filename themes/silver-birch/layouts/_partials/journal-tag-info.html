@@ -1,0 +1,2 @@
+{{- $metadata := index hugo.Data.tag_metadata (.Data.Term | lower | urlize) -}}
+{{- return (dict "name" ($metadata.name | default .Title) "description" ($metadata.description | default .Description)) -}}

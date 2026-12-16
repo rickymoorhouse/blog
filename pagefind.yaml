@@ -1,7 +1,7 @@
-# pagefind.yml
+# Index eligibility is declared by data-pagefind-body in the HTML templates.
 site: public
 output_subdir: pagefind
 exclude_selectors:
   - "aside"
   - ".bloglist"
-glob: "{photos/[2]*/**/*.html,blog/[2]*/[!page]*/**/*.html}"
+  - ".journal-metadata"

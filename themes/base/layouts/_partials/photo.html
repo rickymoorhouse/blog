@@ -1,0 +1,11 @@
+{{- $caption := "" -}}
+{{- if reflect.IsImageResourceWithMeta . -}}
+  {{- with .Meta -}}{{- with .Exif -}}{{- $caption = strings.TrimSpace .ImageDescription -}}{{- end -}}{{- end -}}
+{{- end -}}
+<div class="Image"><figure>
+    <a class="glightbox" href="{{ .RelPermalink }}" data-description="{{ $caption }}"{{ if not $caption }} aria-label="Open photo {{ .Name }}"{{ end }}>
+        {{ $image := .Fill "400x400 center" }}
+        <img src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" loading="lazy" decoding="async" alt="{{ $caption }}">
+    </a>
+    {{ with $caption }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure></div>

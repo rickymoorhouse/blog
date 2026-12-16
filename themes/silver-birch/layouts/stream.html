@@ -1,0 +1,18 @@
+{{ partial "header" . }}
+<main id="main-content" tabindex="-1" class="unified-feed">
+  <h1 class="journal-index-title">{{ .Title }}</h1>
+  <div class="journal-index-intro">{{ .Content }}</div>
+  <nav aria-label="Journal collections" class="journal-collections">
+    <ul>
+      <li><a href="{{ "apic/" | relURL }}">API Connect</a></li>
+      <li><a href="{{ "reading/" | relURL }}">Reading</a></li>
+      <li><a href="{{ "photos/" | relURL }}">Photography</a></li>
+      <li><a href="{{ "travel/" | relURL }}">Travel</a></li>
+      <li><a href="{{ "shows/" | relURL }}">Shows</a></li>
+      <li><a href="{{ "archive/" | relURL }}">Archive and search</a></li>
+    </ul>
+  </nav>
+  {{ $stream := where site.RegularPages "Section" "in" site.Params.MainSections }}
+  {{ partial "journal-filters.html" (dict "pages" $stream.ByDate.Reverse "page" .) }}
+</main>
+{{ partial "footer" . }}
