@@ -1,0 +1,15 @@
+{{ partial "header" . }}
+<main id="main-content" tabindex="-1" class="unified-feed journal-period-archive">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  {{/* Keep the existing page size and membership so pagination URLs still work. */}}
+  {{ $paginator := .Paginate .Pages.ByDate.Reverse 12 }}
+  {{ range $paginator.Pages.GroupByDate "January 2006" }}
+    <section class="journal-archive-month" aria-labelledby="{{ .Key | anchorize }}">
+      <h2 id="{{ .Key | anchorize }}">{{ .Key }}</h2>
+      {{ partial "journal-stream.html" (dict "pages" .Pages "archive" true) }}
+    </section>
+  {{ end }}
+  {{ partial "paginator" . }}
+</main>
+{{ partial "footer" . }}

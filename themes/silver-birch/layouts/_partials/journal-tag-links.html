@@ -1,0 +1,3 @@
+{{- range .GetTerms "tags" }}
+  <a class="item-tag p-category" href="{{ .RelPermalink }}">{{ (partial "journal-tag-info.html" .).name }}</a>
+{{- end }}

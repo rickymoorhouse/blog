@@ -1,0 +1,63 @@
+{{ partial "header" . }}
+
+<main id="main-content" tabindex="-1" class="archive">
+    <h1>{{ .Title }}</h1>
+    <pagefind-modal-trigger hide-shortcut="true"></pagefind-modal-trigger>
+
+    <div class="archive-content">
+            <section class="archive-section" aria-labelledby="archive-years">
+                <h2 id="archive-years">Years</h2>
+                <ul class="archive-list years-list">
+                    {{ $pages := where .Site.Pages "Type" "in" "blog" }}
+                    {{ $years := where ($pages.GroupByDate "2006") "Key" "gt" "1981" }}
+                    {{ $maxCount := 0 }}
+                    {{ range $years }}
+                        {{ $maxCount = math.Max $maxCount (len .Pages) }}
+                    {{ end }}
+                    {{ range $years }}
+                    {{ $count := len .Pages }}
+                    <li>
+                        <a href="{{ $.Site.BaseURL }}blog/{{ .Key }}/">{{ .Key }}</a>
+                        <span class="count" style="--archive-year-share: {{ div (float $count) $maxCount }};">{{ $count }}</span>
+                    </li>
+                    {{ end }}
+                </ul>
+            </section>
+
+            <section class="archive-section" aria-labelledby="archive-tags">
+                <h2 id="archive-tags">Tags</h2>
+                <ul class="archive-list tags-list">
+                    {{ range $taxonomy := .Site.Taxonomies.tags.ByCount | first 50 }}
+                    {{ if gt $taxonomy.Count 1 }}
+                    <li>
+                        <a href="{{ $taxonomy.Page.RelPermalink }}">{{ (partial "journal-tag-info.html" $taxonomy.Page).name }}</a>
+                        <span class="count" style="--archive-count-width: min(calc({{ $taxonomy.Count }} * 2pt), 35pt);">{{ $taxonomy.Count }}</span>
+                    </li>
+                    {{ end }}
+                    {{ end }}
+                </ul>
+            </section>
+    </div>
+</main>
+
+<script>
+  (() => {
+    const trigger = document.querySelector('main.archive pagefind-modal-trigger');
+    const modal = document.querySelector('pagefind-modal');
+    if (!trigger || !modal) return;
+
+    let openedFromArchive = false;
+    trigger.addEventListener('click', event => {
+      if (event.target.closest('button')) openedFromArchive = true;
+    });
+    modal.addEventListener('close', () => {
+      const button = trigger.querySelector('button');
+      requestAnimationFrame(() => {
+        button?.setAttribute('aria-expanded', 'false');
+        if (openedFromArchive) button?.focus();
+        openedFromArchive = false;
+      });
+    }, true);
+  })();
+</script>
+{{ partial "footer.html" . }}

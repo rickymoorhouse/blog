@@ -1,0 +1,43 @@
+{{ with .OutputFormats.Get "markdown" }}
+<div class="markdown-links" role="group" aria-label="Markdown">
+  {{ partial "journal-icon.html" "file" }}
+  <a href="{{ .RelPermalink }}" type="text/markdown">View Markdown</a>
+  <span class="copy-markdown-wrap" hidden><button type="button" class="copy-markdown" data-src="{{ .RelPermalink }}">Copy Markdown</button></span>
+  <span class="journal-visually-hidden" role="status"></span>
+</div>
+<script>
+(function () {
+    const group = document.currentScript.previousElementSibling;
+    const button = group.querySelector('.copy-markdown');
+    const status = group.querySelector('[role="status"]');
+    if (!navigator.clipboard || !window.fetch) return;
+
+    button.parentElement.hidden = false;
+    let reset;
+    button.addEventListener('click', async function () {
+        clearTimeout(reset);
+        status.textContent = '';
+        button.textContent = 'Copy Markdown';
+        try {
+            const text = fetch(button.dataset.src).then(response => {
+                if (!response.ok) throw new Error(response.status);
+                return response.text();
+            });
+            // Safari requires the clipboard write to begin within the user gesture.
+            if (window.ClipboardItem && navigator.clipboard.write) {
+                const blob = text.then(value => new Blob([value], { type: 'text/plain' }));
+                await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+            } else {
+                await navigator.clipboard.writeText(await text);
+            }
+            button.textContent = 'Copied';
+            status.textContent = 'Markdown copied to clipboard.';
+        } catch {
+            button.textContent = 'Copy failed';
+            status.textContent = 'Could not copy Markdown.';
+        }
+        reset = setTimeout(() => { button.textContent = 'Copy Markdown'; }, 2000);
+    });
+})();
+</script>
+{{ end }}

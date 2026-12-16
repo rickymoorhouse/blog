@@ -1,0 +1,18 @@
+{{ partial "header" . }}
+<main id="main-content" tabindex="-1" class="walk {{ .Type }} single" data-pagefind-body >
+  <article class="h-entry">
+
+    {{ partial "item-header" (dict "page" . "mode" "single") }}
+    {{ partial "map" . }}
+      <!-- site-content -->
+    <div class="text-left e-content">{{ partial "photograph-rows.html" .Content }}</div>
+    {{ if not .Params.hideImages }}
+      {{ range partial "remaining-photographs.html" (dict "page" . "content" .Content) }}
+        {{ partial "photo.html" . }}
+      {{ end }}
+    {{ end }}
+    {{ partial "item-footer" . }}
+    </article>
+    {{ partial "article-navigation.html" . }}
+</main>
+{{ partial "footer.html" . }}

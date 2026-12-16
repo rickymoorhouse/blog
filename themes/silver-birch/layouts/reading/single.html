@@ -1,0 +1,13 @@
+{{ partial "header" . }}
+<main id="main-content" tabindex="-1" class="single reading-journal" data-pagefind-body>
+  <h1>{{ .Title }}</h1>
+  {{ partial "reading-years" . }}
+  {{ $events := where (partialCached "reading/events.html" .) "year" (int .File.ContentBaseName) }}
+  {{ with $events }}
+    {{ partial "reading-list" (dict "events" .) }}
+  {{ else }}
+    <div class="e-content">{{ .Content }}</div>
+  {{ end }}
+  {{ partial "markdown-links.html" . }}
+</main>
+{{ partial "footer" . }}

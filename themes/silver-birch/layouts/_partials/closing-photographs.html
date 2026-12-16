@@ -1,0 +1,10 @@
+{{- if not .page.Params.hideImages -}}
+  {{- with partial "remaining-photographs.html" . }}
+    <section class="journal-closing-photos" aria-labelledby="closing-photos-title">
+      <h2 id="closing-photos-title">Photographs</h2>
+      <div class="journal-article-photos journal-article-photos--gallery">
+        {{ range . }}{{ partial "photographs/figure.html" (dict "photo" . "width" 760) }}{{ end }}
+      </div>
+    </section>
+  {{- end -}}
+{{- end -}}

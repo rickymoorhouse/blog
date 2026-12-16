@@ -1,0 +1,55 @@
+{{ $mode := .mode }}
+{{ with .page }}
+{{ $single := and (eq $mode "single") (ne .Params.layout "event") }}
+<header{{ if $single }} class="journal-article-header"{{ end }}>
+{{ if $single }}
+  {{ partial "journal-metadata" . }}
+  <h1 class="p-name" data-pagefind-weight="10">{{ partial "journal-title-link.html" . }}</h1>
+  {{ with .Description }}<p class="journal-deck" data-pagefind-weight="2">{{ . }}</p>{{ end }}
+  {{ if gt .Lastmod .Date }}<p class="journal-updated">Last updated <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "2 Jan 2006" }}</time></p>{{ end }}
+{{ else }}
+{{ $dateFormat := .Site.Params.dateFormat | default "January 2, 2006" }}
+{{ $subtitle := .Description | default (.Date.Format $dateFormat) }}
+{{- $category := .Params.category -}}
+{{- if and (not $category) (eq .Type "photos") -}}
+    {{- $category = "Visual" -}}
+{{- end -}}
+{{ if eq "event" .Params.layout }}
+{{ if eq $mode "single" }}<h1 class="p-name journal-entry-title" data-pagefind-weight="10">{{ .Title }}</h1>{{ else }}<h2 class="p-name journal-entry-title">{{ .Title }}</h2>{{ end }}
+<div class="journal-legacy-meta">
+    <time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z0700" }}">{{ $subtitle }}</time>
+    {{ if .Params.end }}
+    - <time datetime="{{ .Params.end | dateFormat "2006-01-02" }}">{{.Params.end | dateFormat $dateFormat }}</time>
+    {{ end}}
+</div>
+
+{{ else }}
+    <h2 class="journal-entry-title {{ if .Params.link }}external{{ else }}p-name{{ end }}">{{ partial "journal-title-link.html" . }}</h2>
+    {{ if ne .Type "page" }}
+    {{ if eq "1 Jan 0001" $subtitle }}&nbsp;{{ else }}
+    <div class="journal-legacy-meta">
+        <span>
+        <time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z0700" }}">{{ $subtitle }}</time>
+        {{ if .Params.distance }}
+            <strong>Distance:</strong> {{ .Params.distance }}
+        {{ end }}
+        </span>
+
+        {{- if compare.Gt .Lastmod .Date -}}
+        <div class="subtitle ml-2">
+            Last updated <time datetime="{{ .Lastmod }}">{{ .Lastmod | time.Format ":date_medium" }}</time>
+        </div>
+        {{- end -}}    
+        <div class="tags {{$category | lower}}">
+            {{ partial "journal-tag-links.html" . }}
+            {{ if .Params.theatricalia }}
+            <a href="{{ .Params.theatricalia }}" target="_blank" class="theatricalia-link">Theatricalia</a>
+            {{ end }}
+        </div>
+
+    </div>
+    {{ end }}{{ end }}
+{{ end }}
+{{ end }}
+</header>
+{{ end }}

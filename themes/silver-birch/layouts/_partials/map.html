@@ -1,0 +1,56 @@
+{{ if .Params.coordinates }}
+{{ $overlays := hugo.Data.silverBirch.mapOverlays }}
+{{ partial "mapbox-assets" . }}
+<div class="site-content journal-route-map" id="map"></div>
+<script>
+(() => {
+  const root = document.documentElement;
+  const dark = () => root.dataset.theme === 'dark';
+  const style = () => dark() ? {{ site.Params.mapboxStyles.dark | default "mapbox://styles/mapbox/dark-v10" }} : {{ site.Params.mapboxStyles.light | default "mapbox://styles/mapbox/light-v10" }};
+  const route = {type:'Feature',geometry:{type:'LineString',coordinates:{{ .Params.coordinates }}}};
+  mapboxgl.accessToken = '{{ .Site.Params.mapboxAccessToken }}';
+  let activeStyle = style();
+  const bounds = route.geometry.coordinates.reduce((extent, [lng, lat]) => extent.extend([lng, lat]), new mapboxgl.LngLatBounds());
+  const map = new mapboxgl.Map({container:'map',bounds,fitBoundsOptions:{padding:24,maxZoom:17},style:activeStyle});
+  const endpoints = [];
+  {{ if eq .Params.layout "walk" }}
+  if (route.geometry.coordinates.length > 1) {
+    const start = route.geometry.coordinates[0].slice(0, 2);
+    const finish = route.geometry.coordinates.at(-1).slice(0, 2);
+    const point = (coordinates, name) => ({
+      type: 'Feature', geometry: { type: 'Point', coordinates }, properties: { name }
+    });
+    if (start.every((value, index) => value === finish[index])) {
+      endpoints.push(point(start, 'Start and finish'));
+    } else {
+      endpoints.push(point(start, 'Start'), point(finish, 'Finish'));
+    }
+  }
+  {{ end }}
+  map.on('style.load', () => {
+    if (!map.getSource('route')) map.addSource('route',{type:'geojson',data:route});
+    if (!map.getLayer('route')) map.addLayer({id:'route',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':dark()?{{ $overlays.walking.dark }}:{{ $overlays.walking.light }},'line-width':3,'line-opacity':.95,'line-emissive-strength':1}});
+    if (endpoints.length) {
+      map.addSource('route-endpoints', {
+        type: 'geojson', data: { type: 'FeatureCollection', features: endpoints }
+      });
+      map.addLayer({
+        id: 'route-endpoints', type: 'circle', source: 'route-endpoints',
+        paint: {
+          'circle-color': dark() ? {{ $overlays.places.dark }} : {{ $overlays.places.light }},
+          'circle-radius': 6,
+          'circle-emissive-strength': 1,
+          'circle-stroke-width': 2,
+          'circle-stroke-color': dark() ? {{ $overlays.markerOutline.dark }} : {{ $overlays.markerOutline.light }}
+        }
+      });
+    }
+  });
+  new MutationObserver(() => {
+    const next=style();
+    if(next!==activeStyle){activeStyle=next;map.setStyle(next,{diff:false});}
+  }).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  if(window.ResizeObserver) new ResizeObserver(()=>map.resize()).observe(map.getContainer());
+})();
+</script>
+{{ end }}

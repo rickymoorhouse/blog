@@ -1,0 +1,3 @@
+{{- $link := .Params.link | default .RelPermalink -}}
+<a class="{{ if .Params.link }}external{{ else }}u-url{{ end }}" href="{{ $link }}">{{ .Title }}</a>
+{{- /* Keep whitespace out of the heading when rendered inline. */ -}}

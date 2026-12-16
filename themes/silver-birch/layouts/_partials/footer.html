@@ -1,0 +1,42 @@
+{{ $hasLightbox := or .IsHome .IsSection (gt (len (.Resources.ByType "image")) 0) }}
+{{ if $hasLightbox }}<script src="{{ "js/glightbox.min.js" | relURL }}"></script>
+<script type="text/javascript">
+  const lightbox = GLightbox({
+    touchNavigation: true,
+    loop: true,
+    autoplayVideos: true,
+    svg: {
+        prev: '<svg class="icon" viewBox="0 0 7 7" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><path d="M4.928,1.34c-0,0 -0.793,1.484 -0.788,2.029c0.004,0.544 0.78,2.129 0.78,2.129l-2.923,-2.118l2.931,-2.04Z" style="fill:#098;"/></svg>',
+        next: '<svg class="icon" viewBox="0 0 7 7" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><path d="M1.997,1.34c0,0 0.793,1.484 0.788,2.029c-0.004,0.544 -0.779,2.129 -0.779,2.129l2.922,-2.118l-2.931,-2.04Z" style="fill:#098;"/></svg>'
+    }
+});
+</script>
+{{ end }}
+<footer class="journal-site-footer">
+  <div class="journal-footer-inner">
+    <p class="journal-footer-welcome">A little corner of the web</p>
+    <nav class="journal-footer-links" aria-label="Explore the site">
+      <section><h2>Explore</h2><ul>
+        <li><a href="{{ site.Home.RelPermalink }}">Journal</a></li>
+        <li><a href="{{ "photos/" | relURL }}">Photography</a></li>
+        <li><a href="{{ "reading/" | relURL }}">Reading journal</a></li>
+        <li><a href="{{ "projects/" | relURL }}">Things I've made</a></li>
+        <li><a href="{{ "archive/" | relURL }}">The archive</a></li>
+      </ul></section>
+      <section><h2>Beyond this site</h2><ul>
+        <li><a href="{{ "blogroll/" | relURL }}">Blogroll</a></li>
+        <li><a href="{{ "feed.xml" | relURL }}" rel="alternate" type="application/rss+xml">RSS Feed</a></li>
+        {{ range sort .Site.Menus.icon }}<li><a rel="me" href="{{ .URL }}">{{ .Name | humanize }}</a></li>{{ end }}
+      </ul></section>
+      <section><h2>About this place</h2><ul>
+        <li><a href="{{ "about/" | relURL }}">About me</a></li>
+        <li><a href="{{ "colophon/" | relURL }}">Colophon</a></li>
+        <li><a href="{{ "contact/" | relURL }}">Contact</a></li>
+        <li><a href="#top">Back to top</a></li>
+      </ul></section>
+    </nav>
+    <p class="copyright">&copy; {{ now.Format "2006" }} {{ .Site.Title }} · Made with Hugo and Silver Birch</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -5,6 +5,6 @@ geojson: /map/index.json
 t: /map/index.json
 menu: 
   main:
-    weight: 30
+    weight: 5
 ---
 This map contains places I've visited and stayed overnight at least one night.

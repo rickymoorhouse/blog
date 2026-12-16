@@ -1,0 +1,13 @@
+{{ if and (not .Date.IsZero) (ne .Params.showmetadata false) }}
+{{ $icons := hugo.Data.silverBirch.metadata }}
+<dl class="journal-metadata journal-icon-metadata">
+  <div><dt class="journal-visually-hidden">Date</dt><dd><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format (site.Params.dateFormat | default "2 Jan 2006") }}</time></dd></div>
+  {{ with .Params.category }}<div class="journal-meta-category"><dt class="journal-visually-hidden">Category</dt><dd>{{ . }}</dd></div>{{ end }}
+  {{ with .Params.distance }}<div><dt class="journal-visually-hidden">Distance</dt><dd>{{ replaceRE `(\d)\s*(km|mi)$` `$1 $2` . }}</dd></div>{{ end }}
+  {{ with .Params.metadata }}{{ range . }}{{ if and .label (isset . "value") }}
+    {{ $icon := .icon | default (index $icons.labels (lower .label)) | default "" }}
+    {{ $knownIcon := and $icon (gt (len (where hugo.Data.silverBirch.icons "name" $icon)) 0) }}
+    <div><dt{{ if $knownIcon }} class="journal-visually-hidden"{{ end }}>{{ .label }}</dt><dd>{{ if $knownIcon }}{{ partialCached "journal-icon" $icon $icon }}{{ end }}{{ .value }}</dd></div>
+  {{ end }}{{ end }}{{ end }}
+</dl>
+{{ end }}

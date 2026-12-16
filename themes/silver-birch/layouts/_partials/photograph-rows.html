@@ -1,0 +1,4 @@
+{{- /* Group adjacent eligible blocks in rendered HTML, leaving other output formats alone. */ -}}
+{{- $photo := `<div class="journal-inline-photo" data-photo-row-item style="[^"]+">\s*<figure\b[^>]*>\s*<a\b[^>]*>\s*<img\b[^>]*>\s*</a>\s*(?:<figcaption\b[^>]*>[^<]*</figcaption>\s*)?</figure>\s*</div>` -}}
+{{- $row := printf `%s(?:\s*%s){1,3}` $photo $photo -}}
+{{- replaceRE $row `<div class="journal-article-photos journal-article-photos--row">$0</div>` . | safeHTML -}}

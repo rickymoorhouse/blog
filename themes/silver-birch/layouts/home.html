@@ -1,0 +1,63 @@
+{{ partial "header" . }}
+	{{ $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
+  {{ $paginator := .Paginate $pages 10 }}
+  {{ if eq $paginator.PageNumber 1 }}
+<main id="main-content" tabindex="-1" class="landing" vocab="https://schema.org/" typeof="WebSite">
+  <meta property="name" content="{{ .Site.Title }}">
+  <meta property="abstract" content="Ricky's personal website - where you'll find photos, writing about technology and life.">
+  <meta property="description" content="Ricky's personal site that mixes technical writing about API product and developer experience, API architecture and management (IBM API Connect), SRE, observability and AI agents with personal posts about travel, photography and walking.">
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1 class="journal-visually-hidden">{{ .Site.Title }}</h1>
+    <p class="bio p-note" vocab="https://schema.org/" property="author" typeof="Person">
+      <meta property="name" content="Ricky Moorhouse">
+      Welcome to my collection of things I find interesting - photos, places and technology along my journey. I work with APIs, enjoy spending time with family, walking with the dog and being behind a camera. Enjoy your visit!
+    </p>
+  </section>
+  <!-- Featured Posts -->
+  {{- $featured := partial "featured-entries.html" $pages -}}
+  {{- if $featured -}}
+  <section class="featured" aria-labelledby="selected-heading">
+    <div class="journal-section-heading"><h2 id="selected-heading">Selected journal entries</h2></div>
+    <div class="featured-grid">
+      {{ range $index, $page := $featured }}
+      {{ with $page }}
+      <article class="featured-card">
+        <a href="{{ .RelPermalink }}">
+          {{ $image := false }}
+          {{ with .Params.featured }}{{ $image = $page.Resources.GetMatch . }}{{ end }}
+          {{ if not $image }}{{ with .Resources.ByType "image" }}{{ $image = index . 0 }}{{ end }}{{ end }}
+          <div class="journal-feature-image">
+          {{ with $image }}
+            {{ if in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") .MediaType.SubType }}
+              {{ $thumb := .Fill "900x600 Center webp q82" }}
+              <img src="{{ $thumb.RelPermalink }}" alt="" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}"{{ if eq $index 2 }} loading="lazy"{{ end }}>
+            {{ else }}<img src="{{ .RelPermalink }}" alt="">{{ end }}
+          {{ else }}<div class="journal-feature-placeholder" aria-hidden="true">{{ $page.Type }}</div>{{ end }}
+          </div>
+          <div class="journal-feature-copy">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+            <h3>{{ .Title }}</h3>
+          </div>
+        </a>
+      </article>
+      {{ end }}
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+
+  <!-- Recent Posts -->
+  <section class="recent-posts" aria-label="Recent entries">
+    {{ partial "journal-filters.html" (dict "pages" $pages "paginator" $paginator "page" .) }}
+  </section>
+  {{ else }}
+  <main id="main-content" tabindex="-1" class="unified-feed">
+    <h1 class="journal-visually-hidden">Journal — page {{ $paginator.PageNumber }}</h1>
+    <ul class="post-list">
+      {{ range $paginator.Pages }} {{ .Render "list-item" }} {{ end }}
+    </ul>
+    {{ partial "paginator" . }}
+  {{ end }}
+</main>
+{{ partial "footer" . }}

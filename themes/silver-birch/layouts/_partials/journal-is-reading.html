@@ -1,0 +1,4 @@
+{{- $category := lower (partial "short-list-category" . | string | strings.TrimSpace) -}}
+{{- $tags := slice -}}
+{{- range .Params.tags -}}{{- $tags = $tags | append (lower (string .)) -}}{{- end -}}
+{{- return (or (in (slice "reading" "books" "book" "book review") $category) (gt (len (intersect $tags (slice "reading" "books" "book-review"))) 0) (and (eq .Type "microblog") (gt (len (findRE "(?i)finished reading|currently reading|started reading|📚|📖" .Plain)) 0))) -}}

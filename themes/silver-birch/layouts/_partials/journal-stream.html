@@ -1,0 +1,9 @@
+<ul class="post-list h-feed" typeof="Blog">
+  {{ range .pages }}
+    {{ if $.archive }}
+      {{ partial "post-list-item.html" (dict "page" . "archive" true) }}
+    {{ else }}
+      {{ .Render "list-item" }}
+    {{ end }}
+  {{ end }}
+</ul>

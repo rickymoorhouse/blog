@@ -1,0 +1,53 @@
+ai:
+  name: AI
+allan-king-way:
+  name: Allan King Way
+api:
+  name: API
+api-studio:
+  name: API Studio
+apiconnect:
+  name: API Connect
+  description: Posts on designing, deploying and operating APIs with IBM API Connect.
+aws:
+  name: AWS
+costa-rica:
+  name: Costa Rica
+gitops:
+  name: GitOps
+golang:
+  name: Go
+hostdb:
+  name: HostDB
+hugo:
+  name: Hugo
+iac:
+  name: IaC
+javascript:
+  name: JavaScript
+kubernetes:
+  name: Kubernetes
+linux:
+  name: Linux
+mcp:
+  name: MCP
+mysql:
+  name: MySQL
+nano-gateway:
+  name: Nano Gateway
+openapi:
+  name: OpenAPI
+raspberrypi:
+  name: Raspberry Pi
+saas:
+  name: SaaS
+socialspec:
+  name: SocialSpec
+south-downs:
+  name: South Downs
+sre:
+  name: SRE
+thecompochallenge:
+  name: TheCompoChallenge
+ui:
+  name: UI

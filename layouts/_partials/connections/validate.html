@@ -1,0 +1,5 @@
+{{- range site.RegularPages -}}
+  {{- if or .Params.connections .Params.onward -}}
+    {{- $model := partialCached "connections/model.html" . .Path -}}
+  {{- end -}}
+{{- end -}}
