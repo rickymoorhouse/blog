@@ -669,7 +669,10 @@ test('birch covers the desktop viewport and dusk footer uses its own woodland to
 test('reading journal links years and shows excerpts and accessible ratings', async ({ page }) => {
   await openPage(page, '/reading/');
   const years = page.getByRole('navigation', { name: 'Reading archive by year' });
-  await expect(years.getByRole('link')).toHaveCount(13);
+  const yearPaths = await years.getByRole('link').evaluateAll(links => links.map(link => link.pathname));
+  const establishedYears = Array.from({ length: 13 }, (_, index) => `/reading/${2014 + index}/`);
+  expect(yearPaths).toEqual(expect.arrayContaining(establishedYears));
+  expect(new Set(yearPaths).size).toBe(yearPaths.length);
   await expect(years.getByRole('link', { name: '2014' })).toHaveAttribute('href', '/reading/2014/');
   const recent = page.getByRole('region', { name: 'Recent reading' });
   await expect(recent.getByRole('heading', { name: 'Sunrise on the Reaping' })).toBeVisible();

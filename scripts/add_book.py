@@ -1,6 +1,11 @@
 import datetime
+import fcntl
 import json
+import os
 import re
+import stat
+import tempfile
+import unicodedata
 from pathlib import Path
 
 import click
@@ -11,9 +16,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def normalize_isbn(isbn):
     s = re.sub(r"[\s\-]", "", isbn or "").upper()
-    if len(s) == 13 and s.startswith(("978", "979")) and s.isdigit():
+    if re.fullmatch(r"97[89][0-9]{10}", s) and sum(
+        int(digit) * (3 if i % 2 else 1) for i, digit in enumerate(s)
+    ) % 10 == 0:
         return s
-    if len(s) == 10 and s[:9].isdigit() and (s[9].isdigit() or s[9] == "X"):
+    if re.fullmatch(r"[0-9]{9}[0-9X]", s) and (
+        sum((10 - i) * int(digit) for i, digit in enumerate(s[:9]))
+        + (10 if s[-1] == "X" else int(s[-1]))
+    ) % 11 == 0:
         return isbn10_to_13(s)
     return None
 
@@ -104,103 +114,279 @@ def lookup_and_pick(title, author, accept):
         return normalize_isbn(manual) or None
     try:
         idx = int(choice) - 1
+        if idx < 0:
+            raise IndexError
         return candidates[idx]["isbn"]
     except (ValueError, IndexError):
         click.echo("Invalid choice, skipping ISBN.", err=True)
         return None
 
 
-def update_markdown(title, author, year):
-    reading_dir = ROOT / "content" / "reading"
-    reading_dir.mkdir(parents=True, exist_ok=True)
-    path = reading_dir / f"{year}.md"
-    line = f"- {title} - {author}"
+def match_key(value):
+    return re.sub(r"[^\w]", "", unicodedata.normalize("NFKD", value.casefold()))
 
-    if path.exists():
-        content = path.read_text()
-        if any(l.strip() == line for l in content.splitlines()):
-            click.echo(f"Already present in {path}")
-            return
-        with path.open("a") as f:
-            if content and not content.endswith("\n"):
-                f.write("\n")
-            f.write(line + "\n")
+
+def book_key(catalogue, title, author, book_id):
+    if book_id:
+        if book_id not in catalogue:
+            raise click.ClickException(f"Unknown book ID: {book_id}")
+        return book_id
+    matching = [key for key, work in catalogue.items()
+                if match_key(work["title"]) == match_key(title)
+                and match_key(work.get("author", "")) == match_key(author)]
+    if len(matching) > 1:
+        raise click.ClickException("Multiple works match. Pass --book-id: " + ", ".join(matching))
+    if matching:
+        return matching[0]
+
+    def slug(value):
+        ascii_text = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+        return re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")
+
+    key = slug(title)
+    if not key:
+        raise click.ClickException("The title cannot be converted to a book ID.")
+    if key in catalogue:
+        key = f"{key}-{slug(author)}".rstrip("-")
+    if key in catalogue:
+        raise click.ClickException(f"Book ID already exists: {key}. Check the existing work.")
+    return key
+
+
+def annual_source(path, title, author, year, event_sources):
+    content = path.read_text() if path.exists() else None
+    if content is None:
+        content = f"---\ntitle: {year} Reading Log\ndate: {year}-01-01\n---\n\n"
+    prefix = f"{year}.md:"
+    for source in event_sources:
+        if source.startswith(prefix):
+            return content, source
+
+    entry = f"- {title} - {author}"
+    lines = content.splitlines()
+    for position, line in enumerate(lines, 1):
+        if line.strip() == entry:
+            return content, f"{prefix}{position}"
+    separator = "\n" if content and not content.endswith("\n") else ""
+    return f"{content}{separator}{entry}\n", f"{prefix}{len(lines) + 1}"
+
+
+def legacy_source(legacy, work, event, year, isbn):
+    rows = legacy["books"]
+    owned = [int(ref.removeprefix("books.json#")) - 1
+             for ref in work["sources"] if ref.startswith("books.json#")]
+    if owned:
+        existing = next((ref for ref in event["sources"]
+                         if ref.startswith("books.json#") and "/yearRead/" in ref), None)
+        row_number = int(existing.split("/")[0].split("#")[1]) - 1 if existing else owned[0]
+        row = rows[row_number]
     else:
-        front = f"---\ntitle: {year} Reading Log\ndate: {year}-01-01\n---\n\n"
-        path.write_text(front + line + "\n")
-    click.echo(f"Logged in {path}")
+        row_number = len(rows)
+        row = {"title": work["title"], "author": work["author"], "isbn": isbn or ""}
+        rows.append(row)
+    years = row.setdefault("yearRead", [])
+    year_text = str(year)
+    if year_text not in years:
+        years.append(year_text)
+    if isbn and not row.get("isbn"):
+        row["isbn"] = isbn
+    source = f"books.json#{row_number + 1}"
+    return source, f"{source}/yearRead/{years.index(year_text) + 1}"
 
 
-def update_books_json(title, author, isbn, year):
-    path = ROOT / "data" / "books.json"
-    if not path.exists():
-        raise click.ClickException(f"{path} not found")
+def note_fields(note, post, year):
+    if not note:
+        return {}
+    source = note.resolve()
+    if not source.is_relative_to(ROOT / "content" / "microblog") or source.suffix != ".md":
+        raise click.ClickException("--note must be a Markdown file under content/microblog/.")
+    text = source.read_text()
+    frontmatter, separator, body = text.removeprefix("---\n").partition("\n---\n")
+    if not text.startswith("---\n") or not separator:
+        raise click.ClickException("The reading note needs YAML front matter.")
+    stamp = re.search(r"^date: (\S+)$", frontmatter, re.M)
+    if not stamp or not re.search(r"finished reading|currently reading|started reading|📚|📖|[★⭐]", body, re.I):
+        raise click.ClickException("Use a reading note with a date in its front matter.")
+    try:
+        posted = datetime.datetime.fromisoformat(stamp[1])
+    except ValueError as error:
+        raise click.ClickException("The reading note needs an ISO date.") from error
+    if posted.year != year or (len(stamp[1]) > 10 and posted.tzinfo is None):
+        raise click.ClickException("The note must match --year and include an offset if it has a time.")
+    if not re.fullmatch(r"/microblog/[^/?#\s]+/", post):
+        raise click.ClickException("--post must be the published /microblog/.../ path.")
+    fields = {"post": post, "posted": stamp[1]}
+    stars = re.search(r"[★☆]+", body)
+    if stars:
+        rating = stars[0].count("★")
+        if not 1 <= rating <= 5:
+            raise click.ClickException("The note’s star rating must be from one to five.")
+        fields["rating"] = rating
+    return source.relative_to(ROOT).as_posix(), fields
 
-    data = json.loads(path.read_text())
-    year = str(year)
 
-    norm_title = re.sub(r"[^\w\s]", "", title.lower())
-    for b in data["books"]:
-        if re.sub(r"[^\w\s]", "", b.get("title", "").lower()) == norm_title:
-            years = b.setdefault("yearRead", [])
-            if year not in years:
-                years.append(year)
-            if isbn and not b.get("isbn"):
-                b["isbn"] = isbn
-            click.echo(f"Updated existing entry '{b['title']}' (year {year})")
-            break
-    else:
-        data["books"].append(
-            {
-                "title": title,
-                "author": author,
-                "isbn": isbn or "",
-                "yearRead": [year],
-            }
-        )
-        click.echo(f"Added new entry '{title}'")
+def add_source(record, source):
+    if source not in record["sources"]:
+        record["sources"].append(source)
 
-    with path.open("w") as f:
-        json.dump(data, f, indent=2, ensure_ascii=True)
+
+def records_json(records):
+    rows = [f"  {json.dumps(key)}: {json.dumps(value, ensure_ascii=False)}"
+            for key, value in records.items()]
+    return "{\n" + ",\n".join(rows) + "\n}\n"
+
+
+def save_files(updates):
+    originals = {path: path.read_bytes() if path.exists() else None for path in updates}
+    staged = {}
+    applied = []
+    try:
+        for path, content in updates.items():
+            encoded = content.encode("utf-8")
+            if encoded == originals[path]:
+                continue
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+                staged[path] = Path(temporary.name)
+                temporary.write(encoded)
+            mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o644
+            staged[path].chmod(mode)
+        for path, temporary in staged.items():
+            temporary.replace(path)
+            applied.append(path)
+    except OSError:
+        for path in reversed(applied):
+            if originals[path] is None:
+                path.unlink()
+            else:
+                path.write_bytes(originals[path])
+        raise
+    finally:
+        for temporary in staged.values():
+            temporary.unlink(missing_ok=True)
+
+
+def record_book(title, author, year, book_id, isbn, confirmed_isbn, read_format, status, note):
+    data_dir = ROOT / "data" / "reading"
+    catalogue_path = data_dir / "catalogue.json"
+    events_path = data_dir / "events.json"
+    legacy_path = ROOT / "data" / "books.json"
+    annual_path = ROOT / "content" / "reading" / f"{year}.md"
+    directory = os.open(data_dir, os.O_RDONLY)
+    try:
+        fcntl.flock(directory, fcntl.LOCK_EX)
+        catalogue = json.loads(catalogue_path.read_text())
+        events = json.loads(events_path.read_text())
+        legacy = json.loads(legacy_path.read_text())
+        key = book_key(catalogue, title, author, book_id)
+        work = catalogue.setdefault(key, {"title": title, "author": author, "sources": []})
+        if not work.get("author"):
+            work["author"] = author
+        event_id = next((identifier for identifier, entry in events.items()
+                         if entry["book"] == key and entry["year"] == year), f"{year}-{key}")
+        event = events.setdefault(event_id, {"book": key, "year": year, "sources": []})
+        annual, source = annual_source(annual_path, work["title"], work.get("author") or author,
+                                       year, event["sources"])
+        references = [source]
+        if note:
+            note_source, fields = note
+            if event.get("post", fields["post"]) != fields["post"] or any(
+                item.get("post") == fields["post"] or note_source in item["sources"]
+                for identifier, item in events.items() if identifier != event_id
+            ):
+                raise click.ClickException("The post or reading event is already linked elsewhere.")
+            event.pop("rating", None)
+            event.update(fields)
+            references.append(note_source)
+        for reference in references:
+            if any(reference in other["sources"] for other_key, other in catalogue.items() if other_key != key):
+                raise click.ClickException(f"{reference} is already linked to another work.")
+            add_source(work, reference)
+            add_source(event, reference)
+
+        legacy_work, legacy_read = legacy_source(legacy, work, event, year, isbn)
+        add_source(work, legacy_work)
+        add_source(event, legacy_read)
+        if confirmed_isbn:
+            work.setdefault("isbn13", confirmed_isbn)
+            event["isbn13"] = confirmed_isbn
+        elif isbn and isbn not in work.get("reportedISBNs", []) and isbn != work.get("isbn13"):
+            work.setdefault("reportedISBNs", []).append(isbn)
+        if read_format:
+            event["format"] = read_format
+        if status == "finished":
+            event.pop("status", None)
+        elif status:
+            event["status"] = status
+
+        save_files({
+            annual_path: annual,
+            legacy_path: json.dumps(legacy, indent=2, ensure_ascii=True),
+            catalogue_path: records_json(dict(sorted(catalogue.items()))),
+            events_path: records_json(events),
+        })
+        return event_id
+    finally:
+        os.close(directory)
 
 
 @click.command()
 @click.option("--title", help="Book title (prompted if omitted)")
 @click.option("--author", help="Book author (prompted if omitted)")
-@click.option("--isbn", help="ISBN-13 (skips lookup if provided)")
-@click.option("--year", default=str(datetime.date.today().year), show_default=True, help="Reading log year")
-@click.option("--yes", is_flag=True, help="Accept the first lookup match without asking")
-def main(title, author, isbn, year, yes):
-    """Add a book I've read to the current reading log and data/books.json."""
+@click.option("--book-id", help="Reuse an existing catalogue ID, including for title variants")
+@click.option("--isbn", help="ISBN of the edition you read")
+@click.option("--no-isbn", is_flag=True, help="Skip the optional ISBN lookup")
+@click.option("--year", type=click.IntRange(1000, 9999), default=lambda: datetime.date.today().year,
+              show_default="current year", help="Reading log year")
+@click.option("--format", "read_format", help="Reading format, such as Kobo, Kindle or Paperback")
+@click.option("--status", type=click.Choice(["reading", "finished", "unfinished"]))
+@click.option("--note", type=click.Path(exists=True, dir_okay=False, path_type=Path),
+              help="Existing reading note under content/microblog/")
+@click.option("--post", help="Published path of the reading note")
+@click.option("--yes", is_flag=True, help="Skip confirmation and accept the first ISBN lookup result as a lead")
+def main(title, author, book_id, isbn, no_isbn, year, read_format, status, note, post, yes):
+    """Add a book and its reading event to the reading journal."""
+    if bool(note) != bool(post):
+        raise click.UsageError("--note and --post must be supplied together.")
+    if isbn and no_isbn:
+        raise click.UsageError("Choose either --isbn or --no-isbn.")
+    note = note_fields(note, post, year)
+    if book_id:
+        work = json.loads((ROOT / "data" / "reading" / "catalogue.json").read_text()).get(book_id)
+        if not work:
+            raise click.ClickException(f"Unknown book ID: {book_id}")
+        title = title or work["title"]
+        author = author or work.get("author")
+    title = (title or click.prompt("Title")).strip()
+    author = (author or click.prompt("Author")).strip()
+    if not title or not author or len(title.splitlines()) != 1 or len(author.splitlines()) != 1:
+        raise click.ClickException("Title and author must each be a nonempty single line.")
 
-    if not title:
-        title = click.prompt("Title").strip()
-    if not author:
-        author = click.prompt("Author").strip()
-    if not title or not author:
-        raise click.ClickException("Title and author are required")
-
+    confirmed_isbn = None
     if isbn:
-        isbn = normalize_isbn(isbn)
+        confirmed_isbn = isbn = normalize_isbn(isbn)
         if not isbn:
-            raise click.ClickException(f"'{isbn}' is not a valid ISBN")
-    else:
-        entered = click.prompt("ISBN (blank to look up)", default="", show_default=False).strip()
-        if entered:
-            isbn = normalize_isbn(entered)
+            raise click.ClickException("The supplied ISBN has an invalid format or checksum.")
+    elif not no_isbn:
+        entered = click.prompt("ISBN (blank to look up, 0 to skip)", default="", show_default=False).strip()
+        if entered and entered != "0":
+            confirmed_isbn = isbn = normalize_isbn(entered)
             if not isbn:
-                raise click.ClickException(f"'{entered}' is not a valid ISBN")
-        else:
+                raise click.ClickException("The supplied ISBN has an invalid format or checksum.")
+        elif not entered:
             isbn = lookup_and_pick(title, author, yes)
+            if isbn and not yes:
+                confirmed_isbn = isbn
 
     if not yes:
         click.echo(f"\nAdding for {year}: {title} by {author} (ISBN {isbn or 'n/a'})")
         if not click.confirm("Continue?"):
             raise click.Abort()
-
-    update_markdown(title, author, year)
-    update_books_json(title, author, isbn, year)
-    click.echo("Done.")
+    try:
+        event_id = record_book(title, author, year, book_id, isbn, confirmed_isbn,
+                               read_format, status, note)
+    except (OSError, ValueError) as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(f"Recorded {event_id} in the reading journal.")
 
 
 if __name__ == "__main__":
