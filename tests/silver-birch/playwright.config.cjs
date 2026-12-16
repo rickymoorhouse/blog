@@ -23,6 +23,8 @@ module.exports = defineConfig({
   ],
   webServer: process.env.BIRCH_TEST_URL ? undefined : {
     command: 'bash scripts/preview-birch.sh --config config.yaml,tests/silver-birch/fixtures/hugo.yaml',
+    // Absolute Hugo links must stay on the origin allowed by the tests.
+    env: { BIRCH_BASE_URL: baseURL + "/" },
     cwd: root,
     url: baseURL,
     timeout: 180_000,
