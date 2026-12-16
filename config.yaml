@@ -1,7 +1,7 @@
 baseURL: "https://rickymoorhouse.uk/"
 locale: "en-gb"
 title: "Ricky Moorhouse"
-theme: "2026"
+theme: "silver-birch"
 permalinks:
   blog: "/blog/:year/:slug/"
   microblog: "/microblog/:slugorcontentbasename/"

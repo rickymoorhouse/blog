@@ -11,6 +11,6 @@ class PreviewServer(ThreadingHTTPServer):
 if __name__ == '__main__':
     port, directory = sys.argv[1:]
     handler = partial(SimpleHTTPRequestHandler, directory=directory)
-    with PreviewServer(('127.0.0.1', int(port)), handler) as server:
+    with PreviewServer(('0.0.0.0', int(port)), handler) as server:
         print(f'Preview at http://localhost:{port}/', flush=True)
         server.serve_forever()

@@ -12,8 +12,9 @@ if [[ "${1:-}" == --build-only ]]; then
     build_only=true
     shift
 fi
+export HOSTNAME=$(hostname)
 
-./scripts/build.sh -D --theme silver-birch --baseURL "http://localhost:$port/" --noBuildLock "$@"
+./scripts/build.sh -D --theme silver-birch --baseURL "http://$HOSTNAME:$port/" --noBuildLock "$@"
 
 if ! "$build_only"; then
     exec "${PYTHON_BIN:-python3}" scripts/serve-preview.py "$port" "$SITE_DESTINATION"
