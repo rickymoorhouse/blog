@@ -1,6 +1,32 @@
 # Adding books to the reading journal
 
-From the repository root, run `python3 scripts/add_book.py` to be prompted for the title, author and optional ISBN. The command updates the annual Markdown log, the catalogue, reading events and the legacy book list together.
+## Guided entry
+
+From the repository root, activate the project virtual environment and run the command without options.
+
+```sh
+source venv/bin/activate
+python3 scripts/add_book.py
+```
+
+For a fresh environment use `python3 -m venv venv` and `venv/bin/python -m pip install -r scripts/requirements.txt atproto`. The optional AT Protocol client is only needed for publishing.
+
+Start with the title. Select an existing work for a reread, or enter the author and choose an edition. Enter skips ISBN selection. A rating, a note or both create a microblog file. Skip both for a journal-only entry. Check the preview and confirm to save locally. The command lists the files to review and stage.
+
+## Publish a reading entry
+
+1. Run `python3 tests/check_reading.py`. Use `git add` on the files listed at save time, including the new note if present.
+2. Run `python3 scripts/atmosphere.py --preview` to inspect staged entries without signing in. Run `python3 scripts/atmosphere.py` to choose destinations. This can publish publicly **before the commit**. It uses `ATPROTO_APP_HANDLE` and `ATPROTO_APP_PASSWORD` from the environment.
+3. Standard.site is generally for full articles. Press Enter to skip it for a microblog and choose independently whether to update BookHive. Neither option posts to Bluesky. For a new BookHive match check the author before selecting a result. Sharing the note as a review is optional. The command stages returned metadata. Review `git diff --cached`, then commit and push as usual.
+4. Build with `./scripts/build.sh` and deploy with `./scripts/deploy.sh` locally or through a runner. Neither command syndicates reading entries.
+
+To retry a committed read, run `python3 scripts/atmosphere.py --event 2026-the-hunger-games --preview` with your event ID. Remove `--preview` to choose destinations. The reading workflow handles staged reading entries together. Publish unrelated blog posts separately using `--post`. See the [guided workflow](guided-add-book.md) for details.
+
+See the [Atmosphere publishing plan](atmosphere-publishing.md) for the agreed defaults and planned Bluesky support.
+
+## Scripted entry
+
+Passing options uses the existing scripted workflow.
 
 ```sh
 python3 scripts/add_book.py --title "The Harbour Map" --author "Morgan Ellis" --year 2026 --format Kobo --no-isbn --yes
