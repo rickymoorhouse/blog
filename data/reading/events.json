@@ -362,5 +362,5 @@
   "2024-the-devil-s-code": {"book": "the-devil-s-code", "year": 2024, "sources": ["books.json#281/yearRead/1"]},
   "2016-the-burning-throne": {"book": "the-burning-throne", "year": 2016, "sources": ["books.json#282/yearRead/1"], "format": "Kindle"},
   "2019-the-immortal-hindus": {"book": "the-immortal-hindus", "year": 2019, "sources": ["books.json#283/yearRead/1"]},
-  "2026-the-hunger-games-suzamme-collins": {"book": "the-hunger-games-suzamme-collins", "year": 2026, "sources": ["2026.md:31", "books.json#341/yearRead/1"], "isbn13": "9781407132082"}
+  "2026-the-hunger-games": {"book": "the-hunger-games", "year": 2026, "post": "/microblog/2026-12-15-hunger-games/", "posted": "2026-12-15T07:14:00+01:00", "rating": 5, "sources": ["2026.md:31", "books.json#341/yearRead/1", "content/microblog/2026-12-15-hunger-games.md"]}
 }

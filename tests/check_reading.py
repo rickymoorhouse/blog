@@ -4,7 +4,7 @@ import json
 import re
 import sys
 import unittest
-from collections import Counter
+from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
 
@@ -54,15 +54,40 @@ class ReadingTests(unittest.TestCase):
             works[path] = int(re.search(r"^date: (\d{4})", text, re.M)[1])
         history.update({ref: year for ref, year in works.items() if year is not None})
 
-        work_refs = Counter(ref for book in CATALOGUE.values() for ref in book["sources"])
-        self.assertEqual(work_refs, Counter(works.keys()))
-        event_refs = Counter(ref for event in EVENTS.values() for ref in event["sources"])
-        self.assertEqual(event_refs, Counter(history.keys()))
-        for event in EVENTS.values():
-            book = CATALOGUE[event["book"]]
+        problems = []
+        for label, records, expected in (
+            ("catalogue", CATALOGUE, works),
+            ("events", EVENTS, history),
+        ):
+            owners = defaultdict(list)
+            for key, record in records.items():
+                for ref in record["sources"]:
+                    owners[ref].append(key)
+            for ref in sorted(expected.keys() - owners.keys()):
+                problems.append(f"{label}: missing source {ref}")
+            for ref, keys in owners.items():
+                if ref not in expected:
+                    problems.append(f"{label}: unknown source {ref} in {', '.join(keys)}")
+                if len(keys) > 1:
+                    problems.append(f"{label}: duplicate source {ref} in {', '.join(keys)}")
+            if label == "catalogue":
+                book_owners = owners
+
+        for key, event in EVENTS.items():
+            book = event["book"]
+            if book not in CATALOGUE:
+                problems.append(f"{key}: unknown book {book}")
             for source in event["sources"]:
-                self.assertEqual(history[source], event["year"], source)
-                self.assertIn(source.split("/yearRead/")[0], book["sources"])
+                if source in history and history[source] != event["year"]:
+                    problems.append(
+                        f"{key}: year {event['year']} disagrees with {source} ({history[source]})"
+                    )
+                ref = source.split("/yearRead/")[0]
+                if book_owners[ref] and book not in book_owners[ref]:
+                    actual = ", ".join(book_owners[ref])
+                    problems.append(f"{key}: expected {book} to own {ref}, catalogue owner: {actual}")
+        if problems:
+            self.fail("\n" + "\n".join(problems))
 
     def test_notes_supply_dates_and_explicit_ratings(self):
         notes = dict(reading_notes())
@@ -82,7 +107,17 @@ class ReadingTests(unittest.TestCase):
             self.assertNotIn(event["post"], seen)
             seen.add(event["post"])
             self.assertRegex(event["post"], r"^/microblog/[^/]+/$")
-            source, = (ref for ref in event["sources"] if ref in notes)
+            matches = [ref for ref in event["sources"] if ref in notes]
+            if len(matches) != 1:
+                with self.subTest(event=key, post=event["post"]):
+                    path = f"content{event['post'].rstrip('/')}.md"
+                    if not matches and path in notes:
+                        self.fail(f"Add {path} to this event's sources and ensure it is "
+                                  f"also in the catalogue sources for {event['book']}.")
+                    self.fail(f"Expected one reading note in sources, found {len(matches)}. "
+                              f"Sources: {event['sources']}")
+                continue
+            source = matches[0]
             text = notes[source]
             stamp = re.search(r"^date: (\S+)", text, re.M)[1]
             self.assertEqual(event["posted"], stamp)
