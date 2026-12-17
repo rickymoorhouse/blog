@@ -9,7 +9,6 @@ import unicodedata
 from pathlib import Path
 
 import click
-import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -47,6 +46,11 @@ def title_matches(target, candidate):
 
 
 def lookup_isbns(title, author, limit=8):
+    try:
+        import requests
+    except ImportError:
+        click.echo("Edition search needs requests. Use the project virtual environment.", err=True)
+        return []
     candidates = []
     seen = set()
     target = normalize_title(title)
@@ -265,7 +269,8 @@ def save_files(updates):
             temporary.unlink(missing_ok=True)
 
 
-def record_book(title, author, year, book_id, isbn, confirmed_isbn, read_format, status, note):
+def record_book(title, author, year, book_id, isbn, confirmed_isbn, read_format, status, note,
+                new_text=None, finished_at=None):
     data_dir = ROOT / "data" / "reading"
     catalogue_path = data_dir / "catalogue.json"
     events_path = data_dir / "events.json"
@@ -318,7 +323,16 @@ def record_book(title, author, year, book_id, isbn, confirmed_isbn, read_format,
         elif status:
             event["status"] = status
 
+        extra = {}
+        if finished_at:
+            event["finishedAt"] = finished_at
+        if new_text:
+            path = ROOT / note[0]
+            if path.exists():
+                raise click.ClickException(f"Refusing to overwrite {path}")
+            extra[path] = new_text
         save_files({
+            **extra,
             annual_path: annual,
             legacy_path: json.dumps(legacy, indent=2, ensure_ascii=True),
             catalogue_path: records_json(dict(sorted(catalogue.items()))),
@@ -327,6 +341,145 @@ def record_book(title, author, year, book_id, isbn, confirmed_isbn, read_format,
         return event_id
     finally:
         os.close(directory)
+
+
+def title_key(title):
+    return match_key(re.sub(r"^(the|an|a)\s+", "", title.strip(), flags=re.I))
+
+
+def choose_work(title, catalogue, events):
+    target = title_key(title)
+    matches = []
+    for key, work in catalogue.items():
+        candidate = title_key(work["title"])
+        if candidate == target or (len(target) >= 3 and target in candidate):
+            matches.append((candidate != target, key))
+    if not matches:
+        return None
+    matches.sort()
+    for number, (_, key) in enumerate(matches, 1):
+        work = catalogue[key]
+        years = sorted(str(e["year"]) for e in events.values() if e["book"] == key)
+        click.echo(f"{number}. {work['title']} by {work.get('author', '?')} ({', '.join(years)})")
+    click.echo(f"{len(matches)+1}. A different book")
+    default = 1 if sum(not partial for partial, _ in matches) == 1 else None
+    choice = click.prompt("Which book?", type=click.IntRange(1, len(matches)+1), default=default)
+    return matches[choice-1][1] if choice <= len(matches) else None
+
+
+def required_text(label):
+    while True:
+        value = click.prompt(label).strip()
+        if value and len(value.splitlines()) == 1:
+            return value
+
+
+def choose_edition(title, author):
+    while True:
+        candidates = lookup_isbns(title, author)
+        for i, item in enumerate(candidates, 1):
+            click.echo(f"{i}. {item['title']} by {item['author']} ({item['isbn']}, {item['source']})")
+        if not candidates:
+            click.echo("No editions found.")
+        click.echo("0. Use my details without an ISBN")
+        click.echo(f"{len(candidates)+1}. Edit search or retry")
+        choice = click.prompt("Which edition?", type=click.IntRange(0, len(candidates)+1), default=0)
+        if choice == 0:
+            return title, author, None
+        if choice <= len(candidates):
+            item = candidates[choice-1]
+            return item["title"], author if item["author"] == "?" else item["author"], item["isbn"]
+        title = click.prompt("Title", default=title).strip() or title
+        author = click.prompt("Author", default=author).strip() or author
+
+
+def compose_note(key, title, author, stamp):
+    click.echo("A rating or note creates a public microblog post when the blog deploys.")
+    while True:
+        rating = click.prompt("Rating out of 5 (Enter to skip)", default="", show_default=False).strip()
+        if rating in ("", "1", "2", "3", "4", "5"):
+            break
+        click.echo("Enter a whole number from 1 to 5 or leave blank.")
+    while True:
+        message = click.prompt("Note (Enter to skip)", default="", show_default=False).strip()
+        if rating or not re.search("[★☆]", message):
+            break
+        click.echo("Use the rating prompt for stars or omit star symbols from this note.")
+    if not (rating or message):
+        return None, None
+    slug = f"{stamp[:10]}-{key}"
+    path = ROOT / "content/microblog" / f"{slug}.md"
+    if path.exists():
+        if click.confirm(f"Link existing note {path.name} instead?", default=False):
+            return note_fields(path, f"/microblog/{slug}/", int(stamp[:4])), None
+        raise click.Abort()
+    fields = {"post": f"/microblog/{slug}/", "posted": stamp}
+    body = f"Finished reading: {title} by {author}"
+    if rating:
+        fields["rating"] = int(rating)
+        body += " " + "★" * int(rating)
+    body += " 📚"
+    if message:
+        body += "\n\n" + message
+    text = f"---\ndate: {stamp}\n---\n\n{body}\n"
+    return (path.relative_to(ROOT).as_posix(), fields), text
+
+
+def guided():
+    catalogue = json.loads((ROOT / "data/reading/catalogue.json").read_text())
+    events = json.loads((ROOT / "data/reading/events.json").read_text())
+    now = datetime.datetime.now().astimezone().replace(microsecond=0)
+    title = required_text("What did you finish?")
+    key = choose_work(title, catalogue, events)
+    isbn = None
+    if not key:
+        title, author, isbn = choose_edition(title, required_text("Who's the author?"))
+        candidate = book_key(catalogue, title, author, None)
+        if candidate in catalogue:
+            if not click.confirm(f"Reuse existing {title} by {author}?"):
+                raise click.Abort()
+            key = candidate
+        elif isbn:
+            for other, work in catalogue.items():
+                if isbn in [work.get("isbn13"), *work.get("reportedISBNs", [])]:
+                    if click.confirm(f"ISBN matches {work['title']} by {work.get('author')}. Reuse it?"):
+                        key = other
+                    break
+    if key:
+        title, author = catalogue[key]["title"], catalogue[key].get("author")
+        if not author:
+            author = required_text("Author")
+    work_id = book_key(catalogue, title, author, key)
+    history = {e["year"]: e for e in events.values() if e["book"] == work_id}
+    current = history.get(now.year, {})
+    if current:
+        question = "Mark as finished?" if current.get("status") else "Already finished this year. Update?"
+        if not click.confirm(question, default=bool(current.get("status"))):
+            return
+    stamp = current.get("finishedAt") or current.get("posted") or now.isoformat()
+    if current.get("status"):
+        stamp = now.isoformat()
+    note = text = None
+    if "post" not in current:
+        note, text = compose_note(work_id, title, author, stamp)
+        if note:
+            stamp = note[1]["posted"]
+    kind = "reread" if any(y < now.year for y in history) else "first read"
+    click.echo(f"{title} by {author} · {kind} · {stamp[:10]}")
+    if note:
+        click.echo(text or (ROOT / note[0]).read_text())
+    else:
+        click.echo(current.get("post", "Journal only"))
+    if not click.confirm("Save?", default=True):
+        return
+    event_id = record_book(title, author, now.year, key, isbn, bool(isbn), None, "finished",
+                           note, text, stamp)
+    click.echo(f"Saved {event_id} locally. Review these files before staging:")
+    for path in (f"content/reading/{now.year}.md", "data/books.json", "data/reading/catalogue.json",
+                 "data/reading/events.json"):
+        click.echo(f"  {path}")
+    if note:
+        click.echo(f"  {note[0]}")
 
 
 @click.command()
@@ -345,6 +498,12 @@ def record_book(title, author, year, book_id, isbn, confirmed_isbn, read_format,
 @click.option("--yes", is_flag=True, help="Skip confirmation and accept the first ISBN lookup result as a lead")
 def main(title, author, book_id, isbn, no_isbn, year, read_format, status, note, post, yes):
     """Add a book and its reading event to the reading journal."""
+    ctx = click.get_current_context()
+    if all(ctx.get_parameter_source(name) == click.core.ParameterSource.DEFAULT for name in ctx.params):
+        try:
+            return guided()
+        except (ValueError, OSError) as error:
+            raise click.ClickException(str(error)) from error
     if bool(note) != bool(post):
         raise click.UsageError("--note and --post must be supplied together.")
     if isbn and no_isbn:

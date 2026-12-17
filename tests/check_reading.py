@@ -133,12 +133,13 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual(len(seen), len(notes))
 
     def test_repeated_evidence_and_distinct_occurrences(self):
-        midnight = [item for item in EVENTS.values() if item["book"] == "the-midnight-library"]
-        self.assertEqual(len(midnight), 1)
-        self.assertEqual(len(midnight[0]["sources"]), 6)
-        hard_kill = [item for item in EVENTS.values() if item["book"] == "hard-kill"]
-        self.assertEqual({item["year"] for item in hard_kill}, {2020, 2022})
-        self.assertTrue(all("status" not in item for item in hard_kill))
+        midnight = EVENTS["2024-the-midnight-library"]
+        self.assertEqual((midnight["book"], midnight["year"]), ("the-midnight-library", 2024))
+        self.assertEqual(len(midnight["sources"]), 6)
+        for year in (2020, 2022):
+            read = EVENTS[f"{year}-hard-kill"]
+            self.assertEqual((read["book"], read["year"]), ("hard-kill", year))
+            self.assertNotIn("status", read)
         self.assertEqual(EVENTS["2016-the-last-airship"]["collection"], "the-sam-reilly-collection")
         self.assertEqual(EVENTS["2020-alexander-hamilton"]["status"], "unfinished")
         self.assertIn("2023-intruders", EVENTS)

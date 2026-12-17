@@ -3,10 +3,8 @@ import os
 import re
 import subprocess
 
-from atproto import Client
 import click
 import yaml
-import requests
 
 # Publication record
 BLOG_DID = 'at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.publication/3mos5q3a7jf2w'
@@ -88,16 +86,23 @@ def upload_featured_image(agent, post_path, featured_image):
 
 def social_text(post_text):
     """ Generate a short teaser post for social media from the post file. """
+    import requests
     click.echo(click.style('Generating social media text...', fg='blue'))
-    llm_url = os.environ.get('LLM_URL', 'http://localhost:9931/v1/chat')
+    llm_url = os.environ.get('LLM_URL', 'http://localhost:9931/v1').rstrip('/')
+    if llm_url.endswith('/v1/chat'):
+        llm_url += '/completions'
+    elif llm_url.endswith('/v1'):
+        llm_url += '/chat/completions'
+    elif llm_url.count('/') == 2:
+        llm_url += '/v1/chat/completions'
     llm_model = os.environ.get('LLM_MODEL', 'ggml-org/gemma-4-E4B-it-GGUF:Q8_0')
-    response = requests.post(llm_url, json={
+    payload = {
         "model": llm_model,
         "messages": [
             {
                 "role": "user",
                 "content": """
-                Read the attached post and provde me a short teaser post
+                Read the attached post and provide me a short teaser post
                 for social media that will entice people to read the full post.
                 Keep it short and snappy, no more than 2 sentences.
                 Do not use hashtags or emojis. My style is personal,
@@ -108,25 +113,51 @@ def social_text(post_text):
                 \n---\n""" + post_text
             }
         ]
-    }, timeout=120)
+    }
     try:
-        return response.json()['choices'][0]['message']['content'].strip()
-    except (KeyError, IndexError):
-        click.echo(click.style('Error generating social media text.' + response.text, fg='red'))
-        return ''
+        response = requests.post(llm_url, json=payload, timeout=120)
+        response.raise_for_status()
+        teaser = response.json()['choices'][0]['message']['content']
+    except requests.RequestException as error:
+        raise click.ClickException(f'Generation failed for {llm_model} at {llm_url}: {error}') from error
+    except (KeyError, IndexError, TypeError, ValueError) as error:
+        raise click.ClickException('Unexpected chat completion response.') from error
+    if not isinstance(teaser, str) or not teaser.strip():
+        raise click.ClickException('Model returned empty post text.')
+    return teaser.strip()
+
+
+def login():
+    try:
+        from atproto import Client
+    except ImportError as error:
+        raise click.ClickException("Install atproto or use venv/bin/python to publish.") from error
+    password = os.environ.get('ATPROTO_APP_PASSWORD')
+    handle = os.environ.get('ATPROTO_APP_HANDLE')
+    if not handle or not password:
+        raise click.ClickException("Set ATPROTO_APP_HANDLE and ATPROTO_APP_PASSWORD to publish.")
+    agent = Client()
+    agent.login(handle, password)
+    click.echo(f"Signed in as {agent.me.handle}")
+    return agent
+
 
 @click.command()
+@click.option('--event', 'event_id', help='Publish or retry a reading event by ID from the index.')
 @click.option('--post', help='md file for post.')
-@click.option('--bluesky', is_flag=True, help='Post to Bluesky.')
+@click.option('--bluesky', is_flag=True, help='Suggest Bluesky text for an article without sending it to Bluesky.')
 @click.option('--use_commit', is_flag=True, help='Use previous commit.')
-def main(post, bluesky, use_commit):
-    """ Main function to post to atmosphere and optionally to Bluesky. """
+@click.option('--preview', is_flag=True, help='Generate teaser and URL without publishing or editing files.')
+def main(post, bluesky, use_commit, preview, event_id):
+    """Publish articles to Standard.site or select destinations for staged reading entries."""
 
+    if event_id and (post or use_commit or bluesky):
+        raise click.UsageError("--event cannot be combined with --post, --use_commit or --bluesky.")
     if not post:
         if use_commit:
             command = ['git','show','--name-only','--pretty=format:','HEAD']
         else:
-            command = ['git', 'diff', '--cached', '--name-only']
+            command = ['git', 'diff', '--cached', '--diff-filter=ACMR', '--name-only']
 
         # No post specified - check the staged files in git and find the first .md file
         files = subprocess.run(
@@ -134,20 +165,34 @@ def main(post, bluesky, use_commit):
             capture_output=True, text=True, check=True
         ).stdout.splitlines()
 
+        if not use_commit:
+            from reading_publish import staged_reading
+            try:
+                if staged_reading(set(files), event_id, preview, BLOG_DID, strip_markdown, login):
+                    return
+            except (click.ClickException, click.Abort):
+                raise
+            except (TypeError, AttributeError, KeyError, ValueError) as error:
+                import traceback
+                frame = traceback.extract_tb(error.__traceback__)[-1]
+                raise click.ClickException(
+                    f"Reading publication failed in {frame.name} "
+                    f"({os.path.basename(frame.filename)}:{frame.lineno}). "
+                    f"{type(error).__name__}: {error}"
+                ) from error
+            except Exception as error:
+                raise click.ClickException(
+                    f"Reading publication incomplete ({type(error).__name__}). "
+                    "Review staged metadata and retry with --event ID."
+                ) from error
+
         for filepath in files:
             if filepath.endswith('.md'):
                 post = filepath
                 break
         # If there's no file found then exit
-        if not filepath:
+        if not post:
             exit("No file specified or identified")
-
-    agent = Client()
-
-    # load credential from env variables
-    password = os.environ.get('ATPROTO_APP_PASSWORD')
-    handle = os.environ.get('ATPROTO_APP_HANDLE')
-    agent.login(handle, password)
 
     post_data = parse_post(post)
 
@@ -155,11 +200,15 @@ def main(post, bluesky, use_commit):
     text_content = strip_markdown(post_data['body'])
     post_url = build_url(post_data['frontmatter'])
 
-    # TODO: If posting to bluesky, do this and get the did for the post
-    if bluesky:
+    if preview or bluesky:
         social = social_text(text_content)
-        click.echo(click.style('Suggested bluesky post:', fg='blue'))
+        click.echo(click.style('Suggested Bluesky post:', fg='blue'))
         click.echo(click.style("\t" + social + " " + post_url, fg='green'))
+
+        if preview:
+            return
+
+    agent = login()
 
     date = post_data['frontmatter'].get('date')
     if not isinstance(date, datetime.datetime):
