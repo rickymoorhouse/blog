@@ -1,0 +1,5 @@
+---
+title: Weather
+aliases:
+  - "/weather/"
+---

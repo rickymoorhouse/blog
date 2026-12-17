@@ -4,6 +4,7 @@ layout: page
 menu: 
   main:
     weight: 100
+description: "Technical Product Manager for IBM API Connect, with a background in integration, SRE and architecture — writing about code, cameras and travel."
 ---
 
 {{<figure class="profile" src="/photos/mount-tam/IMG_8828.jpeg">}}
