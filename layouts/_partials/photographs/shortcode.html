@@ -28,7 +28,7 @@
 {{- $tape := and (in (slice "inline" "full") .layout) (eq (string (.shortcode.Get "tape")) "true") -}}
 <div class="journal-article-photos journal-article-photos--{{ .layout }}">
   {{ range $items }}
-    {{ partial "photographs/figure.html" (merge . (dict "width" (cond (eq $.layout "full") 1440 760) "ratio" (eq $.layout "row") "tape" $tape)) }}
+    {{ partial "photographs/figure.html" (merge . (dict "width" (cond (eq $.layout "full") 1440 760) "ratio" (eq $.layout "row") "tape" $tape "themed" (eq (string ($.shortcode.Get "themed")) "true"))) }}
   {{ end }}
 </div>
 {{- end -}}
