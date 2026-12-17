@@ -1,6 +1,7 @@
 ---
 title: Colophon
 slug: colophon
+description: "How rickymoorhouse.uk is built: Hugo, custom scripts, GitHub Actions and BunnyCDN."
 ---
 
 This site is primarily written for myself with notes on things that interest me or I want to remember.  
