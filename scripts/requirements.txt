@@ -3,3 +3,4 @@ requests
 exif
 PyYAML
 Pillow
+regex

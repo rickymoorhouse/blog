@@ -1,8 +1,8 @@
-# Atmosphere publishing plan
+# Publishing with Atmosphere
 
 The blog is the source of truth. Write once locally, stage the intended content, run [Atmosphere](../scripts/atmosphere.py), review the staged metadata, then commit and push. Syndicated copies may appear before the blog deploys. Build and deployment stay independent of syndication and can run locally or in any CI environment.
 
-## Agreed defaults for the next phase
+## Destination defaults
 
 | Content | Standard.site | Bluesky | BookHive |
 | --- | --- | --- | --- |
@@ -13,41 +13,49 @@ The blog is the source of truth. Write once locally, stage the intended content,
 
 **Yes** means selected by default in the preview. **No** means off by default. Standard.site remains available for an exceptional microblog or reading note. A journal-only read has no post to share. **Optional** means ask with a default of no. A dash means the destination does not apply. Confirm the final selection before any public write.
 
-**Current behaviour.** The article path publishes a Standard.site document. Its `--bluesky` flag suggests text only. The [reading workflow](authoring-books.md) already offers Standard.site and BookHive independently. Bluesky delivery and the unified preview below are planned.
+## 1. Unified preview
 
-## 1. Select staged content once
+Run these commands from the repository root. Each one is read-only.
 
-- Read the Git index and compare it with HEAD. Group a reading event, its catalogue entry, annual log, legacy source and optional note into one item. Classify a linked note before considering ordinary microblogs so the same text is never offered twice.
-- Include all eligible articles and microblogs alongside reading entries. Ignore unrelated Markdown, drafts and metadata-only changes. Show skipped items and why. Keep explicit file and event selection for focused runs and retries.
-- Derive the canonical URL from the blog route for each item. Show the source, destination names, defaults and exact outgoing content. Make `--preview` read-only without sign-in. Preserve the existing suggestion-only behaviour of `--bluesky` so an old command cannot unexpectedly send a post.
+| Purpose | Command |
+| --- | --- |
+| All staged changes | `python3 scripts/atmosphere.py --preview` |
+| Latest commit | `python3 scripts/atmosphere.py --preview --use_commit` |
+| Earlier commit | `python3 scripts/atmosphere.py --preview --revision HEAD~1` |
+| One indexed article | `python3 scripts/atmosphere.py --preview --post content/blog/2026/12-16-silver-birch/index.md` |
+| One reading entry | `python3 scripts/atmosphere.py --preview --event 2026-the-hunger-games` |
 
-## 2. Add Bluesky as an independent destination
+The default preview compares the Git index with HEAD. Stage new files first. Unstaged edits stay out of the preview. A commit preview compares the selected revision with its first parent. Combine `--revision` with `--post` or `--event` to inspect a specific item as it appeared in that commit, even if the only change was delivery metadata.
 
-For an article, suggest an editable teaser and include the canonical link. For microblogs and reading notes, start with the complete post, preserving paragraphs, ratings, emoji and clickable links. Show the backlink and any changes to formatting in the preview. If the result exceeds the service limit, offer to edit the outgoing copy or skip it. Never silently truncate, split into a thread or rewrite the blog source.
+The preview groups each reading entry with its linked note and journal sources. It also shows articles and ordinary microblogs, their canonical links, destination defaults and suggested text. Skipped files include drafts, unrelated files and changes limited to delivery metadata.
 
-For a reading note, the BookHive review is a separate choice. Declining Standard.site must leave both Bluesky and BookHive available.
+Plain `--preview` runs offline. It uses an article’s summary or title for the teaser. Adding `--bluesky` requests a generated teaser from the configured language model, which receives the article text. The flag now exits after suggesting text, even without `--preview`. Neither mode signs in, publishes, edits files or stages changes.
 
-```text
-The Hunger Games · reading note
-Publish a Standard.site document? [y/N] n
-Share the full note on Bluesky? [y/N] y
-Update BookHive? [y/N] y
+## 2. Publish to Bluesky
 
-Bluesky
-  Finished reading: The Hunger Games by Suzanne Collins ★★★★★ 📚
-  https://rickymoorhouse.uk/microblog/2026-12-15-hunger-games/
-BookHive
-  Finished · 15 Dec 2026 · ★★★★★ · keep existing review
+Activate the project environment with `source venv/bin/activate`. For a fresh environment, install dependencies with `python3 -m pip install -r scripts/requirements.txt atproto`. Set `ATPROTO_APP_HANDLE` and `ATPROTO_APP_PASSWORD` for the publishing account.
 
-Publish to Bluesky and BookHive? [y/N]
+Run `python3 scripts/atmosphere.py` to step through the staged entries. Each destination is independent. Confirming one can publish it immediately, even if you later skip another. For a reading note, decline Standard.site and choose whether to share the full note on Bluesky and whether to update BookHive.
+
+To focus on Bluesky alone, run one of these commands. Each still asks for confirmation.
+
+```sh
+python3 scripts/atmosphere.py --publish-bluesky
+python3 scripts/atmosphere.py --publish-bluesky --post content/blog/2026/12-16-silver-birch/index.md
+python3 scripts/atmosphere.py --publish-bluesky --event 2026-the-hunger-games
 ```
 
-## 3. Track delivery and recover from errors
+- **Article** — start with the summary or title. You can opt into a generated teaser, which sends the article text to the configured language model. If generation fails, edit the local suggestion.
+- **Microblog or reading note** — use the full body including paragraph breaks, ratings and emoji. Inline Markdown links become clickable labels. Plain URLs remain clickable. Images are not uploaded to Bluesky.
+- **Journal-only read** — skip Bluesky because there is no post.
 
-- Reuse the configured AT Protocol account. Show the signed-in handle before confirmation. Keep each destination’s URI and content fingerprint separate. Decide where to store Bluesky metadata for articles and notes before implementing the writer. Exclude generated metadata from content comparisons.
-- Stage only successful delivery metadata. Preserve unrelated changes and stop before writing if a metadata target conflicts with unstaged edits. Leave commit, push and deployment to the author.
-- Skip identical deliveries. Reconcile an interrupted write with remote state before retrying. If the outcome is uncertain, stop and show what to check. For a changed Bluesky post, preview the proposed correction and require an explicit choice before sending anything new.
-- Report each destination as sent, unchanged, skipped or failed. Show how to retry a failed destination without repeating successful ones.
+Review the outgoing text, canonical backlink, link targets, length and account. Editing changes only the Bluesky copy. Enter `\n` for a line break in replacement text. If the post exceeds 300 graphemes or 3,000 UTF-8 bytes, edit or skip it. Atmosphere never truncates or splits it into a thread.
+
+## 3. Delivery and retries
+
+After a successful send, Atmosphere stages `blueskyUri` and `blueskyHash` in the original Markdown front matter alongside any Standard.site metadata. The hash identifies the source version, including when you edited the outgoing copy. Review `git diff --cached` before committing. Repeating an unchanged delivery skips it. A changed source prompts before creating a new correction post. The original remains public.
+
+If a reply is lost, rerun the focused command from the same checkout. A local receipt under Git’s `atmosphere-pending` directory records the time and hashes. Atmosphere checks the account’s latest 100 posts for a match before attempting another send. If the outcome remains uncertain, it stops and shows the receipt path. Check the account manually before clearing a receipt. The receipt is local to that checkout.
 
 ## Acceptance checks
 

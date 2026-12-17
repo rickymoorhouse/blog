@@ -17,12 +17,24 @@ Start with the title. Select an existing work for a reread, or enter the author 
 
 1. Run `python3 tests/check_reading.py`. Use `git add` on the files listed at save time, including the new note if present.
 2. Run `python3 scripts/atmosphere.py --preview` to inspect staged entries without signing in. Run `python3 scripts/atmosphere.py` to choose destinations. This can publish publicly **before the commit**. It uses `ATPROTO_APP_HANDLE` and `ATPROTO_APP_PASSWORD` from the environment.
-3. Standard.site is generally for full articles. Press Enter to skip it for a microblog and choose independently whether to update BookHive. Neither option posts to Bluesky. For a new BookHive match check the author before selecting a result. Sharing the note as a review is optional. The command stages returned metadata. Review `git diff --cached`, then commit and push as usual.
+3. Standard.site is generally for full articles. Press Enter to skip it for a microblog. Choose independently whether to share the full note on Bluesky and whether to update BookHive. For a new BookHive match check the author before selecting a result. Sharing the note as a review is optional. The command stages returned metadata. Review `git diff --cached`, then commit and push as usual.
 4. Build with `./scripts/build.sh` and deploy with `./scripts/deploy.sh` locally or through a runner. Neither command syndicates reading entries.
 
-To retry a committed read, run `python3 scripts/atmosphere.py --event 2026-the-hunger-games --preview` with your event ID. Remove `--preview` to choose destinations. The reading workflow handles staged reading entries together. Publish unrelated blog posts separately using `--post`. See the [guided workflow](guided-add-book.md) for details.
+To retry a committed read, run `python3 scripts/atmosphere.py --event 2026-the-hunger-games --preview` with your event ID. Remove `--preview` to choose destinations. The same run can include articles, microblogs and reading entries. Use `--publish-bluesky --event 2026-the-hunger-games` to offer only the Bluesky post. See the [guided workflow](guided-add-book.md) for details.
 
-See the [Atmosphere publishing plan](atmosphere-publishing.md) for the agreed defaults and planned Bluesky support.
+See the [Atmosphere publishing plan](atmosphere-publishing.md) for destination defaults, editing and retries.
+
+## Find missed BookHive updates
+
+Run `python3 scripts/atmosphere.py --pending` to compare the Git index with the public BookHive collection for the blog’s AT Protocol identity. This reads all pages without signing in, publishing or updating local files. A failed lookup stops the check.
+
+The check compares record URIs, BookHive IDs, ISBNs and normalised titles and authors. It checks both current and previous completions by year, matching the journal’s one-read-per-year model. An earlier read alone does not cover a later reread. Uncertain matches are counted separately. Titles and author credits can differ between editions, so review a proposed match before publishing.
+
+- `--pending --details` shows matched and uncertain dated entries.
+- `--pending --include-undated` expands the year-only list. Combine with `--details` for a full audit.
+- `--pending --offline` checks local receipts only. Manual BookHive entries may appear as pending.
+
+Run `python3 scripts/atmosphere.py --event EVENT_ID` with an ID from the list. Decline Standard.site and Bluesky to update BookHive alone.
 
 ## Scripted entry
 
