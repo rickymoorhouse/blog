@@ -33,7 +33,52 @@ def strip_markdown(text):
     return text.strip()
 
 
-def social_text(post_text):
+def model_error(response):
+    try:
+        detail = response.json()
+    except ValueError:
+        detail = response.text
+    if isinstance(detail, dict):
+        detail = detail.get("error") or detail.get("message") or detail.get("detail")
+    if isinstance(detail, dict):
+        detail = detail.get("message")
+    return str(detail or response.reason).strip()[:500]
+
+
+def chat_completion(url, payload):
+    import requests
+
+    model = payload["model"]
+    response = requests.post(url, json=payload, timeout=120)
+    if response.ok:
+        return response
+    detail = model_error(response)
+    error = f"Generation failed for {model} at {url} (HTTP {response.status_code}): {detail}"
+    if (response.status_code not in (400, 404) or "model" not in detail.lower()
+            or "not found" not in detail.lower() or not url.endswith("/chat/completions")):
+        raise click.ClickException(error)
+
+    # llama.cpp can expose a GGUF repository only under its quantised model IDs.
+    try:
+        listing = requests.get(url.removesuffix("/chat/completions") + "/models", timeout=5)
+        listing.raise_for_status()
+        choices = sorted({m["id"] for m in listing.json()["data"] if m["id"].startswith(model + ":")})
+    except (requests.RequestException, ValueError, TypeError, KeyError, AttributeError) as exc:
+        raise click.ClickException(f"{error}. Could not read available model IDs.") from exc
+    if not choices:
+        raise click.ClickException(f"{error}. Check LLM_MODEL against the server's model list.")
+    if len(choices) > 1:
+        raise click.ClickException(f"{error}. Set LLM_MODEL to one of {', '.join(choices)}")
+    selected = choices[0]
+    click.echo(f"Using the only matching model: {selected}")
+    response = requests.post(url, json={**payload, "model": selected}, timeout=120)
+    if not response.ok:
+        raise click.ClickException(
+            f"Generation failed for {selected} at {url} (HTTP {response.status_code}): {model_error(response)}")
+    return response
+
+
+def social_text(post_text, url):
     """ Generate a short teaser post for social media from the post file. """
     import requests
     click.echo(click.style('Generating social media text...', fg='blue'))
@@ -45,15 +90,18 @@ def social_text(post_text):
     elif llm_url.count('/') == 2:
         llm_url += '/v1/chat/completions'
     llm_model = os.environ.get('LLM_MODEL', 'ggml-org/gemma-4-E4B-it-GGUF:Q8_0')
+    budget = max(1, 300 - len(url) - 2)
     payload = {
         "model": llm_model,
         "messages": [
             {
                 "role": "user",
-                "content": """
+                "content": f"""
                 Read the attached post and provide me a short teaser post
                 for social media that will entice people to read the full post.
-                Keep it short and snappy, no more than 2 sentences.
+                Write one short sentence of at most {budget} characters including spaces.
+                Aim for about {max(1, budget // 8)} words. The link will be added separately.
+                Return just the teaser without a URL or quotation marks.
                 Do not use hashtags or emojis. My style is personal,
                 approachable and friendly. Retain the tone of the post.
                 Avoid using the words 'learn', 'click here' or 'read more'.
@@ -63,9 +111,10 @@ def social_text(post_text):
             }
         ]
     }
+    if "gemma-4" in llm_model.lower() and "localhost:9931/" in llm_url:
+        payload["chat_template_kwargs"] = {"enable_thinking": False}
     try:
-        response = requests.post(llm_url, json=payload, timeout=120)
-        response.raise_for_status()
+        response = chat_completion(llm_url, payload)
         teaser = response.json()['choices'][0]['message']['content']
     except requests.RequestException as error:
         raise click.ClickException(f'Generation failed for {llm_model} at {llm_url}: {error}') from error
@@ -163,8 +212,8 @@ def main(post, bluesky, use_commit, preview, event_id, revision, publish_bluesky
         raise click.UsageError("Use --publish-bluesky separately from --preview or --bluesky.")
     commit = "HEAD" if use_commit else revision
 
-    def suggest(body):
-        return social_text(strip_markdown(body))
+    def suggest(body, url):
+        return social_text(strip_markdown(body), url)
 
     try:
         if pending:

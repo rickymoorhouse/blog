@@ -76,7 +76,7 @@ def display(item, teaser=None):
         click.echo(body)
         suggestion = body
         if article:
-            suggestion = teaser(body) if teaser else fields.get("summary") or fields.get("title") or body.splitlines()[0]
+            suggestion = teaser(body, item.url) if teaser else fields.get("summary") or fields.get("title") or body.splitlines()[0]
         click.echo("Bluesky · optional " + ("teaser" if article else "full text"))
         if not show(compose(str(suggestion), item.url)):
             click.echo("Too long for Bluesky. Edit or skip before publishing.")

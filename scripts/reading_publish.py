@@ -58,14 +58,22 @@ class RemoteRecord(NamedTuple):
     value: dict
 
 
+def record_value(value):
+    """Keep wire field names for typed SDK records and unwrap custom lexicons."""
+    if isinstance(value, dict):
+        return value
+    if callable(getattr(value, "model_dump", None)):
+        return value.model_dump(by_alias=True, exclude_none=True)
+    return value.to_dict()
+
+
 def find_record(agent, collection, field, value):
     params = {"repo": agent.me.did, "collection": collection, "limit": 100}
     matches = []
     while True:
         page = agent.com.atproto.repo.list_records(params)
         for item in page.records:
-            # The SDK wraps custom lexicons in DotDict, where .get resolves to None.
-            data = item.value if isinstance(item.value, dict) else item.value.to_dict()
+            data = record_value(item.value)
             if data.get(field) == value:
                 matches.append(RemoteRecord(item.uri, item.cid, data))
         if not page.cursor:
