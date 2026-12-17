@@ -9,7 +9,7 @@ import click
 import regex
 import yaml
 
-from reading_publish import clean_targets, fingerprint, git, stage_metadata
+from reading_publish import clean_targets, fingerprint, git, record_value, stage_metadata
 
 COLLECTION = "app.bsky.feed.post"
 LINK = re.compile(r"!?\[([^\]\n]+)\]\(([^\s()]+(?:\([^()]*\)[^\s()]*)*)\)|(https?://[^\s<>]+)")
@@ -88,11 +88,7 @@ def recover(agent, pending):
     page = agent.com.atproto.repo.list_records(
         {"repo": agent.me.did, "collection": COLLECTION, "limit": 100})
     for item in page.records:
-        value = item.value
-        if callable(getattr(value, "model_dump", None)):
-            value = value.model_dump(by_alias=True, exclude_none=True)
-        elif not isinstance(value, dict):
-            value = value.to_dict()
+        value = record_value(item.value)
         if value.get("createdAt") == saved["createdAt"] and fingerprint(value.get("text")) == saved["textHash"]:
             return item.uri, saved["hash"]
     raise click.ClickException(f"Previous Bluesky delivery uncertain. Check the account before retrying. "
@@ -133,7 +129,7 @@ def publish(item, files, login, generate, focused=False):
             body = item.fields.get("summary") or item.fields.get("title") or body.splitlines()[0]
             if click.confirm("Generate a teaser from the article using the configured language model?"):
                 try:
-                    body = generate(item.body)
+                    body = generate(item.body, item.url)
                 except click.ClickException as error:
                     click.echo(f"{error}. Using the local teaser.")
         payload = edit_copy(str(body), item.url)

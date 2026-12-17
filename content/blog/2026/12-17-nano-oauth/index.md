@@ -1,4 +1,5 @@
 ---
+atUri: at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n4uxg3fhaa2b
 title: "Using OAuth Security Policies with the DataPower Nano Gateway"
 date: 2026-12-17T16:35:00Z
 layout: blog
