@@ -6,8 +6,10 @@ import re
 import subprocess
 from pathlib import Path
 from typing import NamedTuple
+from urllib.parse import urljoin
 
 import click
+import yaml
 
 from add_book import records_json, save_files
 
@@ -113,6 +115,62 @@ def instant(value):
     return parsed
 
 
+def pending_books(include_undated=False, did=None, details=False):
+    """Compare indexed reads with the public library or just local receipts."""
+    events = json.loads(snapshot(EVENTS))
+    catalogue = json.loads(snapshot(CAT))
+    from bookhive_check import classify, index, library
+    remote = list(index(library(did, BOOK))) if did else None
+    dated, incomplete, undated = [], [], []
+    counts = {"present": 0, "review": 0}
+    for key, event in events.items():
+        if event.get("status") or (remote is None and event.get("bookHiveHash")):
+            continue
+        work = catalogue[event["book"]]
+        label = f"{work['title']} · {key}"
+        stamp = event.get("finishedAt") or event.get("posted")
+        if remote is not None:
+            result = classify(work, event, remote)
+            if result != "missing":
+                counts[result] += 1
+                if details and (stamp or include_undated):
+                    click.echo(f"{result}  {label}")
+                continue
+        if not stamp:
+            undated.append((event["year"], label))
+            continue
+        try:
+            finished = instant(stamp)
+        except (ValueError, click.ClickException):
+            incomplete.append(f"{stamp}  {label}")
+            continue
+        dated.append((finished, f"{stamp[:10]}  {label}"))
+
+    if remote is None:
+        click.echo(f"BookHive · {len(dated)} finished reads with timestamps and no local delivery record")
+    else:
+        click.echo(f"BookHive · {len(remote)} public records · {counts['present']} journal reads matched"
+                   f" · {counts['review']} uncertain (use --details --include-undated for all)")
+        click.echo(f"{len(dated)} missing reads with finish timestamps")
+    for _, label in sorted(dated, reverse=True):
+        click.echo(f"  {label}")
+    if dated:
+        click.echo("Publish one with python3 scripts/atmosphere.py --event EVENT_ID")
+    if incomplete:
+        click.echo("Needs a finish time with timezone")
+        for label in sorted(incomplete, reverse=True):
+            click.echo(f"  {label}")
+    if undated:
+        click.echo(f"{len(undated)} year-only reads need a finish timestamp.")
+        if include_undated:
+            for year, label in sorted(undated, reverse=True):
+                click.echo(f"  {year}  {label}")
+        else:
+            click.echo("List them with --pending --include-undated.")
+    if remote is None:
+        click.echo("Checked the Git index only. BookHive may already contain manually added reads.")
+
+
 def book_record(old, work, event, hive_id, review):
     stamp = event.get("finishedAt") or event.get("posted")
     if not stamp:
@@ -125,7 +183,9 @@ def book_record(old, work, event, hive_id, review):
     previous = record.get("finishedAt")
     if not previous and record.get("startedAt") and instant(record["startedAt"]) > finished:
         raise click.ClickException("A newer read is in progress on BookHive. Skipping the older event.")
-    correcting = old and event.get("bookHiveHash") == fingerprint(old.value)
+    # Earlier reads share the same BookHive record and snapshot as the latest read.
+    correcting = (previous and instant(previous).year == finished.year
+                  and event.get("bookHiveHash") == fingerprint(old.value))
     if previous and instant(previous) != finished and not correcting:
         if instant(previous) > finished:
             raise click.ClickException("BookHive has a newer completion. Skipping this older event.")
@@ -168,27 +228,55 @@ def publish_book(agent, work, event, message):
     return True
 
 
-def publish_document(agent, publication, strip, work, event, text):
-    url = SITE + event["post"]
-    body = text.split("\n---\n", 1)[1].strip()
+def publish_document(agent, publication, strip, item, text):
+    url, fields = item.url, item.fields
+    header = yaml.safe_load(text.split("\n---\n", 1)[0][4:])
+    existing = header.get("atUri")
     old = find_record(agent, DOCUMENT, "canonicalUrl", url)
+    if not old and item.kind == "Article":
+        old = find_record(agent, DOCUMENT, "canonicalUrl", url.rstrip("/"))
     record = dict(old.value) if old else {}
+    date = fields.get("date")
+    if not date:
+        raise click.ClickException("A Standard.site document requires a publication date.")
+    stamp = datetime.datetime.fromisoformat(str(date))
+    if stamp.tzinfo is None:
+        stamp = stamp.astimezone()
+    body = item.body
+    if not item.reading:
+        body = re.sub(r"\]\(([^)]+)\)", lambda m: "](" + urljoin(url, m[1]) + ")", body)
     record.update({
         "$type": DOCUMENT, "site": publication, "canonicalUrl": url,
-        "path": event["post"], "title": "Finished reading: " + work["title"],
-        "publishedAt": event["posted"], "textContent": strip(body),
+        "path": url.removeprefix(SITE), "title": fields.get("title") or item.body.splitlines()[0],
+        "publishedAt": stamp.isoformat(), "textContent": strip(item.body),
         "content": {"$type": "at.markpub.markdown",
                     "text": {"$type": "at.markpub.text", "markdown": body}},
     })
-    header = text.split("\n---\n", 1)[0]
-    existing = re.search(r"^atUri: (\S+)", header, re.M)
-    uri = write_record(agent, DOCUMENT, old, record, existing[1] if existing else None,
-                       event.get("documentHash"))
-    event["documentHash"] = fingerprint(record)
-    return text if existing else text.replace("---\n", f"---\natUri: {uri}\n", 1)
+    if not item.reading:
+        record["contributor"] = {"did": agent.me.did, "role": "author", "displayName": "Ricky Moorhouse"}
+        for key, field in (("summary", "description"), ("tags", "tags")):
+            if fields.get(key):
+                record[field] = fields[key]
+        if fields.get("featured"):
+            image = Path(item.path).parent / fields["featured"]
+            blob = subprocess.check_output(["git", "show", f":{image}"])
+            record["cover"] = agent.com.atproto.repo.upload_blob(blob).blob
+    event = item.reading[1] if item.reading else {}
+    if item.reading:
+        record["publishedAt"] = event["posted"]
+    uri = write_record(agent, DOCUMENT, old, record, existing, event.get("documentHash"))
+    changes = {}
+    if not existing:
+        changes[item.path] = text.replace("---\n", f"---\natUri: {uri}\n", 1)
+    if item.reading:
+        event["documentHash"] = fingerprint(record)
+        events = json.loads(snapshot(EVENTS))
+        events[item.event_id] = event
+        changes[EVENTS] = records_json(events)
+    return changes
 
 
-def check_sources(work, event, files):
+def check_sources(work, event, files, read=snapshot):
     note = None
     for ref in event["sources"]:
         if ref.split("/yearRead/")[0] not in work["sources"]:
@@ -197,12 +285,12 @@ def check_sources(work, event, files):
             if note or ".." in Path(ref).parts or not ref.endswith(".md"):
                 raise click.ClickException(f"Expected one Markdown note. Check {ref}.")
             note = ref
-            files[ref] = snapshot(ref)
+            files[ref] = read(ref)
         elif match := re.fullmatch(r"(\d{4}\.md):(\d+)", ref):
-            if len(snapshot("content/reading/" + match[1]).splitlines()) < int(match[2]):
+            if len(read("content/reading/" + match[1]).splitlines()) < int(match[2]):
                 raise click.ClickException(f"Stage the annual log for {ref}.")
         elif match := re.fullmatch(r"books.json#(\d+)/yearRead/(\d+)", ref):
-            rows = json.loads(snapshot("data/books.json"))["books"]
+            rows = json.loads(read("data/books.json"))["books"]
             try:
                 year = rows[int(match[1])-1]["yearRead"][int(match[2])-1]
             except IndexError:
@@ -224,76 +312,13 @@ def check_sources(work, event, files):
     return note
 
 
-def staged_reading(changed, event_id, preview, publication, strip, login):
-    """Return False only when the staged selection is unrelated to reading."""
-    reading = any(p in (CAT, EVENTS) or p.startswith("content/reading/") for p in changed)
-    if not (reading or event_id or any(p.startswith("content/microblog/") for p in changed)):
-        return False
-    files = {path: snapshot(path) for path in (CAT, EVENTS)}
-    catalogue, events = (json.loads(files[p]) for p in (CAT, EVENTS))
-    if event_id and event_id not in events:
-        raise click.ClickException(f"Unknown staged reading event {event_id}")
-    before = json.loads(snapshot(EVENTS, "HEAD")) if EVENTS in changed else events
-    corrected = set()
-    if CAT in changed and not event_id:
-        prior_catalogue = json.loads(snapshot(CAT, "HEAD"))
-        for book, work in catalogue.items():
-            prior = prior_catalogue.get(book, {})
-            if prior and any(work.get(field) != prior.get(field) for field in ("title", "author")):
-                candidates = [(e["year"], key) for key, e in events.items()
-                              if e["book"] == book and not e.get("status")]
-                if candidates:
-                    corrected.add(max(candidates)[1])
-    selected = []
+def corrected_events(events, catalogue, previous):
+    """Offer only the latest finished read when the author or title changes."""
+    latest = {}
     for key, event in events.items():
-        if event_id:
-            if key != event_id:
-                continue
-        elif key not in corrected and before.get(key) == event and not changed.intersection(event["sources"]):
-            continue
-        if event.get("status"):
-            click.echo(f"Skipping {key} ({event['status']}).")
-            continue
-        work = catalogue.get(event["book"])
-        if not work:
-            raise click.ClickException(f"Stage the catalogue entry for {event['book']}.")
-        note = check_sources(work, event, files)
-        selected.append((key, work, event, note))
-    if not event_id:
-        linked = {ref for event in events.values() for ref in event["sources"]}
-        for path in changed - linked:
-            if path.startswith("content/microblog/") and path.endswith(".md") and re.search(
-                    r"finished reading|currently reading|started reading|📚|📖|[★⭐]", snapshot(path), re.I):
-                raise click.ClickException(f"Stage the catalogue and event linking {path} before publishing.")
-    if not selected:
-        if reading:
-            click.echo("No changed finished reading events. Use --event ID to retry.")
-        return reading
-    if not preview:
-        clean_targets(files)
-    agent = None
-    for key, work, event, note in selected:
-        click.echo(f"{key} · {work['title']} by {work['author']} · finished")
-        message = ""
-        if note:
-            body = files[note].split("\n---\n", 1)[1].strip()
-            click.echo(SITE + event["post"] + "\n" + body)
-            message = body.partition("\n\n")[2].strip()
-        else:
-            click.echo(f"{SITE}/reading/{event['year']}/")
-        if preview:
-            click.echo("Available destinations: BookHive" + (", Standard.site (site.standard.document)" if note else ""))
-            continue
-        if note and click.confirm("Publish this microblog as a public Standard.site document?"):
-            agent = agent or login()
-            clean_targets(files)
-            text = publish_document(agent, publication, strip, work, event, files[note])
-            stage_metadata(files, {note: text, EVENTS: records_json(events)})
-            click.echo("Standard.site document up to date.")
-        if click.confirm("Syndicate to BookHive now?"):
-            agent = agent or login()
-            clean_targets(files)
-            if publish_book(agent, work, event, message):
-                stage_metadata(files, {CAT: records_json(catalogue), EVENTS: records_json(events)})
-                click.echo("BookHive up to date.")
-    return True
+        book = event["book"]
+        if not event.get("status"):
+            latest[book] = max(latest.get(book, (0, "")), (event["year"], key))
+    return {key for book, (_, key) in latest.items()
+            if book in previous and book in catalogue and any(
+                previous[book].get(k) != catalogue[book].get(k) for k in ("title", "author"))}

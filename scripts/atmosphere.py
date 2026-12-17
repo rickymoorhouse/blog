@@ -1,54 +1,13 @@
-import datetime
+import json
 import os
 import re
-import subprocess
+from functools import lru_cache
 
 import click
 import yaml
 
 # Publication record
 BLOG_DID = 'at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.publication/3mos5q3a7jf2w'
-
-def lookup_documents(agent, url):
-    """ Lookup a document in my collection by url """
-    try:
-        response = agent.com.atproto.repo.list_records({
-            'repo': agent.me.did,
-            'collection': 'site.standard.document',
-        })
-        for record in response['records']:
-            if record.value['canonicalUrl'] == url:
-                return record.uri
-    except Exception as error:
-        print('Failed to get documents:', error)
-    return None
-
-def parse_post(post_file):
-    """ Parse the post file and return a dict with frontmatter and body. """
-    with open(post_file, 'r', encoding='utf-8') as f:
-        content = f.read()
-    # Separate content into frontmatter and body
-    if content.startswith('---'):
-        parts = content.split('---', 2)
-        if len(parts) >= 3:
-            frontmatter = parts[1].strip()
-            body = parts[2].strip()
-            # parse frontmatter from yaml into dict
-            frontmatter = yaml.safe_load(frontmatter)
-            return {'frontmatter': frontmatter, 'body': body}
-
-
-def build_url(frontmatter):
-    """ Build the canonical URL for the post based on the frontmatter.
-        The URL is in the format /blog/yyyy/slug, where:
-            yyyy is the year from the date in frontmatter,
-            slug is the slug from frontmatter or the slugified title. """
-    # date in the frontmatter is a date object so extract the year
-    year = frontmatter.get('date', datetime.datetime.now()).year
-
-    slug = frontmatter.get('slug', frontmatter.get('title', '').lower().replace(' ', '-'))
-    return f'https://rickymoorhouse.uk/blog/{year}/{slug}'
-
 
 def strip_markdown(text):
     """ Strip markdown formatting from text, 
@@ -72,16 +31,6 @@ def strip_markdown(text):
     text = re.sub(r'^---+$', '', text, flags=re.MULTILINE)
     text = re.sub(r'^\*\*\*+$', '', text, flags=re.MULTILINE)
     return text.strip()
-
-
-def upload_featured_image(agent, post_path, featured_image):
-    """ Upload the featured image to the atmosphere and return the blob reference """
-    click.echo(click.style(f'Uploading featured image ({featured_image}) to Atmosphere...', fg='blue'))
-    with open(post_path + '/' + featured_image, 'rb') as f:
-        blob_response = agent.com.atproto.repo.upload_blob(f)
-        blob_ref = blob_response['blob']
-        click.echo(click.style(f'Blob uploaded: {blob_ref}', fg='green'))
-        return blob_ref
 
 
 def social_text(post_text):
@@ -142,159 +91,96 @@ def login():
     return agent
 
 
+def publish_items(post, event_id, commit, focused, suggest):
+    from atmosphere_preview import select_items
+    from bluesky_publish import publish as publish_bluesky
+    from reading_publish import (CAT, EVENTS, clean_targets, publish_document, publish_book,
+                                 records_json, stage_metadata)
+
+    items, files = select_items(post, event_id, commit, publishing=True)
+    if not items:
+        click.echo("No eligible items. Stage your changes or select --post or --event.")
+        return
+    account = lru_cache(maxsize=1)(login)
+    clean_targets(files)
+    for item in items:
+        item.heading()
+        if item.reading:
+            work, event = item.reading
+            click.echo(f"{work['title']} by {work['author']} · finished")
+        if focused:
+            if item.body:
+                publish_bluesky(item, files, account, suggest, focused=True)
+            else:
+                click.echo("No microblog post. Skipping Bluesky.")
+            continue
+        if item.body:
+            click.echo(item.body)
+            if click.confirm("Publish a public Standard.site document?", default=item.kind == "Article"):
+                agent = account()
+                clean_targets(files)
+                changes = publish_document(agent, BLOG_DID, strip_markdown, item, files[item.path])
+                stage_metadata(files, changes)
+                click.echo("Standard.site document up to date.")
+            publish_bluesky(item, files, account, suggest)
+        if item.reading and click.confirm("Syndicate to BookHive now?"):
+            agent = account()
+            clean_targets(files)
+            if publish_book(agent, work, event, item.body.partition("\n\n")[2].strip()):
+                catalogue, events = (json.loads(files[p]) for p in (CAT, EVENTS))
+                catalogue[event["book"]] = work
+                events[item.event_id] = event
+                stage_metadata(files, {CAT: records_json(catalogue), EVENTS: records_json(events)})
+                click.echo("BookHive up to date.")
+
+
 @click.command()
+@click.option('--pending', is_flag=True, help='Compare finished reads with the public BookHive library.')
+@click.option('--offline', is_flag=True, help='With --pending, check local receipts only.')
+@click.option('--details', is_flag=True, help='With --pending, show matched and uncertain reads.')
+@click.option('--include-undated', is_flag=True, help='With --pending, list year-only reads too.')
+@click.option('--publish-bluesky', is_flag=True, help='Only offer Bluesky posts, with confirmation.')
 @click.option('--event', 'event_id', help='Publish or retry a reading event by ID from the index.')
 @click.option('--post', help='md file for post.')
 @click.option('--bluesky', is_flag=True, help='Suggest Bluesky text for an article without sending it to Bluesky.')
 @click.option('--use_commit', is_flag=True, help='Use previous commit.')
-@click.option('--preview', is_flag=True, help='Generate teaser and URL without publishing or editing files.')
-def main(post, bluesky, use_commit, preview, event_id):
-    """Publish articles to Standard.site or select destinations for staged reading entries."""
+@click.option('--revision', help='Preview a specific commit. Requires --preview.')
+@click.option('--preview', is_flag=True, help='Preview all staged items and destinations without signing in or publishing.')
+def main(post, bluesky, use_commit, preview, event_id, revision, publish_bluesky, pending, include_undated, offline, details):
+    """Choose Standard.site, Bluesky and BookHive destinations for staged content."""
 
-    if event_id and (post or use_commit or bluesky):
-        raise click.UsageError("--event cannot be combined with --post, --use_commit or --bluesky.")
-    if not post:
-        if use_commit:
-            command = ['git','show','--name-only','--pretty=format:','HEAD']
-        else:
-            command = ['git', 'diff', '--cached', '--diff-filter=ACMR', '--name-only']
+    if (offline or details) and not pending or (offline and details):
+        raise click.UsageError("Use --offline or --details separately with --pending.")
+    if include_undated and not pending:
+        raise click.UsageError("--include-undated requires --pending.")
+    if pending and any((post, event_id, bluesky, publish_bluesky, use_commit, revision)):
+        raise click.UsageError("--pending reads the full index. Run it separately from publishing or selection flags.")
+    if revision is not None and (not preview or use_commit):
+        raise click.UsageError("Use --revision with --preview and without --use_commit.")
+    if event_id and (post or bluesky):
+        raise click.UsageError("--event cannot be combined with --post or --bluesky.")
+    if publish_bluesky and (bluesky or preview):
+        raise click.UsageError("Use --publish-bluesky separately from --preview or --bluesky.")
+    commit = "HEAD" if use_commit else revision
 
-        # No post specified - check the staged files in git and find the first .md file
-        files = subprocess.run(
-            command,
-            capture_output=True, text=True, check=True
-        ).stdout.splitlines()
+    def suggest(body):
+        return social_text(strip_markdown(body))
 
-        if not use_commit:
-            from reading_publish import staged_reading
-            try:
-                if staged_reading(set(files), event_id, preview, BLOG_DID, strip_markdown, login):
-                    return
-            except (click.ClickException, click.Abort):
-                raise
-            except (TypeError, AttributeError, KeyError, ValueError) as error:
-                import traceback
-                frame = traceback.extract_tb(error.__traceback__)[-1]
-                raise click.ClickException(
-                    f"Reading publication failed in {frame.name} "
-                    f"({os.path.basename(frame.filename)}:{frame.lineno}). "
-                    f"{type(error).__name__}: {error}"
-                ) from error
-            except Exception as error:
-                raise click.ClickException(
-                    f"Reading publication incomplete ({type(error).__name__}). "
-                    "Review staged metadata and retry with --event ID."
-                ) from error
-
-        for filepath in files:
-            if filepath.endswith('.md'):
-                post = filepath
-                break
-        # If there's no file found then exit
-        if not post:
-            exit("No file specified or identified")
-
-    post_data = parse_post(post)
-
-    # text content should be the same as content, but without any markdown formatting
-    text_content = strip_markdown(post_data['body'])
-    post_url = build_url(post_data['frontmatter'])
-
-    if preview or bluesky:
-        social = social_text(text_content)
-        click.echo(click.style('Suggested Bluesky post:', fg='blue'))
-        click.echo(click.style("\t" + social + " " + post_url, fg='green'))
-
-        if preview:
-            return
-
-    agent = login()
-
-    date = post_data['frontmatter'].get('date')
-    if not isinstance(date, datetime.datetime):
-        if date is None:
-            date = datetime.datetime.now()
-        elif isinstance(date, datetime.date):
-            date = datetime.datetime.combine(date, datetime.time.min)    
-    document_record = {
-        '$type': 'site.standard.document',
-        'site': BLOG_DID,
-        'path': post_url.replace("https://rickymoorhouse.uk",""),
-        'title': post_data['frontmatter'].get('title', 'Untitled'),
-        'publishedAt': date.isoformat(),
-        'textContent': text_content,
-        'content': {
-            '$type': 'at.markpub.markdown',
-            "text": {
-                "$type": "at.markpub.text",
-                "markdown": post_data['body'].replace('](',']('+post_url+'/'),
-            },
-        },
-        'canonicalUrl': post_url,
-        'contributor': {
-            'did': agent.me.did,
-            'role': 'author',
-            'displayName': "Ricky Moorhouse",
-        }
-    }
-    # If there is a featured image, upload as blob and get the reference
-    if 'featured' in post_data['frontmatter']:
-        featured_image = post_data['frontmatter']['featured']
-
-        # get relative path to the post file, removing the file name
-        post_path = post.rsplit('/', 1)[0]
-        print('Featured image:', featured_image)
-
-        # Upload to atmosphere and get the blob reference
-        blob_ref = upload_featured_image(agent, post_path, featured_image)
-        document_record['cover'] = blob_ref
-
-    if 'summary' in post_data['frontmatter']:
-        document_record['description'] = post_data['frontmatter']['summary']
-
-    if 'tags' in post_data['frontmatter']:
-        document_record['tags'] = post_data['frontmatter']['tags']
-
-    at_uri = post_data['frontmatter'].get('atUri', None)
-    # if we don't have an atUri do a search
-    if not at_uri:
-        at_uri = lookup_documents(agent, post_url)
-
-    # if there is already an atUri in the frontmatter, we can update
-    if at_uri:
-        click.echo(click.style(f'Updating existing post: {at_uri}', fg='blue'))
-        try:
-            response = agent.com.atproto.repo.put_record({
-                'repo': agent.me.did,
-                'did': post_data['frontmatter']['atUri'],
-                'collection': 'site.standard.document',
-                'rkey': post_data['frontmatter']['atUri'].split('/')[-1],
-                'record': document_record,
-            })
-            click.echo(click.style('Document record updated!', fg='green'))
-
-        except Exception as error:
-            print('Failed to update document:', error)
-    else:
-        try:
-            response = agent.com.atproto.repo.create_record({
-                'repo': agent.me.did,
-                'collection': 'site.standard.document',
-                'record': document_record,
-            })
-            click.echo(click.style('Document record created!', fg='green'))
-            click.echo(click.style(f'Your AT-URI is: {response.uri}', fg='green'))
-            at_uri = response.uri
-
-        except Exception as error:
-            print('Failed to create document:', error)
-    if 'atUri' not in post_data['frontmatter']:
-        # replace the frontmatter with the new frontmatter that includes the atUri
-        new_frontmatter = post_data['frontmatter']
-        new_frontmatter['atUri'] = at_uri
-        new_content = '---\n' + yaml.dump(new_frontmatter) + '---\n' + post_data['body']
-        with open(post, 'w', encoding='utf-8') as f:
-            f.write(new_content)
+    try:
+        if pending:
+            from reading_publish import pending_books
+            return pending_books(include_undated, None if offline else BLOG_DID.split("/")[2], details)
+        if preview or bluesky:
+            from atmosphere_preview import preview as show_preview
+            return show_preview(post, event_id, commit, suggest if bluesky else None)
+        publish_items(post, event_id, commit, publish_bluesky, suggest)
+    except (click.ClickException, click.Abort):
+        raise
+    except (ValueError, yaml.YAMLError, OSError, KeyError, TypeError, AttributeError) as error:
+        raise click.ClickException(f"{type(error).__name__}: {error}") from error
+    except Exception as error:
+        raise click.ClickException(f"Publication incomplete ({type(error).__name__}). "
+                                   "Review staged metadata before retrying.") from error
 
 
 if __name__ == '__main__':

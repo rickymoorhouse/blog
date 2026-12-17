@@ -15,6 +15,8 @@ from click.testing import CliRunner
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import add_book
 import atmosphere
+import bookhive_check
+import bluesky_publish as sky
 import reading_publish as publish
 
 
@@ -79,6 +81,227 @@ class GuidedTests(unittest.TestCase):
     def add(self, answers="Map\n\n5\nA review\n\n"):
         return self.run_command(add_book.main, answers)
 
+    def stage_post(self, path, body, fields=""):
+        source = Path(path)
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(f"---\ndate: 2026-01-01T10:00:00Z\n{fields}---\n{body}\n")
+        publish.git("add", path)
+        return source
+
+    def test_full_microblog_and_utf8_links(self):
+        path = self.stage_post("content/microblog/hello.md",
+                               "👩🏾‍💻 Café [read this](/article/)\n\nMore at https://example.org.")
+        output = self.run_command(atmosphere.main, "n\ny\nn\ny\n")
+        record = self.repo.records[sky.COLLECTION].value
+        self.assertEqual(record["text"], "👩🏾‍💻 Café read this\n\nMore at https://example.org."
+                         "\n\nhttps://rickymoorhouse.uk/microblog/hello/")
+        self.assertIn(record["text"], output)
+        self.assertIn("@reader.test", output)
+        links = {}
+        for facet in record["facets"]:
+            span = facet["index"]
+            label = record["text"].encode()[span["byteStart"]:span["byteEnd"]].decode()
+            links[label] = facet["features"][0]["uri"]
+        self.assertEqual(links["read this"], "https://rickymoorhouse.uk/article/")
+        self.assertEqual(links["https://example.org"], "https://example.org")
+        self.assertEqual(len(links), 3)
+        self.assertIn("blueskyUri:", publish.snapshot(path))
+        self.assertIn("blueskyHash:", publish.snapshot(path))
+        self.assertFalse(publish.git("diff"))
+        output = self.run_command(atmosphere.main, "", "--publish-bluesky", "--post", str(path))
+        self.assertIn("unchanged", output)
+        self.assertEqual(self.repo.writes, 1)
+
+    def test_teaser_and_edit(self):
+        path = self.stage_post("content/blog/long/index.md", "Body stays local.",
+                               "title: Long article\nsummary: Local teaser\n")
+        with patch.object(atmosphere, "social_text", return_value="Generated teaser") as suggest:
+            output = self.run_command(atmosphere.main, "y\ny\nMy revision\nn\ny\n", "--publish-bluesky")
+            suggest.assert_called_once_with("Body stays local.")
+        self.assertIn("Generated teaser", output)
+        self.assertEqual(self.repo.records[sky.COLLECTION].value["text"],
+                         "My revision\n\nhttps://rickymoorhouse.uk/blog/2026/long-article/")
+        self.assertNotIn("My revision", path.read_text())
+        self.assertIn("Body stays local.", path.read_text())
+
+    def test_bluesky_reading_independent_of_other_destinations(self):
+        self.add()
+        publish.git("add", ".")
+        self.run_command(atmosphere.main, "n\ny\nn\ny\nn\n")
+        self.assertEqual(list(self.repo.records), [sky.COLLECTION])
+        text = self.repo.records[sky.COLLECTION].value["text"]
+        self.assertIn("★★★★★ 📚\n\nA review", text)
+        self.assertIn("/microblog/", text)
+
+    def test_overlong_and_cancel(self):
+        self.stage_post("content/microblog/long.md", "é" * 301)
+        before = publish.git("write-tree")
+        output = self.run_command(atmosphere.main, "n\n", "--publish-bluesky")
+        self.assertIn("Too long", output)
+        self.run_command(atmosphere.main, "y\nShort\nn\nn\n", "--publish-bluesky")
+        self.assertEqual(self.repo.writes, 0)
+        self.assertEqual(before, publish.git("write-tree"))
+        self.assertFalse(publish.git("diff"))
+
+    def test_bluesky_interrupted_write(self):
+        self.stage_post("content/microblog/retry.md", "Try once.")
+        create = self.repo.create_record
+
+        def lost_reply(params):
+            create(params)
+            raise TimeoutError
+
+        with patch.object(self.repo, "create_record", side_effect=lost_reply):
+            result = self.runner.invoke(atmosphere.main, ["--publish-bluesky"], input="n\ny\n")
+        self.assertIn("unconfirmed", result.output)
+        self.assertEqual(self.repo.writes, 1)
+        output = self.run_command(atmosphere.main, "", "--publish-bluesky")
+        self.assertIn("Recovered", output)
+        self.assertEqual(self.repo.writes, 1)
+        self.assertIn("blueskyUri:", publish.snapshot("content/microblog/retry.md"))
+
+    def test_article_standard_and_bluesky(self):
+        path = self.stage_post("content/blog/both.md", "Details", "title: Both\nsummary: Local teaser\n")
+        self.run_command(atmosphere.main, "y\ny\nn\nn\ny\n")
+        self.assertIn("atUri:", publish.snapshot(path))
+        self.assertIn("blueskyUri:", publish.snapshot(path))
+        self.assertIn("Local teaser", self.repo.records[sky.COLLECTION].value["text"])
+        self.assertEqual(self.repo.records[publish.DOCUMENT].value["textContent"], "Details")
+
+    def test_live_pending_paginates_and_recognises_manual_rereads(self):
+        self.add()
+        publish.git("add", ".")
+        did = atmosphere.BLOG_DID.split("/")[2]
+        identity = {"id": did, "service": [{"id": "#atproto_pds", "serviceEndpoint": "https://test.invalid"}]}
+        record = {"uri": f"at://{did}/{publish.BOOK}/123", "value": {
+            "title": "The Map", "authors": "Author", "finishedAt": "2000-01-01T12:00:00Z"}}
+        pages = [identity, {"records": [], "cursor": "next"}, {"records": [record]}]
+        before = publish.git("write-tree")
+        with patch.object(bookhive_check, "fetch", side_effect=pages) as fetch:
+            output = self.run_command(atmosphere.main, "", "--pending")
+            self.assertIn("cursor=next", fetch.call_args.args[0])
+            self.assertIn(self.key, output)
+        record["value"]["previousReads"] = [{"finishedAt": f"{datetime.date.today()}T10:00:00Z"}]
+        with patch.object(bookhive_check, "fetch", side_effect=pages):
+            output = self.run_command(atmosphere.main, "", "--pending")
+            self.assertNotIn(self.key, output)
+            self.assertIn("2 journal reads matched", output)
+        with patch.object(bookhive_check, "fetch", side_effect=[*pages[:2], OSError("offline")]):
+            result = self.runner.invoke(atmosphere.main, ["--pending"])
+            self.assertNotEqual(result.exit_code, 0)
+            self.assertIn("Could not verify", result.output)
+            self.assertNotIn(self.key, result.output)
+        self.login.assert_not_called()
+        self.assertEqual(before, publish.git("write-tree"))
+
+    def test_bookhive_edition_and_ambiguous_matches(self):
+        work = {"title": "Wool", "author": "Hugh Howey"}
+        event = {"year": 2026, "posted": "2026-02-02T19:33:42Z"}
+        data = {"title": "Wool Omnibus", "authors": "Hugh Howey", "finishedAt": "2026-02-02T10:00:00Z"}
+        def match():
+            records = bookhive_check.index([{"uri": "test", "value": data}])
+            return bookhive_check.classify(work, event, records)
+        self.assertEqual(match(), "present")
+        data["finishedAt"] = "2026-03-02T10:00:00Z"
+        self.assertEqual(match(), "review")
+        data.update(title="Wool", authors="Someone else")
+        self.assertEqual(match(), "review")
+        data.update(authors="Hugh Howey", finishedAt=None, status="buzz.bookhive.defs#reading")
+        self.assertEqual(match(), "missing")
+
+    def test_pending_bookhive_uses_index_and_event_receipts(self):
+        self.add()
+        publish.git("add", ".")
+        publish.git("-c", "core.hooksPath=/dev/null", "-c", "user.name=Test",
+                    "-c", "user.email=test@example.invalid", "commit", "-qm", "read")
+        events = json.loads(Path(publish.EVENTS).read_text())
+        for name, fields in (("sent", {"bookHiveHash": "receipt"}), ("unfinished", {"status": "reading"}),
+                             ("date-only", {"posted": "2020-02-01"})):
+            events[name] = {"book": "the-map", "year": 2020, **fields}
+        Path(publish.EVENTS).write_text(json.dumps(events))
+        publish.git("add", publish.EVENTS)
+        events[self.key]["bookHiveHash"] = "unstaged"
+        Path(publish.EVENTS).write_text(json.dumps(events))
+        before = publish.git("write-tree"), publish.git("diff")
+        output = self.run_command(atmosphere.main, "", "--pending", "--offline")
+        self.assertIn(self.key, output)
+        self.assertIn("date-only", output)
+        for hidden in ("2000-the-map", "· sent", "· unfinished"):
+            self.assertNotIn(hidden, output)
+        self.assertIn("2000-the-map", self.run_command(atmosphere.main, "", "--pending", "--offline", "--include-undated"))
+        self.assertEqual(before, (publish.git("write-tree"), publish.git("diff")))
+        self.login.assert_not_called()
+
+    def test_unified_preview(self):
+        self.add()
+        article = Path("content/blog/2026/bundle/index.md")
+        article.parent.mkdir(parents=True)
+        article.write_text("---\ntitle: Article title\ndate: 2026-01-01\nslug: chosen\n"
+                           "summary: Staged teaser\n---\nArticle body")
+        micro = Path("content/microblog/ordinary.md")
+        micro.write_text("---\ndate: 2026-01-01\n---\nHello 🌍 [site](https://example.com)")
+        Path("content/microblog/draft.md").write_text("---\ndraft: true\n---\nHidden text")
+        Path("other.md").write_text("Unrelated text")
+        publish.git("add", ".")
+        article.write_text("unstaged replacement")
+        tree = publish.git("write-tree")
+        state = publish.git("diff")
+        with patch.object(atmosphere, "social_text") as llm:
+            output = self.run_command(atmosphere.main, "", "--preview")
+            llm.assert_not_called()
+        for expected in ("3 items", "Standard.site · selected by default", "Staged teaser",
+                         "Article body", "/blog/2026/chosen/", "site → https://example.com",
+                         "/microblog/ordinary/", "BookHive · optional", "draft.md · draft",
+                         "Skipped other.md"):
+            self.assertIn(expected, output)
+        self.assertEqual(output.count("Reading note ·"), 1)
+        self.assertEqual(output.count("Microblog ·"), 1)
+        for hidden in ("Hidden text", "Unrelated text", "unstaged replacement"):
+            self.assertNotIn(hidden, output)
+        self.assertEqual(tree, publish.git("write-tree"))
+        self.assertEqual(state, publish.git("diff"))
+        self.login.assert_not_called()
+
+    def test_journal_preview_and_metadata_only_commit(self):
+        self.add("Map\n\n\n\n\n")
+        publish.git("add", ".")
+        output = self.run_command(atmosphere.main, "", "--preview")
+        self.assertIn("Journal only", output)
+        self.assertNotIn("Standard.site", output)
+        self.assertNotIn("Bluesky", output)
+        for phase in ("read", "metadata"):
+            if phase == "metadata":
+                self.run_command(atmosphere.main, "y\ny\n", "--event", self.key)
+            publish.git("-c", "core.hooksPath=/dev/null", "-c", "user.name=Test",
+                        "-c", "user.email=test@example.invalid", "commit", "-qm", phase)
+        output = self.run_command(atmosphere.main, "", "--preview", "--use_commit")
+        self.assertIn("delivery metadata only", output)
+        self.assertIn("0 items", output)
+        prior = self.run_command(atmosphere.main, "", "--preview", "--revision", "HEAD^")
+        self.assertIn("1 item", prior)
+
+    def test_focused_preview_and_suggestion_do_not_publish(self):
+        micro = Path("content/microblog/hello.md")
+        micro.write_text("---\ndate: 2025-02-01\n---\nOriginal")
+        article = Path("content/blog/example.md")
+        article.parent.mkdir()
+        article.write_text("---\ntitle: A Test!\ndate: 2025-02-01\n---\nArticle")
+        publish.git("add", ".")
+        publish.git("-c", "core.hooksPath=/dev/null", "-c", "user.name=Test",
+                    "-c", "user.email=test@example.invalid", "commit", "-qm", "first")
+        micro.write_text(micro.read_text().replace("date:", "atUri: at://test\ndate:"))
+        publish.git("add", ".")
+        output = self.run_command(atmosphere.main, "", "--preview")
+        self.assertIn("metadata only", output)
+        self.assertIn("0 items", output)
+        with patch.object(atmosphere, "social_text", return_value="Short suggestion") as llm:
+            output = self.run_command(atmosphere.main, "", "--bluesky", "--post", str(article))
+            llm.assert_called_once_with("Article")
+        self.assertIn("/blog/2025/a-test/", output)
+        self.assertIn("Short suggestion", output)
+        self.assertNotIn("Original", output)
+        self.login.assert_not_called()
+
     def test_reread_and_publication(self):
         self.assertIn("reread", self.add("Map\n\n7\n5\nA review\n\n"))
         self.lookup.assert_not_called()
@@ -90,7 +313,7 @@ class GuidedTests(unittest.TestCase):
         self.assertIn("Standard.site", preview)
         self.assertEqual(before, publish.git("write-tree"))
         self.login.assert_not_called()
-        self.run_command(atmosphere.main, "y\ny\ny\ny\n")
+        self.run_command(atmosphere.main, "y\nn\ny\ny\ny\n")
         self.assertEqual(self.repo.writes, 2)
         book = self.repo.records[publish.BOOK].value
         self.assertEqual((book["stars"], book["review"]), (10, "A review"))
@@ -98,7 +321,7 @@ class GuidedTests(unittest.TestCase):
         self.assertIn("bookHiveUri", publish.snapshot(publish.CAT))
         self.assertEqual(publish.git("diff"), "")
         self.assertNotIn("unrelated", publish.git("diff", "--cached", "--name-only"))
-        self.run_command(atmosphere.main, "y\ny\ny\ny\n")
+        self.run_command(atmosphere.main, "y\nn\ny\ny\ny\n")
         self.assertEqual(self.repo.writes, 2)
 
     def test_offline_new_book(self):
@@ -129,7 +352,7 @@ class GuidedTests(unittest.TestCase):
     def test_staged_note_correction(self):
         self.add()
         publish.git("add", ".")
-        self.run_command(atmosphere.main, "y\ny\ny\ny\n")
+        self.run_command(atmosphere.main, "y\nn\ny\ny\ny\n")
         publish.git("-c", "core.hooksPath=/dev/null", "-c", "user.name=Test",
                     "-c", "user.email=test@example.invalid", "commit", "-qm", "published")
         note = next(Path("content/microblog").glob("*.md"))
@@ -140,7 +363,7 @@ class GuidedTests(unittest.TestCase):
         self.assertIn("Corrected review", preview)
         self.assertNotIn("unstaged draft", preview)
         note.write_text(publish.snapshot(note))
-        self.run_command(atmosphere.main, "y\ny\ny\ny\n")
+        self.run_command(atmosphere.main, "y\nn\ny\ny\ny\n")
         self.assertEqual(self.repo.writes, 4)
         self.assertEqual(self.repo.records[publish.BOOK].value["review"], "Corrected review")
         self.assertNotIn("previousReads", self.repo.records[publish.BOOK].value)
@@ -157,11 +380,11 @@ class GuidedTests(unittest.TestCase):
             return result
 
         with patch.object(self.repo, "create_record", side_effect=lost_reply):
-            result = self.runner.invoke(atmosphere.main, input="y\ny\ny\ny\n")
+            result = self.runner.invoke(atmosphere.main, input="y\nn\ny\ny\ny\n")
         self.assertNotEqual(result.exit_code, 0)
         self.assertIn("documentHash", publish.snapshot(publish.EVENTS))
         self.assertNotIn("bookHiveHash", publish.snapshot(publish.EVENTS))
-        self.run_command(atmosphere.main, "n\ny\ny\ny\n", "--event", self.key)
+        self.run_command(atmosphere.main, "n\nn\ny\ny\ny\n", "--event", self.key)
         self.assertEqual(self.repo.writes, 2)
         self.assertIn("bookHiveHash", publish.snapshot(publish.EVENTS))
 
@@ -215,12 +438,19 @@ class GuidedTests(unittest.TestCase):
         self.repo.records[publish.BOOK] = page.records[0]
         with patch.object(self.repo, "list_records", return_value=page), \
                 patch.object(self.repo, "put_record", return_value=page.records[0]) as put:
-            self.run_command(atmosphere.main, "n\ny\ny\ny\n")
+            self.run_command(atmosphere.main, "n\nn\ny\ny\ny\n")
         params = put.call_args.args[0]
         self.assertEqual(params["swap_record"], "first")
         self.assertEqual(params["record"]["stars"], 10)
         self.assertTrue(params["record"]["owned"])
         self.assertEqual(params["record"]["previousReads"][0].get("finishedAt"), "2024-01-01T00:00:00Z")
+
+    def test_backfilled_history_cannot_replace_newer_completion(self):
+        old = SimpleNamespace(value={"finishedAt": "2026-03-24T19:55:41Z",
+                                     "previousReads": [{"finishedAt": "2020-01-13T23:00:00Z"}]})
+        event = {"finishedAt": "2020-01-13T23:00:00Z", "bookHiveHash": publish.fingerprint(old.value)}
+        with self.assertRaisesRegex(publish.click.ClickException, "newer completion"):
+            publish.book_record(old, {}, event, "bk_test", "")
 
     def test_prior_read_and_retry(self):
         work = {"title": "Title", "author": "Writer"}

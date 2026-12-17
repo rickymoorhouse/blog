@@ -107,7 +107,7 @@ BookHive · finished · ★★★★★ · keep existing review
 Publish to BookHive and stage metadata? [Y/n]
 ```
 
-If I wrote a note, ask “Use your note as the public BookHive review? [y/N]”. Preview any replacement of an existing rating or review. BookHive delivery never triggers a Bluesky post. The [next phase of Atmosphere](atmosphere-publishing.md) will offer full-text Bluesky sharing independently.
+If I wrote a note, ask “Use your note as the public BookHive review? [y/N]”. Preview any replacement of an existing rating or review. BookHive delivery never triggers a Bluesky post. [Atmosphere](atmosphere-publishing.md) offers full-text Bluesky sharing independently.
 
 ### Matching and writing
 
