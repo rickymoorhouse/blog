@@ -3,6 +3,14 @@
 {{- range where site.RegularPages "Type" "in" (slice "blog" "talks" "projects" "microblog") -}}
   {{- if .Date.IsZero }}{{ continue }}{{ end -}}
   {{- $description := partial "plain-description.html" . -}}
+  {{- $external := partial "external-article.html" . -}}
+  {{- $content := "" -}}
+  {{- if $external -}}
+    {{- $description = .Params.summary | default "" | plainify | htmlUnescape -}}
+  {{- end -}}
+  {{- if or (not $external) (eq $external.archive "full") -}}
+    {{- $content = .Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+  {{- end -}}
   {{- $md := "" -}}
   {{- with .OutputFormats.Get "markdown" }}{{ $md = .Permalink }}{{ end -}}
   {{- $item := dict
@@ -15,8 +23,8 @@
     "category" (partial "short-list-category.html" .)
     "tags" (.Params.tags | default slice)
     "description" $description
-    "content" (.Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace)
+    "content" $content
   -}}
-  {{- $items = $items | append $item -}}
+  {{- $items = $items | append (merge $item $external) -}}
 {{- end -}}
 {{- dict "site" site.BaseURL "generated" (now.Format "2006-01-02T15:04:05-07:00") "items" (sort $items "date" "desc") | jsonify -}}
