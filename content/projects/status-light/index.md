@@ -10,6 +10,12 @@ tags:
 - raspberrypi
 - coding
 featured: robot-large.png
+connections_heading: A decade of Raspberry Pi lights
+connections:
+  - ref: /blog/2014/2014-07-17-traffic-pi
+    note: I used to have a light to tell me how long it would take to get to work.
+  - ref: /blog/2016/pizero-desklight
+    note: I put a Pi Zero under the shelf above my desk and wrote an API to change the colour of the light.
 ---
 Updated
 

@@ -1,6 +1,7 @@
 """Exercise authoring and publication without a network, account or remote."""
 from contextlib import chdir
 import datetime
+import importlib.util
 import os
 import tempfile
 import json
@@ -8,7 +9,7 @@ import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from click.testing import CliRunner
 
@@ -117,7 +118,7 @@ class GuidedTests(unittest.TestCase):
                                "title: Long article\nsummary: Local teaser\n")
         with patch.object(atmosphere, "social_text", return_value="Generated teaser") as suggest:
             output = self.run_command(atmosphere.main, "y\ny\nMy revision\nn\ny\n", "--publish-bluesky")
-            suggest.assert_called_once_with("Body stays local.")
+            suggest.assert_called_once_with("Body stays local.", "https://rickymoorhouse.uk/blog/2026/long-article/")
         self.assertIn("Generated teaser", output)
         self.assertEqual(self.repo.records[sky.COLLECTION].value["text"],
                          "My revision\n\nhttps://rickymoorhouse.uk/blog/2026/long-article/")
@@ -296,7 +297,7 @@ class GuidedTests(unittest.TestCase):
         self.assertIn("0 items", output)
         with patch.object(atmosphere, "social_text", return_value="Short suggestion") as llm:
             output = self.run_command(atmosphere.main, "", "--bluesky", "--post", str(article))
-            llm.assert_called_once_with("Article")
+            llm.assert_called_once_with("Article", "https://rickymoorhouse.uk/blog/2025/a-test/")
         self.assertIn("/blog/2025/a-test/", output)
         self.assertIn("Short suggestion", output)
         self.assertNotIn("Original", output)
@@ -421,6 +422,52 @@ class GuidedTests(unittest.TestCase):
         before = publish.git("diff")
         self.add("Map\n\n\n")
         self.assertEqual(before, publish.git("diff"))
+
+    def test_use_commit_with_typed_standard_site_record(self):
+        try:
+            from atproto import models
+        except ImportError:
+            self.skipTest("Install atproto to exercise real SDK response models")
+        path = self.stage_post("content/blog/article.md", "Updated text", "title: Article\n")
+        publish.git("-c", "core.hooksPath=/dev/null", "-c", "user.name=Test",
+                    "-c", "user.email=test@example.invalid", "commit", "-qm", "article")
+        page = models.ComAtprotoRepoListRecords.Response.model_validate({"records": [{
+            "uri": "at://did:plc:reader/site.standard.document/123", "cid": "first",
+            "value": {"$type": publish.DOCUMENT, "site": atmosphere.BLOG_DID,
+                      "title": "Article", "publishedAt": "2026-01-01T10:00:00Z",
+                      "canonicalUrl": "https://rickymoorhouse.uk/blog/2026/article/"},
+        }]})
+        with patch.object(self.repo, "list_records", return_value=page), \
+                patch.object(self.repo, "put_record", return_value=page.records[0]) as put:
+            self.run_command(atmosphere.main, "y\nn\n", "--use_commit")
+        params = put.call_args.args[0]
+        self.assertEqual(params["rkey"], "123")
+        self.assertEqual(params["record"]["textContent"], "Updated text")
+        self.assertIn(page.records[0].uri, publish.snapshot(path))
+
+    def test_teaser_resolves_unique_gguf_variant(self):
+        if not importlib.util.find_spec("requests"):
+            self.skipTest("Teaser generation requires requests")
+        payload = {"model": "example/GGUF", "messages": []}
+        missing = Mock(ok=False, status_code=400)
+        missing.json.return_value = {"error": {"message": "model 'example/GGUF' not found"}}
+        with patch("requests.post") as post, patch("requests.get") as get:
+            get.return_value.json.return_value = {"data": [{"id": "example/GGUF:Q4_K_M"}]}
+            success = Mock(ok=True)
+            post.side_effect = [missing, success]
+            url = "http://localhost:9931/v1/chat/completions"
+            self.assertIs(atmosphere.chat_completion(url, payload), success)
+            get.assert_called_once_with("http://localhost:9931/v1/models", timeout=5)
+            self.assertEqual(post.call_args.kwargs["json"]["model"], "example/GGUF:Q4_K_M")
+            post.side_effect = [missing]
+            get.return_value.json.return_value["data"].append({"id": "example/GGUF:Q8_0"})
+            with self.assertRaisesRegex(atmosphere.click.ClickException, "LLM_MODEL.*Q4_K_M.*Q8_0"):
+                atmosphere.chat_completion(url, payload)
+            missing.json.return_value = {"error": {"message": "context length exceeded"}}
+            post.side_effect = [missing]
+            with self.assertRaisesRegex(atmosphere.click.ClickException, "context length exceeded"):
+                atmosphere.chat_completion(url, payload)
+            self.assertEqual(get.call_count, 2)
 
     def test_sdk_bookhive_response(self):
         try:

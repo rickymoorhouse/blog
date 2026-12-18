@@ -125,7 +125,8 @@ pagefind-modal {
 
 /* Search uses the journal's editorial type and compact metadata. */
 .journal-search-result {
-  position: relative;
+  /* Beat Pagefind's reset so each stretched link stays inside its own row. */
+  position: relative !important;
   padding-block: .5rem;
   gap: .18rem !important;
   min-width: 0;
