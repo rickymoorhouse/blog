@@ -24,7 +24,7 @@ Choose **Streamable HTTP** if asked for a transport. You don’t need an account
 
 ## For agents
 
-Use `https://mcp.rickymoorhouse.uk/mcp` for MCP requests. The [MCP server card](/.well-known/mcp/server-card.json) provides machine-readable connection details.
+Use `https://mcp.rickymoorhouse.uk/mcp` for MCP requests. The [MCP server card](https://mcp.rickymoorhouse.uk/mcp/server-card) provides machine-readable connection details.
 
 - `search_posts` finds matching posts by keyword.
 - `list_recent` lists the newest posts, optionally filtered by section.
