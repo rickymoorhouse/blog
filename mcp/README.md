@@ -93,6 +93,8 @@ The server publishes an [MCP Server Card](https://github.com/modelcontextprotoco
 - Following the spec, it doesn't list tools. Clients get those from `tools/list`.
 - It's served as `application/mcp-server-card+json`, with the CORS, `Cache-Control` and `ETag` headers the spec asks for, and it answers `If-None-Match` with a 304.
 
+The site build also generates `/.well-known/mcp/server-card.json` from the same JSON literal in `main.ts`, without fetching the live app. Keep using the app’s `/mcp/server-card` URL for new links; the older URL stays available for existing clients.
+
 The blog advertises the server in an [AI Catalog](https://github.com/Agent-Card/ai-catalog) at `https://rickymoorhouse.uk/.well-known/ai-catalog.json`, from `static/.well-known/ai-catalog.json`. That catalog is where domain-level discovery starts. Its entry points at the Server Card URL above, so update it if the server's hostname changes.
 
 ## MCP Registry

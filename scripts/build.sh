@@ -36,6 +36,9 @@ mkdir -p "$destination/.well-known"
 cp "$destination/about/index.md" "$destination/.well-known/about.md"
 mv "$destination/following.opml" "$destination/.well-known/following.opml"
 
+# Keep the old discovery URL in sync with the bundled MCP app metadata.
+"$PYTHON_BIN" scripts/generate_mcp_card.py mcp/main.ts "$destination/.well-known/mcp/server-card.json"
+
 # Hugo generates an HTML redirect for the alias. Publish the same Markdown at the old URL for direct readers.
 cp "$destination/shows/strictly-come-dancing-live-tour/index.md" \
     "$destination/blog/2009/strictly-come-dancing-live-tour/index.md"
