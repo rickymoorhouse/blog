@@ -29,7 +29,7 @@
   {{ else }}
     {{ partial "item-header" (dict "page" . "mode" "list") }}
     <div class="text-left">
-      {{ .Content }}
+      {{ if partial "is-external-article.html" . }}{{ with .Params.summary }}<p>{{ . | markdownify }}</p>{{ end }}{{ else }}{{ .Content }}{{ end }}
     </div>
   {{ end }}
 </article>
