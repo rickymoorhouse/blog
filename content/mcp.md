@@ -1,7 +1,10 @@
 ---
 title: Search this site with an AI assistant
 layout: page
-description: "Connect an AI assistant to Ricky Moorhouse’s read-only MCP server to search the blog, find recent posts and read full articles."
+description: "Connect an AI assistant to my read-only MCP server to search the blog, find recent posts and read full articles."
+connections:
+ - ref: /blog/2026/machine-readability/
+   note: Other machine readable ways to access my site
 ---
 
 If you remember a post I wrote about API Connect but can’t remember the title, you can ask your AI assistant to find it. My [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server lets assistants search and read the public content on this site.
