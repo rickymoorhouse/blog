@@ -27,7 +27,9 @@ Capture references before editing, then run the final command to compare changes
 
 The suite covers the homepage, a metadata-bearing article, the Selborne walk and the style guide on desktop and mobile in daylight and dusk. The walk uses a local route fixture. Review live Mapbox tiles and controls on the Selborne walk and `/map/` in the full preview.
 
-The **Silver Birch review** workflow checks canonical URLs and home feeds against 2026. It uploads a `silver-birch-review` artifact with the browser report and screenshots. Visual differences are advisory. The workflow compares with the PR base or the previous commit on pushes and captures current screenshots when a reference is unavailable.
+The **Silver Birch review** workflow runs on pull requests and pushes to `main` or `feature/silver-birch-theme` that change themes, layouts, site code, tests or build configuration. Posts and media under `content/` alone skip this review. Site CI still builds, validates and deploys pushes to `main`. To check a content change manually, run **Silver Birch review** from GitHub Actions.
+
+The workflow checks canonical URLs and home feeds against 2026. It uploads a `silver-birch-review` artifact with the browser report and screenshots. Visual differences are advisory. The workflow compares with the PR base or the previous commit on pushes and captures current screenshots when a reference is unavailable.
 
 ## Theme resources
 

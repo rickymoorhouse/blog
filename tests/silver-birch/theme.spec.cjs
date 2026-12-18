@@ -778,7 +778,6 @@ for (const scheme of ['light', 'dark']) {
       await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
       const ending = page.locator('.journal-article-footer');
       await expect(ending.locator('.journal-endmark')).toBeVisible();
-      await expect(page.locator('.journal-connections')).toHaveCount(0);
       const back = page.getByRole('navigation', { name: 'Article navigation' })
         .getByRole('link', { name: /^Back to / });
       await expect(back).toHaveAttribute('href', destination);
@@ -792,6 +791,13 @@ for (const scheme of ['light', 'dark']) {
     }
   });
 }
+
+test('omits Connections when none are configured', async ({ page }) => {
+  test.skip(Boolean(process.env.BIRCH_TEST_URL), 'Requires the fixture content mount');
+  await openPage(page, '/test-no-connections/');
+  await expect(page.locator('.journal-article-footer')).toBeVisible();
+  await expect(page.locator('.journal-connections')).toHaveCount(0);
+});
 
 test('renders curated Connections in editorial order with stream rows and no duplicate onward link', async ({ page, context, request, isMobile }) => {
   test.skip(Boolean(process.env.BIRCH_TEST_URL), 'Requires the fixture content mount');
