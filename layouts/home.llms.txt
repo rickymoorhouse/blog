@@ -8,6 +8,9 @@ Every page has a Markdown version alongside the HTML: append `index.md` to the p
 
 The technical writing is the most substantive content here. The full text of it is in [llms-full.txt]({{ site.BaseURL }}llms-full.txt).
 
+MCP server (read-only): https://mcp.rickymoorhouse.uk/mcp — tools: search_posts, get_post, list_recent. 
+Discovery: /.well-known/ai-catalog.json
+
 ## About
 
 {{ range slice "about" "cv" "colophon" "contact" -}}
