@@ -1,4 +1,29 @@
-{{- if and .File (eq .File.ContentBaseName "about") -}}
+{{- $external := partial "external-article.html" . -}}
+{{- if $external -}}
+---
+title: {{ .Title | jsonify }}
+author: "Ricky Moorhouse"
+date: {{ .Date.Format "2006-01-02" }}
+canonical: {{ $external.sourceUrl | jsonify }}
+publication: {{ $external.publication | jsonify }}
+archive: {{ $external.archive }}
+{{ with $external.archivedAt }}archivedAt: {{ . }}
+{{ end }}---
+# {{ .Title }}
+
+By Ricky Moorhouse · [Original article on {{ $external.publication }}]({{ $external.sourceUrl }})
+{{ if eq $external.archive "full" }}
+{{ with $external.archivedAt }}Snapshot from {{ . }}
+
+{{ end }}{{ partial "archive-markdown.html" . }}
+{{ else if eq $external.archive "summary" }}
+Summary only
+
+{{ .Params.summary }}
+{{ else }}
+Link only. Read the article at the original source.
+{{ end }}
+{{- else if and .File (eq .File.ContentBaseName "about") -}}
 {{- /* SocialSpec profile; build.sh also copies this to /.well-known/about.md */ -}}
 ---
 title: "About"

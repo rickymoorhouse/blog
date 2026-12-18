@@ -33,7 +33,10 @@
     {{ if .Params.zoom }}
     {{ partial "map" . }}
     {{ end }}
-    <div class="text-left e-content">{{ partial "photograph-rows.html" .Content }}</div>
+    <div class="text-left e-content">{{ if partial "is-external-article.html" . }}
+      {{ with .Params.summary }}<p>{{ . | markdownify }}</p>{{ end }}
+      <p><a href="{{ .Params.link }}">Read the original article</a></p>
+    {{ else }}{{ partial "photograph-rows.html" .Content }}{{ end }}</div>
 
     {{ if not .Params.hideImages }}
       {{ with partial "remaining-photographs.html" (dict "page" . "content" .Content) }}

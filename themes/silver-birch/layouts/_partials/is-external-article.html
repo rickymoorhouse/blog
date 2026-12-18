@@ -1,0 +1,12 @@
+{{- /* Older posts can have a source link AND an independently published local body. */ -}}
+{{- $external := false -}}
+{{- if eq .Type "blog" -}}
+  {{- if isset .Params "archive" -}}
+    {{- $external = true -}}
+  {{- else if .Params.link -}}
+    {{- $external = or (eq .Layout "link") (and
+      (eq (urls.Parse .Params.link).Hostname "community.ibm.com")
+      (not (strings.TrimSpace .RawContent))) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $external -}}

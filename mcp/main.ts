@@ -18,7 +18,7 @@ const ALL_VERSIONS = [...MODERN_VERSIONS, ...LEGACY_VERSIONS];
 // The name uses the reverse-DNS form Server Cards require, so the card and serverInfo agree.
 const SERVER_INFO = { name: "uk.rickymoorhouse/blog", title: "Ricky Moorhouse's blog", version: "0.2.1" };
 const INSTRUCTIONS = "Read-only access to Ricky Moorhouse's personal site. Use search_posts to find posts, " +
-  "list_recent for the latest ones and get_post to read a post in full.";
+  "list_recent for the latest ones and get_post with the local url. Cite sourceUrl when present, otherwise url.";
 
 type Item = {
   title: string;
@@ -31,6 +31,11 @@ type Item = {
   tags: string[];
   description: string;
   content: string;
+  sourceUrl?: string;
+  publication?: string;
+  contentType?: string;
+  archive?: "link" | "summary" | "full";
+  archivedAt?: string;
 };
 
 type Index = { items: Item[]; search: MiniSearch<Item>; publicHost: string; loadedAt: number };
@@ -84,6 +89,11 @@ const summary = (item: Item) => ({
   category: item.category || undefined,
   tags: item.tags,
   description: item.description,
+  sourceUrl: item.sourceUrl,
+  publication: item.publication,
+  contentType: item.contentType,
+  archive: item.archive,
+  archivedAt: item.archivedAt,
 });
 
 const clampLimit = (limit: unknown, fallback = 10) =>
@@ -95,6 +105,15 @@ const sectionSchema = {
   description: "Only return posts from this section.",
 };
 
+const publicationSchema = {
+  type: "string",
+  description: "Exact publication name, ignoring case (for example IBM Community).",
+};
+
+function matchesPublication(item: Item, publication: unknown) {
+  return publication === undefined || item.publication?.toLowerCase() === String(publication).trim().toLowerCase();
+}
+
 const TOOLS = [
   {
     name: "search_posts",
@@ -102,12 +121,13 @@ const TOOLS = [
     description:
       "Full-text search across Ricky Moorhouse's blog posts, microblog notes, talks and projects. " +
       "Covers API architecture, IBM API Connect, SRE, observability and AI agents, plus travel, photography and walking. " +
-      "Returns matching posts with their URL, date, tags and description; use get_post to read one in full.",
+      "Includes external articles. Pass url to get_post and cite sourceUrl when present. Archive coverage is link, summary or full.",
     inputSchema: {
       type: "object",
       properties: {
         query: { type: "string", description: "Search terms." },
         section: sectionSchema,
+        publication: publicationSchema,
         tag: { type: "string", description: "Only return posts with this tag." },
         limit: { type: "integer", minimum: 1, maximum: 50, default: 10 },
       },
@@ -118,7 +138,7 @@ const TOOLS = [
   {
     name: "get_post",
     title: "Get post",
-    description: "Fetch the full text of a page on rickymoorhouse.uk as Markdown, given its URL.",
+    description: "Read local Markdown using the result url. External articles provide a link, summary or full snapshot.",
     inputSchema: {
       type: "object",
       properties: { url: { type: "string", description: "URL of a page on rickymoorhouse.uk." } },
@@ -129,11 +149,12 @@ const TOOLS = [
   {
     name: "list_recent",
     title: "List recent posts",
-    description: "List the most recent posts, newest first, optionally from one section.",
+    description: "List the most recent posts, newest first, optionally filtered by section and publication. Cite sourceUrl when present.",
     inputSchema: {
       type: "object",
       properties: {
         section: sectionSchema,
+        publication: publicationSchema,
         limit: { type: "integer", minimum: 1, maximum: 50, default: 10 },
       },
     },
@@ -152,7 +173,7 @@ async function searchPosts(args: Record<string, unknown>) {
   const results = search.search(query, {
     filter: (result) => {
       const item = items[result.id as number];
-      return (!section || item.section === section) &&
+      return matchesPublication(item, args.publication) && (!section || item.section === section) &&
         (!tag || item.tags.some((t) => t.toLowerCase() === tag));
     },
   });
@@ -176,7 +197,9 @@ async function getPost(args: Record<string, unknown>) {
   }
   let path = url.pathname;
   if (!path.endsWith("index.md")) path = path.replace(/\/?$/, "/") + "index.md";
-  const res = await fetch(new URL(path, site));
+  // Assign the path separately so a leading double slash cannot change the host.
+  site.pathname = path;
+  const res = await fetch(site, { redirect: "error" });
   if (res.status === 404) throw new ToolError(`No Markdown version found for ${url.href}`);
   if (!res.ok) throw new ToolError(`Fetching ${url.href} failed: HTTP ${res.status}`);
   return await res.text();
@@ -186,7 +209,7 @@ async function listRecent(args: Record<string, unknown>) {
   const section = args.section as string | undefined;
   const { items } = await getIndex();
   return items
-    .filter((item) => !section || item.section === section)
+    .filter((item) => matchesPublication(item, args.publication) && (!section || item.section === section))
     .slice(0, clampLimit(args.limit))
     .map(summary);
 }

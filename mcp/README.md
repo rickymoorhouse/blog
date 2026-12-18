@@ -4,7 +4,7 @@ A small, read-only [MCP](https://modelcontextprotocol.io) server for rickymoorho
 
 It only reads the published site, so it can run anywhere with internet access:
 
-- `search.json` is built by Hugo (`themes/base/layouts/home.search.json`). It holds one entry per post with the title, URL, date, section, tags, description and plain text.
+- `search.json` is built by Hugo (`layouts/home.search.json`). It holds one entry per post with the title, URL, date, section, tags, description and plain text.
 - The server loads `search.json` into an in-memory [MiniSearch](https://lucaong.github.io/minisearch/) index. It reloads the index in the background every 10 minutes.
 - `get_post` fetches a page's `index.md` from the site.
 
@@ -35,9 +35,54 @@ The server ignores any `Mcp-Session-Id` header and never sets one. `GET` and `DE
 
 | Tool | Arguments | Returns |
 | --- | --- | --- |
-| `search_posts` | `query`, plus optional `section` (`blog`, `microblog`, `talks`, `projects`), `tag` and `limit` (default 10, max 50) | Matching posts with title, URL, Markdown URL, date, section, category, tags, description and score |
+| `search_posts` | `query`, plus optional `section` (`blog`, `microblog`, `talks`, `projects`), `tag`, `publication` and `limit` (default 10, max 50) | Matching posts with title, URL, Markdown URL, date, section, category, tags, description and score |
 | `get_post` | `url` of a page on the site | The page as Markdown |
-| `list_recent` | optional `section` and `limit` | The newest posts, in the same shape as search results |
+| `list_recent` | optional `section`, `publication` and `limit` | The newest posts, in the same shape as search results |
+
+## External articles
+
+Keep the existing post, date and summary. For an IBM Community article add
+`archive: full` to the front matter and paste the article below the closing
+delimiter. Set `archivedAt` to the snapshot date if known. For example:
+
+```markdown
+---
+title: Example article
+date: 2025-01-10
+layout: link
+link: https://community.ibm.com/blog/example
+summary: "A short editorial summary for the feed and stream."
+archive: full
+archivedAt: 2025-02-01
+---
+
+Article Markdown goes here.
+```
+
+Only add text you can republish. Both the index and Markdown are public.
+Keep the summary in front matter. Hugo requires a non-empty summary, an
+HTTPS source and a body for full snapshots. Inline Markdown links and images
+resolve against the source. Use absolute URLs for reference definitions and
+embedded HTML. RSS retains the external link and local GUID.
+
+- `link` returns source details only. It is the default for `layout: link`
+  and bodyless IBM Community blog entries. Existing local articles with a
+  source link and no link layout retain their bodies unless explicitly opted in.
+- `summary` returns the editorial summary with attribution.
+- `full` adds the body to MCP search and local Markdown. To withdraw it,
+  remove the body, change the mode, rebuild and check the refreshed index.
+
+Search and recent results include `archive`, `sourceUrl`, `publication`,
+`contentType` (default `article`) and optional `archivedAt` for external entries.
+Publication defaults to IBM Community for community.ibm.com and the hostname
+otherwise. Override it with `publication`. For example, pass
+`{"query":"gateway","publication":"IBM Community"}` to `search_posts`.
+The publication filter matches the whole name ignoring case, before limiting
+results. Pass the local `url` to `get_post` and cite `sourceUrl` when present.
+The server never needs to retrieve the article from the publisher.
+
+Run `python3 tests/check_external_content.py` from the repository root with
+Hugo and Deno on PATH. The tests use temporary content and loopback servers.
 
 ## Discovery
 

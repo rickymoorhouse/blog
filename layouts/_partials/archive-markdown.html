@@ -1,0 +1,16 @@
+{{- /* Resolve inline destinations against the original URL. Skip backtick code
+      and match complete destinations so /api cannot change /apis. */ -}}
+{{- $base := urls.Parse .Params.link -}}
+{{- $body := .RenderShortcodes -}}
+{{- $parts := slice -}}
+{{- $pattern := "(?s)```.*?```|~~~.*?~~~|`[^`]*`|\\]\\(([^\\s)]+)|[^\\x60~\\]]+|." -}}
+{{- range findRESubmatch $pattern $body -}}
+  {{- $part := index . 0 -}}
+  {{- $target := index . 1 -}}
+  {{- if and $target (not (findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:` $target)) -}}
+    {{- $resolved := $base.ResolveReference (urls.Parse $target) -}}
+    {{- $part = printf "](%s" $resolved.String -}}
+  {{- end -}}
+  {{- $parts = $parts | append $part -}}
+{{- end -}}
+{{- return (delimit $parts "") -}}
