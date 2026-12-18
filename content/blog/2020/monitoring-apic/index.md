@@ -11,6 +11,15 @@ tags:
 hideImages: true
 featured: trawler-grafana.png
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3mosweru4kc2h"
+
+connections_heading: From monitoring to observability
+connections:
+  - ref: /blog/2018/introducing-hem
+    note: The little Python application we use to keep an eye on our endpoints.
+  - ref: /blog/2020/trawler
+    note: Why we built our own exporter for the API Connect metrics we needed.
+  - ref: /blog/2026/03-28-observability
+    note: What can you tell about a particular request when a consumer reports a problem?
 ---
 
 Even though a lot has changed within the API Connect product and the types and numbers of stacks we're running since I first posted an overview of [monitoring API Connect](/apic/monitoring/) , the main areas we  monitor haven't.  

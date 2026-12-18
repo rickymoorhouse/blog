@@ -4,6 +4,11 @@ date: 2025-02-27 08:00:00
 layout: photo
 tags: [photos]
 featured: IMG_7335.jpeg
+
+connections_heading: Another visit to Copenhagen
+connections:
+  - ref: /photos/2026-04-copenhagen
+    note: April 2026
 ---
 
 <!--zom: 14

@@ -5,4 +5,9 @@ layout: photo
 tags: [photos]
 sticky: true
 featured: IMG_1640.jpeg
+
+connections_heading: Another visit to Copenhagen
+connections:
+  - ref: /photos/2025-copenhagen
+    note: February 2025
 ---

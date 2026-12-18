@@ -9,6 +9,15 @@ summary: "Four generalised API failure stories about versioning, migration testi
 featured: "DSC_0086.jpeg"
 hideImages: true
 sticky: true
+
+connections_heading: When APIs go wrong
+connections:
+  - ref: /blog/2026/04-13-versioning
+    note: What happens to the people using your API when you change it?
+  - ref: /blog/2026/05-22-sensitive
+    note: How to keep sensitive data out of the logs whilst debugging an API in API Connect.
+  - ref: /blog/2026/03-28-observability
+    note: What can you actually see when a request fails?
 ---
 
 API failures often come from missing lifecycle controls rather than difficult technology. These generalised stories from my experience show how unchecked assumptions around versioning, testing, logging, and access control can create avoidable problems.

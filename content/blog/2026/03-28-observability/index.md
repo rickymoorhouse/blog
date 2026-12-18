@@ -10,6 +10,15 @@ tags:
   - architecture
   - api
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3mos652atid2m"
+
+connections_heading: Monitoring and debugging API Connect
+connections:
+  - ref: /blog/2020/monitoring-apic
+    note: Bringing together the different sources alongside one another in Grafana.
+  - ref: /blog/2018/view-api-error-detail
+    note: A short video from 2018 showing how to follow the steps of a failed request in Analytics.
+  - ref: /blog/2026/03-07-sre-mindset
+    note: How my time in SRE shaped the questions I ask when designing an API.
 ---
 
 ## What can you actually see in your API platform?
