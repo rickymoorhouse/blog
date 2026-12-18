@@ -1,9 +1,42 @@
 name: Silver Birch review
 
 on:
+  workflow_dispatch:
   pull_request:
+    paths:
+      - 'themes/**'
+      - 'layouts/**'
+      - 'assets/**'
+      - 'archetypes/**'
+      - 'i18n/**'
+      - 'static/**/*.js'
+      - 'static/**/*.css'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'config/**'
+      - 'config.yaml'
+      - 'pagefind.yaml'
+      - 'mise.toml'
+      - 'package*.json'
+      - '.github/workflows/silver-birch.yml'
   push:
     branches: [main, feature/silver-birch-theme]
+    paths:
+      - 'themes/**'
+      - 'layouts/**'
+      - 'assets/**'
+      - 'archetypes/**'
+      - 'i18n/**'
+      - 'static/**/*.js'
+      - 'static/**/*.css'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'config/**'
+      - 'config.yaml'
+      - 'pagefind.yaml'
+      - 'mise.toml'
+      - 'package*.json'
+      - '.github/workflows/silver-birch.yml'
 
 permissions:
   contents: read
@@ -59,7 +92,7 @@ jobs:
         id: reference
         continue-on-error: true
         run: |
-          if ! git cat-file -e "$BASE_SHA:themes/silver-birch/theme.toml" 2>/dev/null; then
+          if [[ -z "$BASE_SHA" ]] || ! git cat-file -e "$BASE_SHA:themes/silver-birch/theme.toml" 2>/dev/null; then
             echo 'No Silver Birch reference in the comparison revision. This run will capture the current theme.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
