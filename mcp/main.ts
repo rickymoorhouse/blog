@@ -355,7 +355,7 @@ async function serveCard(req: Request, url: URL): Promise<Response> {
 const CORS_HEADERS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "POST, GET, OPTIONS",
-  "access-control-allow-headers": "content-type, accept, mcp-protocol-version, mcp-method, mcp-name, mcp-session-id",
+  "access-control-allow-headers": "content-type, accept, mcp-protocol-version, mcp-method, mcp-name, mcp-session-id, x-request-id, x-retry-attempt",
 };
 
 const json = (body: unknown, status = 200) =>
@@ -378,6 +378,13 @@ export async function handler(req: Request): Promise<Response> {
   // Stateless server: no server-initiated SSE stream and no sessions to delete.
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405, headers: { allow: "POST, OPTIONS", ...CORS_HEADERS } });
+  }
+
+  // Log arrival before reading the body so interrupted uploads are visible.
+  const requestId = req.headers.get("x-request-id")?.slice(0, 128);
+  const retryAttempt = req.headers.get("x-retry-attempt")?.slice(0, 16);
+  if (requestId || retryAttempt) {
+    console.log(JSON.stringify({ event: "mcp.request", pathname, requestId, retryAttempt }));
   }
 
   let body: unknown;
