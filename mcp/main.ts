@@ -8,15 +8,57 @@
 import * as BunnySDK from "https://esm.sh/@bunny.net/edgescript-sdk@0.11.2";
 import MiniSearch from "https://esm.sh/minisearch@7.1.2";
 
-const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://rickymoorhouse.uk").replace(/\/+$/, "");
+// The site build reads this JSON literal to publish the legacy card offline.
+// Keep the literal valid JSON; the server uses it as its card and version source.
+const PUBLIC_SERVER_METADATA = /* BEGIN PUBLIC SERVER CARD */ {
+  "modernVersions": [
+    "2026-07-28"
+  ],
+  "legacyVersions": [
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05"
+  ],
+  "card": {
+    "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+    "name": "uk.rickymoorhouse/blog",
+    "version": "0.2.1",
+    "title": "Ricky Moorhouse's blog",
+    "description": "Search and read Ricky Moorhouse's posts on API architecture, API Connect, SRE, AI and travel.",
+    "websiteUrl": "https://rickymoorhouse.uk",
+    "repository": {
+      "url": "https://github.com/rickymoorhouse/blog",
+      "source": "github",
+      "subfolder": "mcp"
+    },
+    "icons": [
+      {
+        "src": "https://rickymoorhouse.uk/rmlogo-512.png",
+        "mimeType": "image/png",
+        "sizes": [
+          "512x512"
+        ]
+      }
+    ],
+    "remotes": [
+      {
+        "type": "streamable-http",
+        "url": "https://mcp.rickymoorhouse.uk/mcp"
+      }
+    ]
+  }
+} /* END PUBLIC SERVER CARD */;
+
+const PUBLIC_SERVER_CARD = PUBLIC_SERVER_METADATA.card;
+const SITE_URL = (Deno.env.get("SITE_URL") ?? PUBLIC_SERVER_CARD.websiteUrl).replace(/\/+$/, "");
 const INDEX_TTL_MS = Number(Deno.env.get("INDEX_TTL_SECONDS") ?? "600") * 1000;
-// Modern versions are stateless: every request carries its version and client capabilities in _meta.
-// Legacy versions negotiate once with initialize.
-const MODERN_VERSIONS = ["2026-07-28"];
-const LEGACY_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+// Modern versions are stateless. Other advertised versions negotiate with initialize.
+const MODERN_VERSIONS = PUBLIC_SERVER_METADATA.modernVersions;
+const LEGACY_VERSIONS = PUBLIC_SERVER_METADATA.legacyVersions;
 const ALL_VERSIONS = [...MODERN_VERSIONS, ...LEGACY_VERSIONS];
-// The name uses the reverse-DNS form Server Cards require, so the card and serverInfo agree.
-const SERVER_INFO = { name: "uk.rickymoorhouse/blog", title: "Ricky Moorhouse's blog", version: "0.2.1" };
+const { name, title, version } = PUBLIC_SERVER_CARD;
+const SERVER_INFO = { name, title, version };
 const INSTRUCTIONS = "Read-only access to Ricky Moorhouse's personal site. Use search_posts to find posts, " +
   "list_recent for the latest ones and get_post with the local url. Cite sourceUrl when present, otherwise url.";
 
@@ -338,15 +380,10 @@ async function handleMessage(message: RpcMessage, headers: Headers, modern = isM
 
 function serverCard(origin: string) {
   return {
-    $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
-    name: SERVER_INFO.name,
-    version: SERVER_INFO.version,
-    title: SERVER_INFO.title,
-    description: "Search and read Ricky Moorhouse's posts on API architecture, API Connect, SRE, AI and travel.",
+    ...PUBLIC_SERVER_CARD,
     websiteUrl: SITE_URL,
-    repository: { url: "https://github.com/rickymoorhouse/blog", source: "github", subfolder: "mcp" },
-    icons: [{ src: `${SITE_URL}/rmlogo-512.png`, mimeType: "image/png", sizes: ["512x512"] }],
-    remotes: [{ type: "streamable-http", url: `${origin}/mcp`, supportedProtocolVersions: ALL_VERSIONS }],
+    icons: [{ ...PUBLIC_SERVER_CARD.icons[0], src: `${SITE_URL}/rmlogo-512.png` }],
+    remotes: [{ ...PUBLIC_SERVER_CARD.remotes[0], url: `${origin}/mcp`, supportedProtocolVersions: ALL_VERSIONS }],
   };
 }
 
