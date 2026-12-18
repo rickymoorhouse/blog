@@ -26,6 +26,7 @@
       <section><h2>Beyond this site</h2><ul>
         <li><a href="{{ "blogroll/" | relURL }}">Blogroll</a></li>
         <li><a href="{{ "feed.xml" | relURL }}" rel="alternate" type="application/rss+xml">RSS Feed</a></li>
+        <li><a href="{{ "mcp/" | relURL }}" >MCP</a></li>
         {{ range sort .Site.Menus.icon }}<li><a rel="me" href="{{ .URL }}">{{ .Name | humanize }}</a></li>{{ end }}
       </ul></section>
       <section><h2>About this place</h2><ul>
