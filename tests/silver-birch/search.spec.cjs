@@ -81,3 +81,14 @@ test('opens the first search result with the keyboard', { tag: '@published-searc
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/blog\/2025\/selborne\/$/);
 });
+
+test('clicking Traffic Pi opens its own page among multiple results', { tag: '@published-search' }, async ({ page }) => {
+  await page.goto('/');
+  await page.locator('pagefind-modal-trigger').getByRole('button').click();
+  await page.getByRole('searchbox', { name: 'Search this site' }).fill('raspberry pi');
+  const results = page.getByRole('list', { name: 'Search results' });
+  await expect(results.getByRole('link', { name: 'Status Light', exact: true })).toBeVisible();
+  await results.getByRole('link', { name: 'Traffic Pi', exact: true }).click();
+  await expect(page).toHaveURL(/\/blog\/2014\/traffic-pi\/$/);
+  await expect(page.getByRole('heading', { name: 'Traffic Pi', exact: true })).toBeVisible();
+});
