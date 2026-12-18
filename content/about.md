@@ -14,6 +14,8 @@ I’m a Technical Product Manager for IBM API Connect, where I’m product owner
 
 This is where I write about that, alongside travel, photography, and walking the dog in the Hampshire countryside. It’s a personal site rather than a focused blog, so expect a bit of everything.
 
+You can also [search this site with an AI assistant](/mcp/) using my read-only MCP server.
+
 I’m based in the south of England — you can find me on [LinkedIn](https://linkedin.com/in/rickymoorhouse) and [Bluesky](https://bsky.app/profile/rickymoorhouse.uk), or use the contact link below.
 
 
