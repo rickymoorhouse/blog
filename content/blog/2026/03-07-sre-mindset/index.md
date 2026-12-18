@@ -11,6 +11,13 @@ tags:
  - architecture
  - sre
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3mos652qx4d22"
+
+connections_heading: Observability in practice
+connections:
+  - ref: /blog/2020/monitoring-apic
+    note: How we brought logs and metrics together when running API Connect.
+  - ref: /blog/2026/03-28-observability
+    note: How much can you tell from the error response without having access to the logs?
 ---
 
 ![image](sre-mindset.png)

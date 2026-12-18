@@ -7,6 +7,13 @@ tags:
 - raspberrypi
 
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3moswe7keiq2s"
+
+connections_heading: A decade of Raspberry Pi lights
+connections:
+  - ref: /blog/2014/2014-07-17-traffic-pi
+    note: I used to have a light to tell me how long it would take to get to work.
+  - ref: /projects/status-light
+    note: Whilst working from home I wanted a way for the family to see when I was on a call.
 ---
 
 When we set up our office earlier in the year I decided on a standing desk which

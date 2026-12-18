@@ -1,6 +1,13 @@
 ---
 layout: page
 title: Monitoring API Connect
+
+connections_heading: Monitoring API Connect over the years
+connections:
+  - ref: /blog/2020/monitoring-apic
+    note: What changed in the way we collected metrics and logs, and what stayed much the same.
+  - ref: /blog/2020/trawler
+    note: How we gathered metrics from API Manager, DataPower and Analytics.
 ---
 
 ## Monitoring Metrics

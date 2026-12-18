@@ -13,6 +13,13 @@ coordinates: [[-0.943267,51.094467],[-0.943112,51.094463],[-0.943172,51.094472],
 layout: walk
 distance: 6.95km
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3mosw63stre2e"
+
+connections_heading: Walking in Hampshire
+connections:
+  - ref: /blog/2026/05-04-cheriton
+    note: A bank holiday walk taking in part of the Itchen Way.
+  - ref: /photos/2026-10-10-beacon-hill
+    note: Photos from Beacon Hill in October.
 ---
 This walk came from the [In Their Footsteps](https://www.southdowns.gov.uk/get-active/south-downs-walks/in-their-footsteps/) app from the South Downs National Park. The app is made in conjunction with historic venues and has a series of guides for walks across the South Downs. Each of the walks has a map, a text guide and audio clips along the walk to tell you more about what you are seeing and walking through. 
 

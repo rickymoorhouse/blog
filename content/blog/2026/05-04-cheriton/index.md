@@ -13,6 +13,13 @@ distance: 5km
 hideImages: true
 summary: Short circular walk around Cheriton with beautiful views around the area. 
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3mos64zhmnr2v"
+
+connections_heading: Walking in Hampshire
+connections:
+  - ref: /blog/2025/selborne
+    note: An early start in Selborne and a walk along the sunken lane.
+  - ref: /photos/2026-10-10-beacon-hill
+    note: Photos from Beacon Hill in October.
 ---
 
 Lovely way to spend the bank holiday on a circular walk around Cheriton. The route picks up a section of the [Itchen Way](https://www.britishpilgrimage.org/portfolio/river-itchen-way) around Cheriton, joining it into a circular walk with paths around the surrounding fields with gorgeous views across the landscape.

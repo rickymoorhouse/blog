@@ -10,6 +10,13 @@ tags:
 hideImages: true
 featured: trawler-grafana.png
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3moswerxene2m"
+
+connections_heading: Monitoring API Connect
+connections:
+  - ref: /blog/2018/introducing-hem
+    note: How we checked what response we got from each endpoint and how long it took.
+  - ref: /blog/2020/monitoring-apic
+    note: How we use the metrics from Trawler alongside the logs and Kubernetes metrics in Grafana.
 ---
 
 As part of our work in running and monitoring our API Connect cloud deployments we've built some of our own tooling to assist with monitoring what is going on within the deployments.  Trawler is one of these items which is used to gather metrics from a Kubernetes based deployment of API Connect. 
