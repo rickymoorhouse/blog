@@ -74,6 +74,9 @@ summary: "{summary}"
         self.entry("legacy", summary="", source=SOURCE + "-legacy")
         (self.blog / "original.md").write_text(
             f"---\ntitle: Original\ndate: 2024-02-01\nlink: {SOURCE}-original\n---\nExisting local body")
+        (self.blog / "copy.md").write_text(
+            f"---\ntitle: Copy\ndate: 2023-02-01\nsourceUrl: {SOURCE}-copy\n"
+            "archive: full\nkeepLocal: true\n---\nPreviously published text")
         self.build()
         index = json.loads((self.site / "search.json").read_text())
         items = {item["title"]: item for item in index["items"]}
@@ -97,6 +100,10 @@ summary: "{summary}"
         stream = (self.site / "stream/index.html").read_text()
         self.assertIn(f'href="{SOURCE}"', stream)
         self.assertIn("Editorial summary", stream)
+        self.assertEqual(items["Copy"]["sourceUrl"], SOURCE + "-copy")
+        self.assertEqual(items["Copy"]["archive"], "full")
+        self.assertIn("Previously published text", (self.site / "blog/2023/copy/index.html").read_text())
+        self.assertIn(SOURCE + "-copy", (self.site / "blog/2023/copy/index.md").read_text())
         self.check_tools(items)
 
     def check_tools(self, items):

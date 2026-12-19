@@ -1,6 +1,6 @@
 # External articles in blog search and MCP
 
-**Status** — Proposed implementation plan. The first release covers Ricky’s own articles published on IBM Community, the source of all current external articles.
+**Status** — Implemented. The first release covers Ricky’s own articles published on IBM Community, the source of all current external articles.
 
 The aim is to let an assistant find an article by a phrase deep in its text, read a local snapshot and cite IBM Community. Readers of RSS and the stream should continue to see the same summary and follow the same link.
 
@@ -39,6 +39,19 @@ Use `link` as the canonical citation URL. Infer `publication` from the hostname 
 Default existing external entries to `link` without rewriting them. All three modes retain the editorial summary in RSS and the stream. Local posts without an external link keep their existing behaviour.
 
 **Publication boundary.** The repository, search index and generated Markdown are public. Only commit full text when redistribution is permitted. Otherwise use an original summary or a link. Never commit restricted text and rely on a template to hide it.
+
+### Previously published local copies
+
+For an existing local article that also appeared on IBM Community, set `archive: full` and `keepLocal: true` together. This preserves the local HTML, existing feed excerpt and local Markdown assets. Keep the original `link` where present. If the post has always linked to the local page in the stream, supply the publisher URL in `sourceUrl` instead. The publication and article type are inferred. Leave the optional snapshot date unset when unknown.
+
+### IBM Community articles awaiting text
+
+Keep the current date and link. Add the reviewed Markdown body and `archive: full` together, then check the generated Markdown and RSS entry. These four entries use the external summary presentation and do not need `keepLocal`.
+
+- [ ] [How to structure your API Projects](../content/blog/2026/11-24-studio-projects/index.md) · [IBM original](https://community.ibm.com/community/user/blogs/ricky-moorhouse1/2026/11/20/how-to-structure-your-api-projects) · Add a summary.
+- [ ] [Keeping Nano Gateway secrets in your vault with External Secrets Operator](../content/blog/2026/11-18-eso.md) · [IBM original](https://community.ibm.com/community/user/blogs/ricky-moorhouse1/2026/11/17/nano-gateway-with-external-secrets-operator) · Keep the existing summary.
+- [ ] [API Connect toolkit with GitHub Actions - re-usable step](../content/blog/2021/reusable-github-actions.md) · [IBM original](https://community.ibm.com/community/user/integration/blogs/ricky-moorhouse1/2021/03/31/whats-new-use-the-api-connect-toolkit-with-github) · Add a summary.
+- [ ] [Custom e-mail notifications for your provider organisation](../content/blog/2021/email-notifications.md) · [IBM original](https://community.ibm.com/community/user/integration/blogs/ricky-moorhouse1/2021/07/05/custom-notifications) · Add a summary.
 
 ## Hugo outputs
 

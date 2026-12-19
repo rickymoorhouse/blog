@@ -15,7 +15,7 @@ By Ricky Moorhouse · [Original article on {{ $external.publication }}]({{ $exte
 {{ if eq $external.archive "full" }}
 {{ with $external.archivedAt }}Snapshot from {{ . }}
 
-{{ end }}{{ partial "archive-markdown.html" . }}
+{{ end }}{{ if .Params.keeplocal }}{{ .RenderShortcodes }}{{ else }}{{ partial "archive-markdown.html" . }}{{ end }}
 {{ else if eq $external.archive "summary" }}
 Summary only
 
