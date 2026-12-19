@@ -6,6 +6,7 @@ category: technical
 publication: IBM Community
 contentType: article
 archive: full
+summary: "How to publish APIs from GitHub Actions using a reusable API Connect toolkit step."
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3moswe727v22q"
 ---
 

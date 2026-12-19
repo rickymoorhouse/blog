@@ -4,6 +4,7 @@ title: Custom e-mail notifications for your provider organisation
 date: 2021-07-05
 category: technical
 archive: full
+summary: "How to customise API Connect’s provider-organisation emails, including developer sign-up and subscription approvals."
 publication: IBM Community
 contentType: article
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3moswe6nucy23"
