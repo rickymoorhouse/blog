@@ -1,6 +1,9 @@
 ---
 title: API Connect Quick Check
 date: 2025-07-05
+archive: full
+keepLocal: true
+sourceUrl: https://community.ibm.com/community/user/blogs/ricky-moorhouse1/2025/03/28/api-connect-quick-check-script
 layout: blog
 tags:
  - apiconnect
