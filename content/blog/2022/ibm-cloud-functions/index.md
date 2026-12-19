@@ -6,7 +6,6 @@ archive: full
 keepLocal: true
 description: Originally posted on the IBM Integration Community Blog
 slug: ibm-cloud-functions
-archive: full
 publication: IBM Community
 contentType: article
 tags:
