@@ -5,6 +5,9 @@ date: 2021-07-01
 archive: full
 keepLocal: true
 category: technical
+archive: full
+publication: IBM Community
+contentType: article
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3moswe6tzka2e"
 ---
 
