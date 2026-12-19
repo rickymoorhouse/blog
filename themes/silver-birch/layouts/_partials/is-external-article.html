@@ -9,4 +9,5 @@
       (not (strings.TrimSpace .RawContent))) -}}
   {{- end -}}
 {{- end -}}
-{{- return $external -}}
+{{- /* Syndicated articles retain their existing local HTML and feed presentation. */ -}}
+{{- return (and $external (not (and .Params.keeplocal (eq .Params.archive "full")))) -}}

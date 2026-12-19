@@ -5,7 +5,7 @@
   {{- $description := partial "plain-description.html" . -}}
   {{- $external := partial "external-article.html" . -}}
   {{- $content := "" -}}
-  {{- if $external -}}
+  {{- if and $external (not .Params.keeplocal) -}}
     {{- $description = .Params.summary | default "" | plainify | htmlUnescape -}}
   {{- end -}}
   {{- if or (not $external) (eq $external.archive "full") -}}
