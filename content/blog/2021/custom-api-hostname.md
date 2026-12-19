@@ -4,6 +4,8 @@ title: Customising the API invocation hostname in v10 Reserved Instance
 date: 2021-05-28
 archive: full
 keepLocal: true
+publication: IBM Community
+contentType: article
 category: technical
 atUri: "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3moswe6x72j2p"
 ---

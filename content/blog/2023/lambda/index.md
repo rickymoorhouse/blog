@@ -4,6 +4,8 @@ title: "Lambda Integration in IBM API Connect on AWS"
 date: 2023-03-23
 archive: full
 keepLocal: true
+publication: IBM Community
+contentType: article
 description: Originally posted on the IBM Integration Community Blog
 slug: lambda
 hideImages: true
