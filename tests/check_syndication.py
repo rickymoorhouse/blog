@@ -4,6 +4,48 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from syndication import load, reader_url
+from standard_inventory import compare, digest
+
+
+class ReconciliationTests(unittest.TestCase):
+    def setUp(self):
+        self.sources = [("post", None, "")]
+        self.pages = {digest("post"): {"url": "/blog/example/"}}
+        self.remote = {"id": {"canonicalUrl": "https://rickymoorhouse.uk/blog/example"}}
+        self.records = {"post": {"destinations": {"standard-site": {"uri": "id"}}}}
+
+    def test_microblogs_are_not_missing_standard_site_deliveries(self):
+        key = "microblog/note.md"
+        pages = {digest(key): {"url": "/microblog/note/"}}
+        checks, _ = compare([(key, None, "")], {}, pages, {})
+        self.assertEqual(checks[key][0], "Not applicable")
+
+    def test_presence(self):
+        for records, remote, expected in [
+            (self.records, self.remote, "Verified"),
+            (self.records, {}, "Missing remotely"),
+            ({}, self.remote, "Unrecorded"),
+            ({}, {}, "Unpublished"),
+            (self.records, None, "Unknown"),
+        ]:
+            checks, unmatched = compare(self.sources, records, self.pages, remote)
+            self.assertEqual(checks["post"][0], expected)
+            self.assertFalse(unmatched)
+
+    def test_ambiguous_or_external_candidates(self):
+        duplicate = dict(self.remote, other={"path": "/blog/example/"})
+        checks, unmatched = compare(self.sources, {}, self.pages, duplicate)
+        self.assertEqual(checks["post"][0], "Check map")
+        self.assertEqual(unmatched, {"id", "other"})
+        foreign = {"id": {"canonicalUrl": "https://example.org/blog/example/"}}
+        checks, unmatched = compare(self.sources, {}, self.pages, foreign)
+        self.assertEqual(checks["post"][0], "Unpublished")
+        self.assertEqual(unmatched, {"id"})
+
+    def test_missing_production_inventory_cannot_prove_absence(self):
+        checks, unmatched = compare(self.sources, {}, None, self.remote)
+        self.assertEqual(checks["post"][0], "Unknown")
+        self.assertEqual(unmatched, {"id"})
 
 
 class StandardReaderTest(unittest.TestCase):

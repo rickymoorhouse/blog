@@ -127,13 +127,13 @@ def social_text(post_text, url):
     return teaser.strip()
 
 
-def login():
+def login(*, handle=None, password=None):
     try:
         from atproto import Client
     except ImportError as error:
         raise click.ClickException("Install atproto or use venv/bin/python to publish.") from error
-    password = os.environ.get('ATPROTO_APP_PASSWORD')
-    handle = os.environ.get('ATPROTO_APP_HANDLE')
+    password = password or os.environ.get('ATPROTO_APP_PASSWORD')
+    handle = handle or os.environ.get('ATPROTO_APP_HANDLE')
     if not handle or not password:
         raise click.ClickException("Set ATPROTO_APP_HANDLE and ATPROTO_APP_PASSWORD to publish.")
     agent = Client()
@@ -173,7 +173,8 @@ def publish_items(post, event_id, commit, focused, suggest):
             continue
         if item.body:
             click.echo(item.body)
-            if click.confirm("Publish a public Standard.site document?", default=item.kind == "Article"):
+            if publication_state.supports_standard_site(item.path) and click.confirm(
+                    "Publish a public Standard.site document?", default=True):
                 agent = account()
                 clean_targets(files)
                 changes = publish_document(agent, BLOG_DID, strip_markdown, item, files[item.path])

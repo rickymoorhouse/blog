@@ -18,6 +18,10 @@ HISTORY = ROOT / ".preview/publication-history.json"
 STAMP = re.compile(rb'<meta name="?publication-source"? content="?([a-f0-9]{64})"?\s*/?>')
 
 
+def supports_standard_site(path):
+    return str(path).removeprefix("content/").startswith(("blog/", "shows/", "talks/"))
+
+
 def digest(text):
     return sha256(text.encode()).hexdigest()
 
@@ -140,18 +144,24 @@ def state(key, text, pages, seen=()):
     return "Live" if entry["version"] == version else "Changed"
 
 
-def verify(entry):
+def checked_page(entry):
     try:
         code, html = fetch(entry["url"])
         if code in (404, 410):
-            return "Missing"
+            return "Missing", None
         if code == 200:
             marker = re.search(rb'<meta name="publication-version" content="([a-f0-9]{64})">', html)
             if marker:
-                return "Live" if marker[1].decode() == entry["version"] else "Changed"
+                if marker[1].decode() == entry["version"]:
+                    return "Live", html
+                return "Changed", None
     except (HTTPException, OSError, ValueError):
         pass
-    return "Unknown"
+    return "Unknown", None
+
+
+def verify(entry):
+    return checked_page(entry)[0]
 
 
 def check_item(item, files, pages):

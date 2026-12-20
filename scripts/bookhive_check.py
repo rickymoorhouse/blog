@@ -38,6 +38,9 @@ def library(did, collection):
             seen.add(cursor)
             params["cursor"] = cursor
     except (OSError, ValueError, KeyError, TypeError, StopIteration) as exc:
+        if collection in ("site.standard.document", "app.bsky.feed.post"):
+            name = "Standard.site" if collection == "site.standard.document" else "Bluesky"
+            raise click.ClickException(f"Could not verify the full {name} collection ({exc}).") from exc
         raise click.ClickException(f"Could not verify the full BookHive library ({exc}). "
                                    "Retry or use --pending --offline for local receipts only.") from exc
 

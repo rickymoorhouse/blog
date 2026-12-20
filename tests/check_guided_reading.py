@@ -19,6 +19,7 @@ import atmosphere
 import bookhive_check
 import bluesky_publish as sky
 import reading_publish as publish
+import standard_restore
 
 
 class FakeRepo:
@@ -104,7 +105,8 @@ class GuidedTests(unittest.TestCase):
     def test_full_microblog_and_utf8_links(self):
         path = self.stage_post("content/microblog/hello.md",
                                "👩🏾‍💻 Café [read this](/article/)\n\nMore at https://example.org.")
-        output = self.run_command(atmosphere.main, "n\ny\nn\ny\n")
+        output = self.run_command(atmosphere.main, "y\nn\ny\n")
+        self.assertNotIn("Standard.site", output)
         record = self.repo.records[sky.COLLECTION].value
         self.assertEqual(record["text"], "👩🏾‍💻 Café read this\n\nMore at https://example.org."
                          "\n\nhttps://rickymoorhouse.uk/microblog/hello/")
@@ -140,7 +142,7 @@ class GuidedTests(unittest.TestCase):
     def test_bluesky_reading_independent_of_other_destinations(self):
         self.add()
         publish.git("add", ".")
-        self.run_command(atmosphere.main, "n\ny\nn\ny\nn\n")
+        self.run_command(atmosphere.main, "y\nn\ny\nn\n")
         self.assertEqual(list(self.repo.records), [sky.COLLECTION])
         text = self.repo.records[sky.COLLECTION].value["text"]
         self.assertIn("★★★★★ 📚\n\nA review", text)
@@ -172,6 +174,39 @@ class GuidedTests(unittest.TestCase):
         self.assertIn("Recovered", output)
         self.assertEqual(self.repo.writes, 1)
         self.assertIn("blueskyUri:", publish.snapshot("content/microblog/retry.md"))
+
+    def test_missing_cover_is_optional(self):
+        self.stage_post("content/blog/example/index.md", "Details", "title: Test\nfeatured: missing.jpeg\n")
+        output = self.run_command(atmosphere.main, "y\nn\n")
+        self.assertIn("No cover will be uploaded", output)
+        self.assertNotIn("cover", self.repo.records[publish.DOCUMENT].value)
+
+    def test_restore_scotland_with_missing_cover(self):
+        key = "blog/2023/scotland/index.md"
+        uri = standard_restore.PREFIX + "original"
+        path = self.stage_post("content/" + key, "Scotland", f"title: Scotland\nfeatured: DSC_0366.jpeg\natUri: {uri}\n")
+        text = path.read_text()
+        version = atmosphere.publication_state.source(text)[1]
+        page = {"url": "/blog/2023/scotland/", "version": version}
+        self.login.return_value.me.did = standard_restore.DID
+        self.enterContext(patch.object(atmosphere.publication_state, "deployed",
+                                       return_value={atmosphere.publication_state.digest(key): page}))
+        self.enterContext(patch.object(atmosphere.publication_state, "checked_page", return_value=("Live", b"")))
+        self.enterContext(patch("syndication.load", return_value={}))
+        remote = {}
+
+        def create(params):
+            self.assertEqual(params["rkey"], "original")
+            self.assertNotIn("cover", params["record"])
+            remote[uri] = params["record"]
+            return SimpleNamespace(uri=uri)
+
+        with patch.object(standard_restore.standard, "documents", return_value=remote), \
+                patch.object(self.repo, "create_record", side_effect=create) as write:
+            output = self.run_command(atmosphere.main, "y\nn\n", "--post", str(path))
+        write.assert_called_once()
+        self.assertIn("No cover will be uploaded", output)
+        self.assertEqual(path.read_text(), text)
 
     def test_article_standard_and_bluesky(self):
         path = self.stage_post("content/blog/both.md", "Details", "title: Both\nsummary: Local teaser\n")
@@ -267,6 +302,7 @@ class GuidedTests(unittest.TestCase):
                          "/microblog/ordinary/", "BookHive · optional", "draft.md · draft",
                          "Skipped other.md"):
             self.assertIn(expected, output)
+        self.assertEqual(output.count("Standard.site"), 1)
         self.assertEqual(output.count("Reading note ·"), 1)
         self.assertEqual(output.count("Microblog ·"), 1)
         for hidden in ("Hidden text", "Unrelated text", "unstaged replacement"):
@@ -323,19 +359,19 @@ class GuidedTests(unittest.TestCase):
         before = publish.git("write-tree")
         preview = self.run_command(atmosphere.main, "", "--preview")
         self.assertIn("A review", preview)
-        self.assertIn("Standard.site", preview)
+        self.assertNotIn("Standard.site", preview)
         self.assertEqual(before, publish.git("write-tree"))
         self.login.assert_not_called()
-        self.run_command(atmosphere.main, "y\nn\ny\ny\ny\n")
-        self.assertEqual(self.repo.writes, 2)
+        self.run_command(atmosphere.main, "n\ny\ny\ny\n")
+        self.assertEqual(self.repo.writes, 1)
         book = self.repo.records[publish.BOOK].value
         self.assertEqual((book["stars"], book["review"]), (10, "A review"))
-        self.assertIn("atUri:", publish.snapshot(next(Path("content/microblog").glob("*.md"))))
+        self.assertNotIn("atUri:", publish.snapshot(next(Path("content/microblog").glob("*.md"))))
         self.assertIn("bookHiveUri", publish.snapshot(publish.CAT))
         self.assertEqual(publish.git("diff"), "")
         self.assertNotIn("unrelated", publish.git("diff", "--cached", "--name-only"))
-        self.run_command(atmosphere.main, "y\nn\ny\ny\ny\n")
-        self.assertEqual(self.repo.writes, 2)
+        self.run_command(atmosphere.main, "n\ny\ny\ny\n")
+        self.assertEqual(self.repo.writes, 1)
 
     def test_offline_new_book(self):
         self.add("New book\nNew author\n0\n\n\n\n")
@@ -365,7 +401,7 @@ class GuidedTests(unittest.TestCase):
     def test_staged_note_correction(self):
         self.add()
         publish.git("add", ".")
-        self.run_command(atmosphere.main, "y\nn\ny\ny\ny\n")
+        self.run_command(atmosphere.main, "n\ny\ny\ny\n")
         publish.git("-c", "core.hooksPath=/dev/null", "-c", "user.name=Test",
                     "-c", "user.email=test@example.invalid", "commit", "-qm", "published")
         note = next(Path("content/microblog").glob("*.md"))
@@ -376,8 +412,8 @@ class GuidedTests(unittest.TestCase):
         self.assertIn("Corrected review", preview)
         self.assertNotIn("unstaged draft", preview)
         note.write_text(publish.snapshot(note))
-        self.run_command(atmosphere.main, "y\nn\ny\ny\ny\n")
-        self.assertEqual(self.repo.writes, 4)
+        self.run_command(atmosphere.main, "n\ny\ny\ny\n")
+        self.assertEqual(self.repo.writes, 2)
         self.assertEqual(self.repo.records[publish.BOOK].value["review"], "Corrected review")
         self.assertNotIn("previousReads", self.repo.records[publish.BOOK].value)
 
@@ -393,12 +429,12 @@ class GuidedTests(unittest.TestCase):
             return result
 
         with patch.object(self.repo, "create_record", side_effect=lost_reply):
-            result = self.runner.invoke(atmosphere.main, input="y\nn\ny\ny\ny\n")
+            result = self.runner.invoke(atmosphere.main, input="n\ny\ny\ny\n")
         self.assertNotEqual(result.exit_code, 0)
-        self.assertIn("documentHash", publish.snapshot(publish.EVENTS))
+        self.assertNotIn("documentHash", publish.snapshot(publish.EVENTS))
         self.assertNotIn("bookHiveHash", publish.snapshot(publish.EVENTS))
-        self.run_command(atmosphere.main, "n\nn\ny\ny\ny\n", "--event", self.key)
-        self.assertEqual(self.repo.writes, 2)
+        self.run_command(atmosphere.main, "n\ny\ny\ny\n", "--event", self.key)
+        self.assertEqual(self.repo.writes, 1)
         self.assertIn("bookHiveHash", publish.snapshot(publish.EVENTS))
 
     def test_ambiguous_title(self):
@@ -497,7 +533,7 @@ class GuidedTests(unittest.TestCase):
         self.repo.records[publish.BOOK] = page.records[0]
         with patch.object(self.repo, "list_records", return_value=page), \
                 patch.object(self.repo, "put_record", return_value=page.records[0]) as put:
-            self.run_command(atmosphere.main, "n\nn\ny\ny\ny\n")
+            self.run_command(atmosphere.main, "n\ny\ny\ny\n")
         params = put.call_args.args[0]
         self.assertEqual(params["swap_record"], "first")
         self.assertEqual(params["record"]["stars"], 10)

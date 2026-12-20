@@ -46,6 +46,7 @@ class PublicationTests(unittest.TestCase):
             path.write_text(self.text)
             self.enterContext(patch.object(syndication, "ROOT", root))
             self.enterContext(patch.object(pub, "HISTORY", root / "history.json"))
+            self.enterContext(patch.object(syndication.standard_inventory, "scan", return_value={}))
             self.enterContext(patch.object(syndication, "inventory", return_value=[(self.key, None, "")]))
             self.enterContext(patch.object(syndication, "load", return_value={}))
             self.enterContext(patch("builtins.print"))

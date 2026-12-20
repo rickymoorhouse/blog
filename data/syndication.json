@@ -3071,6 +3071,30 @@
       }
     }
   },
+  "blog/2026/07-25-apic-deploy/index.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54g6x3pv32k",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54g6x3pv32k"
+      }
+    }
+  },
+  "blog/2026/08-netherlands/index.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54g6zkkte2l",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54g6zkkte2l"
+      }
+    }
+  },
+  "blog/2026/10-06-api-failures/index.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54g73z5i42l",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54g73z5i42l"
+      }
+    }
+  },
   "blog/2026/10-17-new-role.md": {
     "destinations": {
       "standard-site": {
@@ -3087,6 +3111,38 @@
       }
     }
   },
+  "blog/2026/10-21-saas.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54g766c7k2n",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54g766c7k2n"
+      }
+    }
+  },
+  "blog/2026/11-14-experiment.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54g7a3zl52o",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54g7a3zl52o"
+      }
+    }
+  },
+  "blog/2026/11-18-eso.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54g7bxiop22",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54g7bxiop22"
+      }
+    }
+  },
+  "blog/2026/11-24-studio-projects/index.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54g7e2qja2p",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54g7e2qja2p"
+      }
+    }
+  },
   "blog/2026/12-06-governance/index.md": {
     "destinations": {
       "standard-site": {
@@ -3095,11 +3151,35 @@
       }
     }
   },
+  "blog/2026/12-07-nanogw-ratelimit/index.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54g7gjy6p22",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54g7gjy6p22"
+      }
+    }
+  },
+  "blog/2026/12-16-silver-birch/index.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n4rso4beni23",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n4rso4beni23"
+      }
+    }
+  },
   "blog/2026/12-17-nano-oauth/index.md": {
     "destinations": {
       "standard-site": {
         "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n4uxg3fhaa2b",
         "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n4uxg3fhaa2b"
+      }
+    }
+  },
+  "blog/2026/12-18-pqc.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54g7j24jo2l",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54g7j24jo2l"
       }
     }
   },
@@ -3116,6 +3196,22 @@
       "standard-site": {
         "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3moswekax7z2p",
         "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3moswekax7z2p"
+      }
+    }
+  },
+  "shows/2026-09-06-passenger/index.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54i25rcmz2w",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54i25rcmz2w"
+      }
+    }
+  },
+  "shows/2026-10-as-you-like-it/index.md": {
+    "destinations": {
+      "standard-site": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54hymygzu2w",
+        "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54hymygzu2w"
       }
     }
   },
