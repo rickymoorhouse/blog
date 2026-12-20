@@ -18,5 +18,14 @@
       <p class="journal-article-source"><a class="u-syndication" href="{{ . }}">Read on Standard Reader</a></p>
     {{ end }}
   {{ end }}
+  {{ if eq .Section "photos" }}
+    {{ with .File }}
+      {{ with index hugo.Data.syndication .Path }}
+        {{ with .destinations.grain.url }}
+          <p class="journal-article-source"><a class="u-syndication" href="{{ . }}">View on Grain</a></p>
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
   {{ partial "markdown-links.html" . }}
 </footer>

@@ -1,12 +1,13 @@
 """Build a public version inventory and check it against production, never public/."""
 from datetime import datetime, timezone
 from hashlib import sha256
+from html.parser import HTMLParser
 from http.client import HTTPSConnection, HTTPException
 import json
 from pathlib import Path
 import re
 import sys
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import yaml
 
@@ -46,6 +47,43 @@ def reading_version(work, event):
     return digest(json.dumps([authored(work), authored(event)], sort_keys=True))
 
 
+class Gallery(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "a" and "glightbox" in attrs.get("class", "").split():
+            self.urls.append(attrs["href"])
+
+
+def photo_files(path):
+    formats = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".tif", ".tiff", ".bmp", ".svg"}
+    return {file.relative_to(path.parent).as_posix(): sha256(file.read_bytes()).hexdigest()
+            for file in sorted(path.parent.rglob("*"))
+            if file.suffix.lower() in formats and file.is_file()}
+
+
+def photo_version(version, files):
+    return digest(version + json.dumps(list(files.items())))
+
+
+def rendered_images(path, html, destination, files):
+    gallery = Gallery()
+    gallery.feed(html.decode())
+    images = []
+    for url in gallery.urls:
+        target = (destination / unquote(url).lstrip("/")).resolve()
+        if not target.is_relative_to(destination.resolve()):
+            raise ValueError(f"Invalid photo URL in {path}")
+        images.append(dict(url=url, hash=sha256(target.read_bytes()).hexdigest()))
+    if not files or [(Path(unquote(i["url"])).name, i["hash"]) for i in images] != [
+            (Path(name).name, value) for name, value in files.items()]:
+        raise ValueError(f"Rendered photo order or content differs from {path}")
+    return images
+
+
 def build(destination):
     # Only pages Hugo actually emitted get entries. Do not expose source paths.
     sources = {digest(p.relative_to("content").as_posix()): p
@@ -65,7 +103,12 @@ def build(destination):
             continue  # Not a supported Atmosphere source
         _, version = source(text)
         url = "/" + quote(page.relative_to(destination).as_posix().removesuffix("index.html"), safe="/%-._~")
-        if path.parent == Path("content/reading"):
+        if path.parts[1] == "photos" and path.name == "index.md":
+            files = photo_files(path)
+            images = rendered_images(path, html, destination, files)
+            version = photo_version(version, files)
+            entries[key] = dict(url=url, version=version, images=images)
+        elif path.parent == Path("content/reading"):
             reads = {digest(k): reading_version(books[e["book"]], e)
                      for k, e in events.items() if str(e["year"]) == path.stem}
             version = digest(version + json.dumps(reads, sort_keys=True))
@@ -121,10 +164,12 @@ def history(pages):
     return seen
 
 
-def state(key, text, pages, seen=()):
+def state(key, text, pages, seen=(), files=None):
     try:
         fields, version = source(text)
         fields = {k.lower(): v for k, v in fields.items()}
+        if key.startswith("photos/") and Path(key).name != "index.md" and fields.get("link"):
+            return "External"
         if fields.get("draft"):
             return "Draft"
         date = fields.get("publishdate") or fields.get("date")
@@ -139,6 +184,14 @@ def state(key, text, pages, seen=()):
     if pages is None:
         return "Unknown"
     entry = pages.get(digest(key))
+    if key.startswith("photos/"):
+        if not any("images" in item for item in pages.values()):
+            return "Unknown"
+        if entry and not entry.get("images"):
+            return "Unknown"
+        if files is None:
+            files = photo_files(ROOT / "content" / key)
+        version = photo_version(version, files)
     if not entry:
         return "Missing" if digest(key) in seen else "Unpublished"
     return "Live" if entry["version"] == version else "Changed"

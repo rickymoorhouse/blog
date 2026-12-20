@@ -16,12 +16,17 @@ def fetch(url):
         return json.load(response)
 
 
+def repository_server(did):
+    doc = fetch(f"https://plc.directory/{did}")
+    server = next(s["serviceEndpoint"] for s in doc["service"] if s["id"].endswith("#atproto_pds"))
+    if not server.startswith("https://") or doc["id"] != did:
+        raise ValueError("unexpected identity document")
+    return server.rstrip("/")
+
+
 def library(did, collection):
     try:
-        doc = fetch(f"https://plc.directory/{did}")
-        server = next(s["serviceEndpoint"] for s in doc["service"] if s["id"].endswith("#atproto_pds"))
-        if not server.startswith("https://") or doc["id"] != did:
-            raise ValueError("unexpected identity document")
+        server = repository_server(did)
         params = {"repo": did, "collection": collection, "limit": 100}
         records, seen = [], set()
         while True:
@@ -38,6 +43,8 @@ def library(did, collection):
             seen.add(cursor)
             params["cursor"] = cursor
     except (OSError, ValueError, KeyError, TypeError, StopIteration) as exc:
+        if collection.startswith("social.grain."):
+            raise click.ClickException(f"Could not read the full Grain collection {collection} ({exc}).") from exc
         if collection.startswith("id.sifa."):
             raise click.ClickException(f"Could not read the full Sifa collection {collection} ({exc}).") from exc
         if collection in ("site.standard.document", "app.bsky.feed.post"):

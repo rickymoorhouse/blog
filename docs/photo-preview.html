@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinderdijk · Photo publishing preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#203d37;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:2rem 4vw}header,.line,nav,.actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:1px solid #b4c2b9;padding-bottom:15px}strong{font-weight:650}small,.hint{color:#50675f;font-size:14px}
+.kicker{letter-spacing:.14em;font-size:12px;text-transform:uppercase;font-weight:700}
+h1,h2{font:normal clamp(36px,5vw,58px)/1.12 Georgia,serif;margin:24px 0 6px}h2{font-size:29px;margin:0 0 8px}
+p{margin:6px 0 14px}button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #b4c2b9;background:none;padding:7px 14px;border-radius:6px}button:disabled{opacity:.48;cursor:default}button:hover{background:#e5eadd}button[aria-pressed=true]{background:#184e45;color:white;border-color:#184e45}
+nav,.actions{justify-content:flex-start}nav{margin:20px 0 22px}.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:28px}
+section,aside{min-width:0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.tile{padding:0;position:relative;overflow:hidden;background:white;text-align:left;border:2px solid transparent}
+.tile[aria-pressed=true]{outline:2px solid #184e45;outline-offset:1px;background:#fff;color:#203d37}
+.tile img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.tile small{display:block;padding:7px;font-size:12px}
+.number{position:absolute;top:8px;left:8px;border-radius:50%;background:#fffffff2;width:28px;height:28px;text-align:center;line-height:28px;font-weight:650}
+.tile[aria-pressed=true] .number{background:#184e45;color:white}
+aside{background:white;border:1px solid #d6ded5;border-radius:10px;padding:20px;align-self:start}
+#strip{display:flex;gap:5px;overflow:auto;margin:12px 0}#strip img{width:54px;height:54px;object-fit:contain;background:#f5f5f0}
+.note{background:#f5e7c9;color:#714909;font-size:14px;padding:12px;border-radius:6px;margin:14px 0}
+label{display:block;font-size:14px;font-weight:600;margin-top:12px}textarea{width:100%;resize:vertical;border:1px solid #b4c2b9;border-radius:5px;padding:8px;background:#fff}
+button:focus-visible,textarea:focus-visible{outline:3px solid #b96a13;outline-offset:3px}footer{border-top:1px solid #b4c2b9;margin-top:25px;padding-top:12px}
+@media(max-width:840px){.layout{grid-template-columns:1fr}.grid{gap:9px}.tile small{font-size:11px;padding:4px}}
+@media(max-width:500px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main>
+<header><strong>Ricky Moorhouse &nbsp; / &nbsp; Photographs</strong><span class="kicker">Local prototype · No uploads</span></header>
+<h1>Kinderdijk</h1>
+<small>8 August 2026 &nbsp; · &nbsp; 6 photographs &nbsp; · &nbsp; South Holland</small>
+<nav aria-label="Destination"><button aria-pressed="true" id="grain">Grain</button><button aria-pressed="false" id="sky">Bluesky</button></nav>
+<div class="layout">
+<section>
+<div class="line"><strong>Choose photographs in order</strong><span id="count"></span></div>
+<div id="grid" class="grid"></div>
+<div class="actions"><button id="clear">Clear selection</button><button id="reset">Reset selection</button></div>
+<p class="hint">Select a photo again to remove it. Add it back to move it to the end. The numbers show the proposed order. Square crops are for browsing only.</p>
+<div id="notice" class="note"></div>
+</section>
+<aside>
+<div class="kicker" id="destination"></div>
+<div id="strip"></div>
+<h2 id="heading"></h2>
+<label for="copy">Accompanying text</label>
+<textarea id="copy" rows="3"></textarea>
+<small>+ Link to the Kinderdijk photo page</small>
+<div id="descriptions"></div>
+<p class="hint" id="progress" aria-live="polite"></p>
+<strong>Location sharing off</strong>
+<div class="hint">Proposed export strips embedded metadata. The place name remains in the text.</div>
+</aside>
+</div>
+<footer class="hint">This is a design study using the local photographs. Changes stay in this tab. No matching, saving, image processing or publishing takes place.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const files=['IMG_2269.jpeg','IMG_2278.jpg','IMG_2281.jpg','IMG_2289.jpg','IMG_2299.jpg','IMG_2301.jpg']
+const defaults={grain:[2,0,1,3,4,5],sky:[2]}
+const selection={grain:[...defaults.grain],sky:[...defaults.sky]}
+const copy={grain:'At Kinderdijk you can see how the water levels have been managed over the centuries.',sky:'A day among the windmills of Kinderdijk.'}
+const alt=files.map(()=>'')
+let mode='grain'
+function image(i){
+ const img=new Image()
+ img.src='../content/photos/2026-08-08-kinderdijk/'+files[i]
+ img.alt=alt[i]||files[i]
+ return img
+}
+function progress(){
+ const chosen=selection[mode],missing=chosen.filter(i=>!alt[i].trim()).length
+ el('progress').textContent=!chosen.length?'Choose at least one photograph.':missing?missing+' still need alt text.':'All selected photographs have draft alt text.'
+}
+function draw(){
+ const chosen=selection[mode],grain=mode==='grain'
+ el('grain').setAttribute('aria-pressed',grain)
+ el('sky').setAttribute('aria-pressed',!grain)
+ el('count').textContent=chosen.length+' selected'+(grain?'':' · 4 maximum')
+ el('heading').textContent=grain?'Kinderdijk':'Photo post'
+ el('destination').textContent=grain?'Grain gallery':'Bluesky'
+ el('notice').textContent=grain?'Review before sharing · “Kinderdijk mills” on Grain has five photos. Confirm which images correspond before adding or replacing anything.':'One post with up to four photographs. The full set stays on the blog. No automatic thread.'
+ el('copy').value=copy[mode]
+ el('grid').replaceChildren()
+ files.forEach((name,i)=>{
+   const rank=chosen.indexOf(i),button=document.createElement('button')
+   button.className='tile'
+   button.setAttribute('aria-pressed',rank>=0)
+   button.setAttribute('aria-label',name+(rank>=0?' selected '+(rank+1):''))
+   button.disabled=!grain&&rank<0&&chosen.length===4
+   const badge=document.createElement('span'),label=document.createElement('small')
+   badge.className='number';badge.textContent=rank<0?'+':rank+1
+   label.textContent=name
+   button.append(image(i),badge,label)
+   button.onclick=()=>{if(rank<0)chosen.push(i);else chosen.splice(rank,1);draw();el('grid').children[i].focus()}
+   el('grid').append(button)
+ })
+ el('strip').replaceChildren(...chosen.map(image))
+ el('descriptions').replaceChildren()
+ chosen.forEach((i,n)=>{
+   const label=document.createElement('label'),box=document.createElement('textarea')
+   label.textContent=(n+1)+' · '+files[i]+' · Alt text'
+   box.rows=2;box.value=alt[i];box.placeholder='Describe what you see'
+   box.oninput=()=>{alt[i]=box.value;progress()}
+   label.append(box);el('descriptions').append(label)
+ })
+ progress()
+}
+el('copy').oninput=()=>{copy[mode]=el('copy').value}
+for(const name of ['grain','sky'])el(name).onclick=()=>{mode=name;draw()}
+el('clear').onclick=()=>{selection[mode]=[];draw()}
+el('reset').onclick=()=>{selection[mode]=[...defaults[mode]];draw()}
+draw()
+</script>
+</html>
