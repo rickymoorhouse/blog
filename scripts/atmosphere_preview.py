@@ -10,7 +10,7 @@ from urllib.parse import urljoin
 import click
 import yaml
 
-from publication_state import authored as content
+from publication_state import authored as content, supports_standard_site
 from reading_publish import CAT, EVENTS, SITE, check_sources, corrected_events, git
 
 
@@ -62,7 +62,8 @@ def display(item, teaser=None):
     body, fields, reading = item.body, item.fields, item.reading
     if body:
         article = item.kind == "Article"
-        click.echo("Standard.site · " + ("selected by default" if article else "off by default"))
+        if supports_standard_site(item.path):
+            click.echo("Standard.site · selected by default")
         if fields.get("title"):
             click.echo(fields["title"])
         for key in ("date", "summary", "tags", "featured"):

@@ -11,6 +11,7 @@ from urllib.parse import urljoin
 import click
 import yaml
 
+import publication_state
 from add_book import records_json, save_files
 
 CAT = "data/reading/catalogue.json"
@@ -236,13 +237,9 @@ def publish_book(agent, work, event, message):
     return True
 
 
-def publish_document(agent, publication, strip, item, text):
+def document_record(publication, did, strip, item, old=None):
+    """Compose a Standard.site document without accessing the network."""
     url, fields = item.url, item.fields
-    header = yaml.safe_load(text.split("\n---\n", 1)[0][4:])
-    existing = header.get("atUri")
-    old = find_record(agent, DOCUMENT, "canonicalUrl", url)
-    if not old and item.kind == "Article":
-        old = find_record(agent, DOCUMENT, "canonicalUrl", url.rstrip("/"))
     record = dict(old.value) if old else {}
     date = fields.get("date")
     if not date:
@@ -261,17 +258,63 @@ def publish_document(agent, publication, strip, item, text):
                     "text": {"$type": "at.markpub.text", "markdown": body}},
     })
     if not item.reading:
-        record["contributor"] = {"did": agent.me.did, "role": "author", "displayName": "Ricky Moorhouse"}
+        record["contributor"] = {"did": did, "role": "author", "displayName": "Ricky Moorhouse"}
         for key, field in (("summary", "description"), ("tags", "tags")):
             if fields.get(key):
                 record[field] = fields[key]
-        if fields.get("featured"):
-            image = Path(item.path).parent / fields["featured"]
-            blob = subprocess.check_output(["git", "show", f":{image}"])
+    if item.reading:
+        record["publishedAt"] = item.reading[1]["posted"]
+    return record
+
+
+def indexed_cover(path, name):
+    """Resolve an optional cover only within the post's own directory."""
+    if Path(name).name != name:
+        raise ValueError("expected a local featured image filename")
+    matches = [p for p in path.parent.iterdir() if p.name.casefold() == name.casefold()]
+    if not matches:
+        click.echo(f"Warning: {path.parent / name} is missing. No cover will be uploaded.")
+        return None
+    if len(matches) != 1:
+        raise ValueError(f"cannot resolve featured image {name}")
+    image = matches[0]
+    data = subprocess.check_output(["git", "show", f":{image}"])
+    if data != image.read_bytes():
+        raise ValueError(f"unstaged changes to {image}")
+    return data
+
+
+def publish_document(agent, publication, strip, item, text):
+    if not publication_state.supports_standard_site(item.path):
+        raise click.ClickException("This post is not eligible for Standard.site.")
+    url, fields = item.url, item.fields
+    header = yaml.safe_load(text.split("\n---\n", 1)[0][4:])
+    existing = header.get("atUri")
+    old = find_record(agent, DOCUMENT, "canonicalUrl", url)
+    if not old and item.kind == "Article":
+        old = find_record(agent, DOCUMENT, "canonicalUrl", url.rstrip("/"))
+    if not old and existing and item.kind == "Article":
+        # A historical ID must be restored at its original key, never replaced.
+        import standard_restore
+        import syndication
+
+        key = item.path.removeprefix("content/")
+        mapped = syndication.load().get(key, {}).get("destinations", {}).get("standard-site", {})
+        if mapped.get("uri", existing) != existing or agent.me.did != standard_restore.DID:
+            raise click.ClickException("Check the Standard.site account and mapped document ID.")
+        pages = publication_state.deployed()
+        if publication_state.state(key, text, pages) != "Live":
+            raise click.ClickException("Cannot restore a document without a matching live page.")
+        candidate = standard_restore.prepare(key, existing, pages[publication_state.digest(key)], text, fields)
+        click.echo(f"Restoring {existing}")
+        standard_restore.restore_one(agent.com.atproto.repo, candidate)
+        return {}
+    record = document_record(publication, agent.me.did, strip, item, old)
+    if not item.reading and fields.get("featured"):
+        blob = indexed_cover(Path(item.path), fields["featured"])
+        if blob is not None:
             record["cover"] = agent.com.atproto.repo.upload_blob(blob).blob
     event = item.reading[1] if item.reading else {}
-    if item.reading:
-        record["publishedAt"] = event["posted"]
     uri = write_record(agent, DOCUMENT, old, record, existing, event.get("documentHash"))
     changes = {}
     if not existing:

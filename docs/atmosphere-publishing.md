@@ -26,16 +26,40 @@ The dashboard compares tracked working files. Atmosphere checks the selected Git
 
 The build script generates `/publication.json` and adds version markers to rendered pages. A plain Hugo preview or a local build cannot establish production status. The first deployment of this build is required before syndication can resume. Version checks cover authored text and front matter, excluding delivery metadata. They do not compare linked asset bytes. The dashboard keeps previously observed identifiers in `.preview/publication-history.json`. Removing this file resets the distinction between Missing and Unpublished.
 
+## Publish a single post
+
+Run from the repository root. Choose a tracked Markdown post under `content/blog/`, `content/microblog/`, `content/shows/` or `content/talks/`. The file must match the Git index and the live website. A previously committed file works without staging it again.
+
+```sh
+venv/bin/python scripts/syndication.py publish --post content/blog/2022/paris/index.md --to standard-site --preview
+venv/bin/python scripts/syndication.py publish --post content/blog/2022/paris/index.md --to standard-site
+```
+
+Microblogs, including reading notes, support only `--to bluesky` in this command. Blog posts, shows and talks also support `--to standard-site`. Only the selected destination is checked and written. BookHive uses the reading event workflow below.
+
+| Decision | Result |
+| --- | --- |
+| Create | Publish a new copy when no record or historical ID is found. |
+| Restore | Recreate a missing copy at its original record key. |
+| Update | Show changed fields and replace the existing version in place after confirmation. |
+| Skip | Leave matching content alone. Recover a missing map entry if the verified record is unambiguous. |
+
+`--preview` and `--dry-run` check public records without signing in, writing or changing the map. Without those flags the command asks before a public write and rechecks the plan after confirmation. It uses the same credentials as archive restoration. It stops on conflicting IDs, ambiguous links or a changed remote revision. After an uncertain delivery, preview again before retrying.
+
+Standard.site receives the document and a featured image when available. Missing cover files produce a warning. Bluesky uses optional plain-text `social` front matter, falling back to an article’s summary or title, or a microblog’s body. The command shows the outgoing text and canonical link. It edits existing mapped Bluesky posts in place, preserving their creation date. It refuses to replace replies or embedded posts. The older Atmosphere workflow below still offers separate correction posts.
+
+The command verifies the returned document before saving its link to `data/syndication.json`. Review and commit map changes separately. It leaves Markdown and the Git index untouched. Run `venv/bin/python scripts/syndication.py status` to refresh the dashboard.
+
 ## Destination defaults
 
 | Content | Standard.site | Bluesky | BookHive |
 | --- | --- | --- | --- |
 | Full article | Yes | Optional teaser linking to the article | — |
-| Microblog | No | Optional full text | — |
-| Reading note | No | Optional full text | Optional |
-| Journal-only read | No | No | Optional |
+| Microblog | — | Optional full text | — |
+| Reading note | — | Optional full text | Optional |
+| Journal-only read | — | — | Optional |
 
-**Yes** means selected by default in the preview. **No** means off by default. Standard.site remains available for an exceptional microblog or reading note. A journal-only read has no post to share. **Optional** means ask with a default of no. A dash means the destination does not apply. Confirm the final selection before any public write.
+**Yes** means selected by default in the preview. A journal-only read has no post to share. **Optional** means ask with a default of no. A dash means the destination does not apply. Confirm the final selection before any public write.
 
 ## 1. Unified preview
 
@@ -59,7 +83,7 @@ Plain `--preview` runs offline. It uses an article’s summary or title for the 
 
 Activate the project environment with `source venv/bin/activate`. For a fresh environment, install dependencies with `python3 -m pip install -r scripts/requirements.txt atproto`. Set `ATPROTO_APP_HANDLE` and `ATPROTO_APP_PASSWORD` for the publishing account.
 
-Run `python3 scripts/atmosphere.py --use_commit` to step through the latest deployed commit when it is HEAD. Each destination is independent. Confirming one can publish it immediately, even if you later skip another. For a reading note, decline Standard.site and choose whether to share the full note on Bluesky and whether to update BookHive.
+Run `python3 scripts/atmosphere.py --use_commit` to step through the latest deployed commit when it is HEAD. Each destination is independent. Confirming one can publish it immediately, even if you later skip another. For a reading note, choose whether to share the full note on Bluesky and whether to update BookHive.
 
 To focus on Bluesky alone, run one of these commands. Each still asks for confirmation.
 
@@ -91,3 +115,39 @@ Use temporary repositories and simulated remote responses for automated checks.
 - Verify Unicode, links, overlong text and the exact payload shown before confirmation.
 - Simulate a timeout after a successful write, a partial failure and a later correction. Verify retries avoid duplicates and preserve successful metadata.
 - Run without a GitHub remote or GitHub-specific environment variables. Verify build and deployment never trigger publication to social services.
+
+## Reconcile Standard.site
+
+Run `python3 scripts/syndication.py status` to refresh the dashboard without changing delivery records. It reads all pages of the public AT Protocol document collection and compares record IDs and canonical paths with the local map and production inventory.
+
+| Standard.site filter | Meaning |
+| --- | --- |
+| Verified | The mapped record ID exists in the collection. The content may have changed. |
+| Unrecorded | A unique public document matches the deployed path but has no map entry. |
+| Missing remotely | The mapped record ID was absent from the complete collection scan. |
+| Not applicable | Microblog without a historical Standard.site record. |
+| Unpublished | No map entry or matching public document was found for the deployed path. |
+| Check map | References conflict or the match is ambiguous. |
+| Unknown | The collection could not be checked or the source has no deployed path to compare. |
+
+Run `python3 scripts/syndication.py reconcile` to add unambiguous matches to `data/syndication.json` and regenerate the dashboard. Review the map diff before committing. Neither command publishes, deletes remote content or removes historical references. A missing record alone does not establish why it disappeared.
+
+## Restore missing Standard.site documents
+
+Run from the repository root with the project virtual environment. The year comes from each blog post’s original date. Preview checks the production website and the public Standard.site collection without signing in or writing anything.
+
+```sh
+venv/bin/python scripts/syndication.py restore --year 2024 --preview
+```
+
+Only **Live** blog posts classified as **Missing remotely** with a recorded document ID belonging to this publication are eligible. A matching record key, title or URL prevents a duplicate. Posts without a previous ID use the usual Atmosphere publishing workflow.
+
+```sh
+venv/bin/python scripts/syndication.py restore --year 2024
+```
+
+Review the list and confirm once for the batch. On macOS the command uses the existing `atproto` Keychain entry for rickymoorhouse.uk when no app password is set. Otherwise configure `ATPROTO_APP_HANDLE` and `ATPROTO_APP_PASSWORD` as for Atmosphere.
+
+The command rebuilds each document from the current verified source at its original record key. It converts supported Hugo figures, resolves relative links, and uses the live page’s gallery for photo-only posts. The resulting CID may differ from the historical one. It leaves the map, Markdown and other destinations alone.
+
+Each write is checked against the public collection. If the batch stops, refresh the dashboard with `venv/bin/python scripts/syndication.py status` and rerun the preview. Already restored records drop out of the list.

@@ -1,4 +1,4 @@
-"""Import existing delivery references without modifying authored files."""
+"""Manage syndication records and restore missing Standard.site documents."""
 import argparse
 from collections import Counter
 from datetime import datetime, timezone
@@ -9,9 +9,11 @@ import subprocess
 from pathlib import Path
 
 import publication_state as publication
+import standard_inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 MAP = ROOT / "data/syndication.json"
+POST_PREFIXES = ("blog/", "microblog/", "talks/", "shows/")
 DOCUMENT = re.compile(r"at://(did:[a-z]+:[A-Za-z0-9._:%-]+)/site\.standard\.document/([A-Za-z0-9._~:-]+)")
 
 
@@ -31,7 +33,7 @@ def inventory():
         header = path.read_text().removeprefix("---\n").partition("\n---\n")[0]
         uri = re.search(r"""^atUri:[ \t]*['"]?([^'"\s]+)""", header, re.M)
         key = name.removeprefix("content/")
-        if uri or key.startswith(("blog/", "microblog/", "talks/", "shows/")):
+        if uri or key.startswith(POST_PREFIXES):
             yield key, uri[1] if uri else None, header
 
 
@@ -56,6 +58,10 @@ def import_links():
                 "uri": f"at://{did}/app.bsky.feed.post/{legacy[1]}",
                 "url": f"https://bsky.app/profile/{did}/post/{legacy[1]}",
             })
+    save(records)
+
+
+def save(records):
     output = json.dumps(records, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
     if not MAP.exists() or MAP.read_text() != output:
         temporary = MAP.with_suffix(".json.tmp")
@@ -64,13 +70,32 @@ def import_links():
     print(f"{len(records)} mapped posts")
 
 
-def status():
+def status(reconcile=False):
     records = load()
     pages = publication.deployed()
     seen = publication.history(pages)
+    sources = sorted(inventory(), reverse=True)
+    remote = standard_inventory.scan()
+    checks, unmatched = standard_inventory.compare(sources, records, pages, remote)
+    if reconcile and remote is not None:
+        for key, (state, uri) in checks.items():
+            if state == "Unrecorded":
+                targets = records.setdefault(key, {}).setdefault("destinations", {})
+                targets.setdefault("standard-site", {}).update(uri=uri, url=reader_url(uri))
+                print(f"Recovered {key} · {uri}")
+        save(records)
+        checks, unmatched = standard_inventory.compare(sources, records, pages, remote)
+    summary = Counter(state for state, _ in checks.values())
+    print(f"Standard.site · {dict(summary)}")
+    detail = ("Standard.site unavailable. Remote states are unknown." if remote is None else
+              f"Checked {len(remote)} public Standard.site documents. Verified means the record ID exists.")
+    for uri in sorted(unmatched):
+        detail += f' <a href="{escape(reader_url(uri))}">Review unmatched document {escape(uri.split("/")[-1])}</a>'
+    for key in sorted(records.keys() - checks.keys()):
+        detail += f" Map entry without tracked source: {escape(key)}."
     counts = Counter()
     rows = []
-    for key, uri, header in sorted(inventory(), reverse=True):
+    for key, uri, header in sources:
         targets = records.get(key, {}).get("destinations", {})
         title = re.search(r"^title: +(.+)$", header, re.M)
         label = title[1].strip("\"'") if title else Path(key).stem
@@ -81,19 +106,28 @@ def status():
         if entry:
             badge = f'<a href="{escape(publication.SITE + entry["url"])}">{badge}</a>'
         cells = []
-        for name in ("standard-site", "bluesky"):
-            target = targets.get(name, {})
-            url = target.get("url", "")
-            if name == "standard-site" and uri and uri != target.get("uri"):
-                cells.append("Check map")
-            elif url.startswith("https://"):
-                cells.append(f'<a href="{escape(url)}">Open ↗</a>')
-            else:
-                cells.append("—")
-        rows.append(f'<tr data-state="{state}"><td>{escape(label)}<small>{escape(key)}</small></td>'
+        filters = {"type": key.split("/", 1)[0]}
+        check, doc_uri = checks[key]
+        filters["standard-site"] = check
+        if check in ("Verified", "Unrecorded"):
+            cells.append(f'<a href="{escape(reader_url(doc_uri))}">{check} ↗</a>')
+        else:
+            cells.append(f'<span class="{check.split()[0]}">{check}</span>')
+        sky = targets.get("bluesky", {})
+        url = sky.get("url", "")
+        filters["bluesky"] = "recorded" if url or sky.get("uri") else "missing"
+        cells.append(f'<a href="{escape(url)}">Open ↗</a>' if url.startswith("https://") else "—")
+        attrs = " ".join(f'data-{k}="{escape(v)}"' for k, v in filters.items())
+        rows.append(f'<tr data-state="{state}" {attrs}><td>{escape(label)}<small>{escape(key)}</small></td>'
                     f"<td>{badge}</td><td>{cells[0]}</td><td>{cells[1]}</td></tr>")
     buttons = "".join(f'<button value="{name}">{name} {counts[name]}</button>'
                       for name in ("Draft", "Scheduled", "Unpublished", "Live", "Changed", "Missing", "Unknown"))
+    options = "".join(f'<option value="{name}">{name} ({summary[name]})</option>'
+                      for name in ("Verified", "Unrecorded", "Missing remotely", "Unpublished", "Check map", "Unknown", "Not applicable"))
+    destinations = f"""<label>Standard.site<select data-field="standard-site">
+<option value="">Any</option>{options}</select></label>
+<label>Bluesky<select data-field="bluesky"><option value="">Any</option>
+<option value="missing">No record</option><option value="recorded">Recorded</option></select></label>"""
     message = ("Checked production inventory" if pages else
                "Production inventory unavailable. Syndication is blocked until it can be verified.")
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -104,7 +138,10 @@ def status():
 <style>body{font:16px system-ui;color:#183b38;background:#f8f7f2;margin:4% auto;width:min(94%,1100px)}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px;border-bottom:1px solid #ddd}
 th{background:#244c48;color:white;position:sticky;top:0}small{display:block;color:#64706e;margin-top:4px}
-a{color:#12695f}input{padding:10px;margin-bottom:20px;width:50%}
+a{color:#12695f}.filters{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+label{font-size:14px;font-weight:600}select,input{display:block;padding:8px;margin-top:5px;font:16px system-ui;
+border:1px solid #9baea7;border-radius:6px;color:inherit;background:white}
+.filters button{margin:0}#count{display:block;margin:14px 0;font-weight:600}
 button,td span{display:inline-block;padding:6px 10px;border:0;border-radius:6px;background:#eae9e2}
 button{cursor:pointer;margin:0 5px 12px 0;font:inherit}
 button[aria-pressed=true]{background:#244c48;color:white}
@@ -112,35 +149,115 @@ button[aria-pressed=true]{background:#244c48;color:white}
 .Missing{color:#902d20;background:#ffdfd8}.Scheduled{background:#deecfc;color:#254575}
 </style>
 <h1>Syndication inventory</h1>""" + f"""<p>{message} · {stamp}</p>
-<p>Website compares local posts with the deployed build. Delivery links are local records.
-A dash means no recorded link.</p>
+<p>Website compares local posts with the deployed build. Bluesky links are local records.</p>
+<p>{detail}</p>
 <div><button value="" aria-pressed="true">All {len(rows)}</button>{buttons}</div>""" + """
-<input type="search" aria-label="Filter posts" placeholder="Filter by title, path or state">
-<table><thead><tr><th>Post</th><th>Website</th><th>Standard Reader</th><th>Bluesky</th></tr></thead>
+<div class="filters">
+<label>Content type<select data-field="type"><option value="">All types</option>
+<option value="blog">Blog posts</option><option value="microblog">Microblogs</option>
+<option value="talks">Talks</option><option value="shows">Shows</option></select></label>
+""" + destinations + """
+<label>Search<input type="search" placeholder="Title, path or state"></label>
+<button id="reset">Clear filters</button></div>
+<output id="count"></output>
+<table><thead><tr><th>Post</th><th>Website</th><th>Standard.site</th><th>Bluesky</th></tr></thead>
 <tbody>""" + "".join(rows) + """</tbody></table>
 <script>
-const input=document.querySelector('input'), buttons=document.querySelectorAll('button')
+const input=document.querySelector('input'), buttons=document.querySelectorAll('button[value]')
+const selects=document.querySelectorAll('select'), rows=document.querySelectorAll('tbody tr')
 let state=''
 function filter(){
-  for(const row of document.querySelectorAll('tbody tr'))
-    row.hidden=(state && row.dataset.state!==state) || !row.textContent.toLowerCase().includes(input.value.toLowerCase())
+  const query=input.value.toLowerCase().trim()
+  const counts={ '':0 }
+  let visible=0
+  for(const row of rows){
+    const matches=Array.from(selects).every(s=>!s.value || row.getAttribute('data-'+s.dataset.field)===s.value)
+      && row.textContent.toLowerCase().includes(query)
+    const status=row.dataset.state
+    if(matches){
+      counts['']++
+      counts[status]=(counts[status]||0)+1
+    }
+    row.hidden=!matches || !!state && status!==state
+    if(!row.hidden) visible++
+  }
+  for(const button of buttons){
+    button.setAttribute('aria-pressed',String(state===button.value))
+    button.textContent=(button.value||'All')+' '+(counts[button.value]||0)
+  }
+  document.querySelector('#count').textContent=visible+' of '+rows.length+' posts'
 }
 input.oninput=filter
-for(const button of buttons) button.onclick=()=>{
-  state=button.value
-  for(const other of buttons) other.setAttribute('aria-pressed',String(other===button))
+for(const select of selects) select.onchange=filter
+for(const button of buttons) button.onclick=()=>{state=button.value; filter()}
+document.querySelector('#reset').onclick=()=>{
+  state=input.value=''
+  for(const select of selects) select.value=''
   filter()
 }
+filter()
 </script></html>""")
     print(message)
     print(f"{len(rows)} sources · {dict(counts)} · {path}")
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["import", "status"])
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("import", help="Import existing delivery references")
+    commands.add_parser("status", help="Refresh the local dashboard")
+    commands.add_parser("reconcile", help="Recover unambiguous map entries")
+    publish = commands.add_parser("publish", help="Publish one live post to one destination")
+    publish.add_argument("--post", required=True, help="Tracked Markdown path under content/blog, microblog, shows or talks")
+    publish.add_argument("--to", required=True, choices=["standard-site", "bluesky"],
+                         help="Microblogs support Bluesky only.")
+    publish.add_argument("--preview", "--dry-run", action="store_true", help="Show the proposed action without writing")
+    restore = commands.add_parser("restore", help="Restore missing Standard.site blog records")
+    restore.add_argument("--year", required=True, type=int, help="Blog publication year")
+    restore.add_argument("--preview", "--dry-run", action="store_true",
+                         help="Check eligibility without signing in or writing")
     args = parser.parse_args()
     if args.command == "import":
         import_links()
+    elif args.command == "publish":
+        import click
+        import yaml
+        from post_publish import run
+        try:
+            key = Path(args.post).as_posix().removeprefix("content/")
+            if not key.startswith(POST_PREFIXES) or key not in {s[0] for s in inventory()}:
+                publish.error("Select a tracked Markdown post under content/blog, microblog, shows or talks.")
+            records = load()
+            receipt = run(key, args.to, args.preview, records)
+            if receipt:
+                if load() != records:
+                    raise click.ClickException("Map changed during publication. Rerun to recover the delivery.")
+                uri = receipt["uri"]
+                if args.to == "standard-site":
+                    receipt["url"] = reader_url(uri)
+                targets = records.setdefault(key, {}).setdefault("destinations", {})
+                if targets.get(args.to) != receipt:
+                    targets[args.to] = receipt
+                    save(records)
+                print(receipt["url"])
+        except (click.ClickException, ValueError, OSError, yaml.YAMLError, subprocess.CalledProcessError) as error:
+            parser.exit(1, f"Publish stopped: {error}\n")
+        except (click.Abort, KeyboardInterrupt):
+            parser.exit(1, "Publish cancelled.\n")
+    elif args.command == "restore":
+        import click
+        from standard_restore import run
+        if not 1000 <= args.year <= 9999:
+            restore.error("Use a four-digit year.")
+        try:
+            run(args.year, args.preview, list(inventory()), load())
+        except (click.ClickException, ValueError, OSError) as error:
+            parser.exit(1, f"Restore stopped: {error}\n")
+        except (click.Abort, KeyboardInterrupt):
+            parser.exit(1, "Restore cancelled.\n")
     else:
-        status()
+        status(reconcile=args.command == "reconcile")
+
+
+if __name__ == "__main__":
+    main()
