@@ -13,5 +13,10 @@
     </div>
   {{ end }}
   {{ with .Params.theatricalia }}<p class="journal-article-source"><a href="{{ . }}">Theatricalia</a></p>{{ end }}
+  {{ with partial "standard-document.html" . }}
+    {{ with .url }}
+      <p class="journal-article-source"><a class="u-syndication" href="{{ . }}">Read on Standard Reader</a></p>
+    {{ end }}
+  {{ end }}
   {{ partial "markdown-links.html" . }}
 </footer>

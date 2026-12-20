@@ -4,6 +4,7 @@
   <head>
     <meta name="theme-color" content="{{ .Site.Params.header | default "#354F52" }}">
     <meta charset="utf-8">
+    {{ partial "publication-source.html" . }}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{ $title := .Title }}
     {{ $description := .Description }}
@@ -28,10 +29,8 @@
     <meta name="hypergraph:cover" content="{{ "images/social-share.png" | absURL }}">
     <link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json">
     <link rel="site.standard.publication" href="at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.publication/3mos5q3a7jf2w">
-    {{ if .Params.atUri }}
-        {{ with .Params.atUri }}
-        <link rel="site.standard.document" href="{{ . | safeURL }}">
-        {{ end }}
+    {{ with partial "standard-document.html" . }}
+      <link rel="site.standard.document" href="{{ .uri | safeURL }}">
     {{ end }}
     {{- /* Site feeds on every page for auto-discovery; home's own feed formats are skipped below to avoid duplicates */}}
     {{- with site.Home.OutputFormats.Get "feedxml" }}
