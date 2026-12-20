@@ -8,6 +8,7 @@ Install `mise`, then install the project tools:
 
 ```sh
 mise install
+python3 -m pip install -r scripts/requirements.txt
 ```
 
 The repository manages Hugo Extended, Python, and `jq`. Pagefind is currently kept as an explicit binary dependency because its release artifacts need platform-specific selection. Set `PAGEFIND_BIN` when it is not available on `PATH`.
@@ -25,6 +26,8 @@ The equivalent direct command is:
 ```sh
 ./scripts/build.sh
 ```
+
+The build writes `publication.json` and a version marker on each supported page. Deploy these together. Run `python3 scripts/syndication.py status` to compare local posts with production after deployment. See [publishing with Atmosphere](docs/atmosphere-publishing.md).
 
 Both visual themes import `themes/base` for the default layouts, output formats and shared components. 2026 supplies the default palette and masthead styles. Silver Birch supplies its own styles and overrides the layouts it customises. Each theme bundles its CSS with the shared component stylesheet.
 

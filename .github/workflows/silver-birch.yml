@@ -54,6 +54,8 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
+      - name: Install publication tracking dependency
+        run: python3 -m pip install PyYAML
       - name: Install Pagefind
         run: |
           curl --fail --location --silent --show-error \

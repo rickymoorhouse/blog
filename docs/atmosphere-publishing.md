@@ -1,6 +1,30 @@
 # Publishing with Atmosphere
 
-The blog is the source of truth. Write once locally, stage the intended content, run [Atmosphere](../scripts/atmosphere.py), review the staged metadata, then commit and push. Syndicated copies may appear before the blog deploys. Build and deployment stay independent of syndication and can run locally or in any CI environment.
+The blog is the source of truth. Preview staged changes offline, deploy the website, then run [Atmosphere](../scripts/atmosphere.py) to choose destinations. Building or deploying the site never sends social posts.
+
+## Publish first
+
+1. Stage the content and run `python3 scripts/atmosphere.py --preview`.
+2. Commit and push through the usual deployment workflow, or build and deploy locally with `./scripts/publish.sh`. Wait for the site to update.
+3. Run `python3 scripts/syndication.py status` and open `.preview/syndication.html`. This refreshes the local dashboard using the public inventory.
+4. Run `python3 scripts/atmosphere.py --use_commit` for the latest commit. For individual posts or reads use `--post PATH` or `--event ID`. With no arguments Atmosphere scans staged changes.
+5. Review and commit successful delivery metadata separately. Those fields do not change the website version.
+
+### Website status
+
+| State | Meaning |
+| --- | --- |
+| Draft | Marked as a draft locally |
+| Scheduled | Publication date is in the future |
+| Unpublished | Absent from the deployed inventory and never seen by this dashboard |
+| Live | Local Markdown and authored front matter match the deployed inventory |
+| Changed | The deployed version differs from the local version |
+| Missing | Previously seen by this dashboard and now absent from the deployed inventory |
+| Unknown | The inventory or local source could not be verified |
+
+The dashboard compares tracked working files. Atmosphere checks the selected Git snapshot and also fetches the public HTML at the deployed URL before offering any destination. It requires a matching version marker. Journal-only reads require the matching event and work on the annual reading page. Linked notes require both pages. A missing marker, an HTTP error or an unavailable inventory blocks sending. Preview remains available offline.
+
+The build script generates `/publication.json` and adds version markers to rendered pages. A plain Hugo preview or a local build cannot establish production status. The first deployment of this build is required before syndication can resume. Version checks cover authored text and front matter, excluding delivery metadata. They do not compare linked asset bytes. The dashboard keeps previously observed identifiers in `.preview/publication-history.json`. Removing this file resets the distinction between Missing and Unpublished.
 
 ## Destination defaults
 
@@ -35,7 +59,7 @@ Plain `--preview` runs offline. It uses an article’s summary or title for the 
 
 Activate the project environment with `source venv/bin/activate`. For a fresh environment, install dependencies with `python3 -m pip install -r scripts/requirements.txt atproto`. Set `ATPROTO_APP_HANDLE` and `ATPROTO_APP_PASSWORD` for the publishing account.
 
-Run `python3 scripts/atmosphere.py` to step through the staged entries. Each destination is independent. Confirming one can publish it immediately, even if you later skip another. For a reading note, decline Standard.site and choose whether to share the full note on Bluesky and whether to update BookHive.
+Run `python3 scripts/atmosphere.py --use_commit` to step through the latest deployed commit when it is HEAD. Each destination is independent. Confirming one can publish it immediately, even if you later skip another. For a reading note, decline Standard.site and choose whether to share the full note on Bluesky and whether to update BookHive.
 
 To focus on Bluesky alone, run one of these commands. Each still asks for confirmation.
 

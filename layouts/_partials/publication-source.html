@@ -1,0 +1,3 @@
+{{ if and .IsPage .File (in (slice "blog" "microblog" "talks" "shows" "reading") .Section) }}
+      <meta name="publication-source" content="{{ crypto.SHA256 .File.Path }}">
+{{ end }}

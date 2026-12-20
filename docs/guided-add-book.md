@@ -12,10 +12,9 @@ The blog is the source of truth. Enter the read once. The catalogue identifies t
 
 1. **Add locally.** Run `python3 scripts/add_book.py`. It writes blog content only. No credentials, staging or syndication required.
 2. **Stage the content.** Review the changes and stage the reading files and optional note intended for this commit.
-3. **Run Atmosphere.** Run `python3 scripts/atmosphere.py`. Compare the Git index with HEAD to identify changed reading events and linked notes. Preview the staged content and destinations, then syndicate the confirmed items. Use the event’s microblog permalink or the annual reading page for journal-only entries. A remote copy may appear before the blog URL goes live.
-4. **Include the metadata.** Atmosphere writes and stages only the metadata returned by successful operations. Keep the document AT URI in post front matter, the BookHive ID and record URI on the work, and a fingerprint of the last syndicated content per event and destination. Exclude generated metadata from the fingerprint. Preserve unrelated staged and unstaged changes.
-5. **Review, commit and push.** Check `git diff --cached` and run `python3 tests/check_reading.py`. Commit the content and metadata together, then push using the usual workflow. Atmosphere leaves Git commit and push to the author.
-6. **Build and deploy.** Run the same repository commands locally or through any CI runner, including GitHub Actions. A local deployment can use the committed checkout directly, without pushing to a remote or waiting for CI.
+3. **Preview and publish.** Run `python3 scripts/atmosphere.py --preview` and `python3 tests/check_reading.py`. Commit, push and wait for deployment, or build and deploy locally.
+4. **Syndicate.** Run `python3 scripts/atmosphere.py --use_commit` for HEAD or select a read with `--event ID`. Only verified live entries are offered. Notes require both the microblog page and the corresponding journal entry.
+5. **Review delivery metadata.** Check `git diff --cached` and commit the successful deliveries separately. Atmosphere leaves Git commit and push to the author.
 
 Keep build and deployment logic in the repository. Neither step may require GitHub APIs, event payloads, Actions-specific variables or a GitHub-hosted remote. Runners supply configuration and credentials through the same interface as a local invocation. Build and deployment must leave tracked source unchanged and never trigger syndication.
 
@@ -25,7 +24,7 @@ Verify the full build and deployment path from a local checkout with no GitHub e
 
 For reading entries Atmosphere reads staged snapshots and groups changes by event, including note-only edits and events without notes. The annual log remains part of the journal. If the staged snapshot lacks required files or a metadata target has conflicting unstaged edits, explain what to resolve before sending anything. Preview mode must leave both Git and remote records untouched.
 
-Apply corrections in the blog and rerun Atmosphere on the staged changes. Skip unchanged deliveries. Preserve successful metadata if another destination fails. Allow retry by event ID even after a commit. Recheck remote state after an interrupted run and flag conflicting remote edits for review. Never import them automatically.
+Deploy corrections to the blog before rerunning Atmosphere. Skip unchanged deliveries. Preserve successful metadata if another destination fails. Allow retry by event ID even after a commit. Recheck remote state after an interrupted run and flag conflicting remote edits for review. Never import them automatically.
 
 ## A reread with a rating
 

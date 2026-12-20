@@ -10,13 +10,8 @@ from urllib.parse import urljoin
 import click
 import yaml
 
+from publication_state import authored as content
 from reading_publish import CAT, EVENTS, SITE, check_sources, corrected_events, git
-
-DELIVERY = {"atUri", "documentHash", "bookHiveHash", "bookHiveUri", "hiveId", "blueskyUri", "blueskyHash"}
-
-
-def content(record):
-    return {k: v for k, v in record.items() if k not in DELIVERY}
 
 
 def markdown(text):
