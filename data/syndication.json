@@ -3225,6 +3225,10 @@
   },
   "talks/2022-10-security-workshop.md": {
     "destinations": {
+      "sifa": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentationDelivery/3mr3tknm2wm2q",
+        "url": "https://sifa.id/p/rickymoorhouse.uk#presentations"
+      },
       "standard-site": {
         "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3moswe6avbi2c",
         "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3moswe6avbi2c"
@@ -3236,6 +3240,81 @@
       "standard-site": {
         "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3moswe65spc2q",
         "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3moswe65spc2q"
+      }
+    }
+  },
+  "talks/2023-09-adv-api-security.md": {
+    "destinations": {
+      "sifa": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentationDelivery/3mr3turodku2q",
+        "url": "https://sifa.id/p/rickymoorhouse.uk#presentations"
+      }
+    }
+  },
+  "talks/2024-09-ai-use-cases.md": {
+    "destinations": {
+      "sifa": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentationDelivery/3mr5dnbfwp22f",
+        "url": "https://sifa.id/p/rickymoorhouse.uk#presentations"
+      }
+    }
+  },
+  "talks/2024-10-graphql.md": {
+    "destinations": {
+      "sifa": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentationDelivery/3mr3uchw5bu2q",
+        "url": "https://sifa.id/p/rickymoorhouse.uk#presentations"
+      }
+    }
+  },
+  "talks/2024-12-platform.md": {
+    "destinations": {
+      "sifa": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentationDelivery/3mr3viaduwe2q",
+        "url": "https://sifa.id/p/rickymoorhouse.uk#presentations"
+      }
+    }
+  },
+  "talks/2025-09-ai-speed.md": {
+    "destinations": {
+      "sifa": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentationDelivery/3mr3uqgkhrm2q",
+        "url": "https://sifa.id/p/rickymoorhouse.uk#presentations"
+      }
+    }
+  },
+  "talks/2026-02-apic-v12.md": {
+    "destinations": {
+      "sifa": {
+        "presentationUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentation/3mr556q33xx2q",
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentationDelivery/3mr3uj32kee2q",
+        "url": "https://sifa.id/p/rickymoorhouse.uk#presentations"
+      }
+    }
+  },
+  "talks/2026-06-EMEA-summit.md": {
+    "destinations": {
+      "sifa": {
+        "presentationUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentation/3mr55ktwkxp2q",
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentationDelivery/3mr55mcc3mp2q",
+        "url": "https://sifa.id/p/rickymoorhouse.uk#presentations"
+      }
+    }
+  },
+  "talks/2026-06-americas-summit.md": {
+    "destinations": {
+      "sifa": {
+        "presentationUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentation/3mr55ktwkxp2q",
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentationDelivery/3mr43vzrapd2r",
+        "url": "https://sifa.id/p/rickymoorhouse.uk#presentations"
+      }
+    }
+  },
+  "talks/2026-09-apidays-london.md": {
+    "destinations": {
+      "sifa": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/id.sifa.profile.presentationDelivery/3n54ioaeuen2l",
+        "url": "https://sifa.id/p/rickymoorhouse.uk#presentations"
       }
     }
   }

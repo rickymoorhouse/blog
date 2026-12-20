@@ -115,6 +115,8 @@ def record_key(uri, prefix):
 
 
 def prepare(key, uri, entry, text, fields):
+    if not publication.supports_standard_site(key):
+        raise ValueError("This content type cannot be published to Standard.site.")
     if uri is not None:
         record_key(uri, PREFIX)
     path = Path("content") / key

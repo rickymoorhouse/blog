@@ -41,6 +41,66 @@ class PublishTests(unittest.TestCase):
     def execute(self, destination="standard-site", preview=False):
         return post.run(self.key, destination, preview, self.records)
 
+    def setup_talk(self):
+        self.key = "talks/2024-test.md"
+        self.entry["url"] = "/talks/2024-test/"
+        self.enterContext(patch.object(post.site, "deployed", return_value={post.site.digest(self.key): self.entry}))
+        self.local = {"path": "content/" + self.key, "title": "Test", "date": "2024-01-01"}
+        self.enterContext(patch.object(post.talks, "local_talks", return_value=[self.local]))
+        self.presentations = {}
+        self.scan.side_effect = lambda c: self.presentations if c == post.talks.PRESENTATION else self.remote
+
+    def test_sifa_creates_delivery_and_repeat_skips(self):
+        self.setup_talk()
+        self.execute("sifa", preview=True)
+        self.login.assert_not_called()
+        receipt = self.execute("sifa")
+        self.assertEqual(self.execute("sifa"), receipt)
+        self.repo.create_record.assert_called_once()
+        request = self.repo.create_record.call_args.args[0]
+        self.assertEqual(request["collection"], post.talks.DELIVERY)
+        self.assertEqual(request["record"]["date"], "2024-01-01")
+        self.assertIn("createdAt", request["record"])
+        self.assertEqual(request["record"]["links"], [{"type": "id.sifa.defs#linkWriteup",
+                          "uri": post.site.SITE + self.entry["url"]}])
+        self.repo.put_record.assert_not_called()
+
+    def test_sifa_retains_shared_presentation_and_delivery_details(self):
+        self.setup_talk()
+        ref = f"at://{post.DID}/{post.talks.PRESENTATION}/shared"
+        self.presentations[ref] = {"uri": ref, "value": {"title": "Test"}}
+        uri = f"at://{post.DID}/{post.talks.DELIVERY}/existing"
+        old = {"$type": post.talks.DELIVERY, "presentationRef": {"uri": ref},
+               "eventName": "Summit", "date": "2024-01-01", "createdAt": "2024-01-01T12:00:00Z",
+               "links": [{"uri": "https://example.org/slides"}]}
+        self.remote[uri] = {"uri": uri, "cid": "original", "value": old}
+        receipt = self.execute("sifa")
+        self.assertEqual(receipt["presentationUri"], ref)
+        self.assertEqual(receipt["uri"], uri)
+        params = self.repo.put_record.call_args.args[0]
+        self.assertEqual(params["swap_record"], "original")
+        self.assertEqual(params["record"]["links"][:-1], old["links"])
+        self.assertEqual({k: v for k, v in params["record"].items() if k != "links"},
+                         {k: v for k, v in old.items() if k != "links"})
+        self.repo.create_record.assert_not_called()
+
+    def test_sifa_conflict_and_missing_receipt_do_not_create(self):
+        self.setup_talk()
+        uri = f"at://{post.DID}/{post.talks.DELIVERY}/previous"
+        self.remote[uri] = {"uri": uri, "value": {"date": "2024-01-02", "title": "Test"}}
+        with self.assertRaisesRegex(click.ClickException, "review"):
+            self.execute("sifa")
+        self.remote.clear()
+        self.records[self.key] = {"destinations": {"sifa": {"uri": uri}}}
+        with self.assertRaisesRegex(click.ClickException, "review"):
+            self.execute("sifa")
+        self.login.assert_not_called()
+
+    def test_sifa_rejects_blog_posts(self):
+        with self.assertRaisesRegex(click.ClickException, "Only talks"):
+            self.execute("sifa")
+        self.scan.assert_not_called()
+
     def test_create_and_recover_unmapped_without_second_send(self):
         first = self.execute()
         self.assertTrue(first["uri"].endswith("/new"))
@@ -155,12 +215,21 @@ class PublishTests(unittest.TestCase):
             self.execute()
 
     def test_cli_accepts_tracked_shows_and_talks(self):
-        for key in ("shows/2026-10-as-you-like-it/index.md", "talks/example.md"):
-            args = ["syndication.py", "publish", "--post", "content/" + key, "--to", "standard-site", "--preview"]
+        for key, destination in (("shows/2026-10-as-you-like-it/index.md", "standard-site"),
+                                 ("talks/example.md", "bluesky")):
+            args = ["syndication.py", "publish", "--post", "content/" + key, "--to", destination, "--preview"]
             with patch.object(sys, "argv", args), patch.object(syndication, "inventory", return_value=[(key, None, "")]), \
                     patch.object(syndication, "load", return_value={}), patch.object(post, "run", return_value=None) as run:
                 syndication.main()
-                run.assert_called_once_with(key, "standard-site", True, {})
+                run.assert_called_once_with(key, destination, True, {})
+
+    def test_talks_block_standard_site_before_lookup(self):
+        self.key = "talks/example.md"
+        for preview in (True, False):
+            with self.assertRaisesRegex(click.ClickException, "Talks"):
+                self.execute(preview=preview)
+        self.scan.assert_not_called()
+        self.login.assert_not_called()
 
     def test_cli_saves_only_verified_receipt_and_keeps_other_destination(self):
         self.records[self.key] = {"destinations": {"bluesky": {"uri": "keep"}}}
