@@ -50,6 +50,8 @@ class FakeRepo:
 class GuidedTests(unittest.TestCase):
     def setUp(self):
         self.runner = CliRunner()
+        self.enterContext(patch.object(atmosphere.publication_state, "deployed", return_value={}))
+        self.live = self.enterContext(patch.object(atmosphere.publication_state, "check_item", return_value="Live"))
         self.enterContext(chdir(self.enterContext(tempfile.TemporaryDirectory())))
         self.enterContext(patch.dict(os.environ, {k: v for k, v in os.environ.items()
                                                   if not k.startswith("GIT_")}, clear=True))
@@ -88,6 +90,16 @@ class GuidedTests(unittest.TestCase):
         source.write_text(f"---\ndate: 2026-01-01T10:00:00Z\n{fields}---\n{body}\n")
         publish.git("add", path)
         return source
+
+    def test_publication_gate_precedes_prompts_and_login(self):
+        self.stage_post("content/microblog/hello.md", "Test")
+        for status in ("Draft", "Scheduled", "Unpublished", "Changed", "Missing", "Unknown"):
+            self.live.return_value = status
+            for args in ((), ("--publish-bluesky",)):
+                output = self.run_command(atmosphere.main, "", *args)
+                self.assertIn("Website " + status, output)
+        self.login.assert_not_called()
+        self.assertEqual(self.repo.writes, 0)
 
     def test_full_microblog_and_utf8_links(self):
         path = self.stage_post("content/microblog/hello.md",

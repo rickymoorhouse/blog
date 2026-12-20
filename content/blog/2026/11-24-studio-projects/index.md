@@ -8,7 +8,7 @@ tags:
   - api
   - apiconnect
   - api-studio
-summary: ""
+summary: "API Studio introduces projects to organise your API assets, In this article I explain them and share some ideas on how to structure them"
 hideImages: true
 featured: featured-card.png
 ---

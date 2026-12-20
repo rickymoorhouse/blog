@@ -3,6 +3,8 @@ import os
 import re
 from functools import lru_cache
 
+import publication_state
+
 import click
 import yaml
 
@@ -152,7 +154,13 @@ def publish_items(post, event_id, commit, focused, suggest):
         return
     account = lru_cache(maxsize=1)(login)
     clean_targets(files)
+    pages = publication_state.deployed()
     for item in items:
+        status = publication_state.check_item(item, files, pages)
+        if status != "Live":
+            click.echo(f"Skipped {item.event_id or item.path} · Website {status}. "
+                       "Syndication requires a verified live version.")
+            continue
         item.heading()
         if item.reading:
             work, event = item.reading

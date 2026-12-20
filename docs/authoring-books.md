@@ -16,9 +16,9 @@ Start with the title. Select an existing work for a reread, or enter the author 
 ## Publish a reading entry
 
 1. Run `python3 tests/check_reading.py`. Use `git add` on the files listed at save time, including the new note if present.
-2. Run `python3 scripts/atmosphere.py --preview` to inspect staged entries without signing in. Run `python3 scripts/atmosphere.py` to choose destinations. This can publish publicly **before the commit**. It uses `ATPROTO_APP_HANDLE` and `ATPROTO_APP_PASSWORD` from the environment.
-3. Standard.site is generally for full articles. Press Enter to skip it for a microblog. Choose independently whether to share the full note on Bluesky and whether to update BookHive. For a new BookHive match check the author before selecting a result. Sharing the note as a review is optional. The command stages returned metadata. Review `git diff --cached`, then commit and push as usual.
-4. Build with `./scripts/build.sh` and deploy with `./scripts/deploy.sh` locally or through a runner. Neither command syndicates reading entries.
+2. Run `python3 scripts/atmosphere.py --preview` to inspect staged entries without signing in. Commit, push and wait for deployment, or build and deploy locally.
+3. Run `python3 scripts/atmosphere.py --use_commit` for the latest commit. Atmosphere checks the deployed annual reading page and any linked note before offering destinations. Set `ATPROTO_APP_HANDLE` and `ATPROTO_APP_PASSWORD` for publishing.
+4. Standard.site is generally for full articles. Press Enter to skip it for a microblog. Choose independently whether to share the full note on Bluesky and whether to update BookHive. For a new BookHive match check the author before selecting a result. Sharing the note as a review is optional. The command stages returned metadata. Review `git diff --cached`, then commit and push as usual.
 
 To retry a committed read, run `python3 scripts/atmosphere.py --event 2026-the-hunger-games --preview` with your event ID. Remove `--preview` to choose destinations. The same run can include articles, microblogs and reading entries. Use `--publish-bluesky --event 2026-the-hunger-games` to offer only the Bluesky post. See the [guided workflow](guided-add-book.md) for details.
 

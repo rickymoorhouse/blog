@@ -1,0 +1,14 @@
+{{- $doc := dict -}}
+{{- with .File -}}
+  {{- with index hugo.Data.syndication .Path -}}
+    {{- with index .destinations "standard-site" }}{{ $doc = . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- if and .Params.atUri (not $doc) -}}
+  {{- $uri := .Params.atUri -}}
+  {{- $doc = dict "uri" $uri -}}
+  {{- with findRESubmatch "^at://(did:[a-z]+:[A-Za-z0-9._:%-]+)/site[.]standard[.]document/([A-Za-z0-9._~:-]+)$" $uri -}}
+    {{- $doc = dict "uri" $uri "url" (printf "https://standard-reader.app/a/%s/%s" (index . 0 1) (index . 0 2)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $doc -}}

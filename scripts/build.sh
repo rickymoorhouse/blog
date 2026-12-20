@@ -32,6 +32,8 @@ destination="${SITE_DESTINATION:-public}"
     "$@" \
     --destination "$destination"
 
+"$PYTHON_BIN" scripts/publication_state.py "$destination"
+
 mkdir -p "$destination/.well-known"
 cp "$destination/about/index.md" "$destination/.well-known/about.md"
 mv "$destination/following.opml" "$destination/.well-known/following.opml"
