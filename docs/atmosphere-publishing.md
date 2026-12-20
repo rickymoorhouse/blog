@@ -35,7 +35,7 @@ venv/bin/python scripts/syndication.py publish --post content/blog/2022/paris/in
 venv/bin/python scripts/syndication.py publish --post content/blog/2022/paris/index.md --to standard-site
 ```
 
-Microblogs, including reading notes, support only `--to bluesky` in this command. Blog posts, shows and talks also support `--to standard-site`. Only the selected destination is checked and written. BookHive uses the reading event workflow below.
+Use `--to sifa` or `--to bluesky` for talks. Microblogs, including reading notes, support only `--to bluesky` in this command. Blog posts and shows also support `--to standard-site`. See [Sifa talk reconciliation](sifa-talks.md). Only the selected destination is checked and written. BookHive uses the reading event workflow below.
 
 | Decision | Result |
 | --- | --- |
@@ -48,7 +48,7 @@ Microblogs, including reading notes, support only `--to bluesky` in this command
 
 Standard.site receives the document and a featured image when available. Missing cover files produce a warning. Bluesky uses optional plain-text `social` front matter, falling back to an article’s summary or title, or a microblog’s body. The command shows the outgoing text and canonical link. It edits existing mapped Bluesky posts in place, preserving their creation date. It refuses to replace replies or embedded posts. The older Atmosphere workflow below still offers separate correction posts.
 
-The command verifies the returned document before saving its link to `data/syndication.json`. Review and commit map changes separately. It leaves Markdown and the Git index untouched. Run `venv/bin/python scripts/syndication.py status` to refresh the dashboard.
+For Sifa, only the delivery is written. Ambiguous matches require review. The command verifies the returned record before saving its link to `data/syndication.json`. Review and commit map changes separately. It leaves Markdown and the Git index untouched. Run `venv/bin/python scripts/syndication.py status` to refresh the dashboard.
 
 ## Destination defaults
 
@@ -125,7 +125,7 @@ Run `python3 scripts/syndication.py status` to refresh the dashboard without cha
 | Verified | The mapped record ID exists in the collection. The content may have changed. |
 | Unrecorded | A unique public document matches the deployed path but has no map entry. |
 | Missing remotely | The mapped record ID was absent from the complete collection scan. |
-| Not applicable | Microblog without a historical Standard.site record. |
+| Not applicable | Talk or microblog. Historical references are retained. |
 | Unpublished | No map entry or matching public document was found for the deployed path. |
 | Check map | References conflict or the match is ambiguous. |
 | Unknown | The collection could not be checked or the source has no deployed path to compare. |

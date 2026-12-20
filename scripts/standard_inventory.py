@@ -6,7 +6,7 @@ import click
 
 from atmosphere import BLOG_DID
 from bookhive_check import library
-from publication_state import SITE, digest
+from publication_state import SITE, digest, supports_standard_site
 
 
 def route(url):
@@ -56,8 +56,10 @@ def compare(sources, records, pages, remote):
         uri = mapped.get(key)
         path = local[key]
         matches = paths.get(path, set())
-        if key.startswith("microblog/") and not (uri or legacy or matches):
+        if not supports_standard_site(key):
             state = "Not applicable"
+            if uri in (remote or {}):
+                assigned.add(uri)
         elif remote is None:
             state = "Unknown"
         elif (legacy and uri and legacy != uri) or len(owners[uri]) > 1 or len(matches) > 1:

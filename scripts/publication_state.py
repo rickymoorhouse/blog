@@ -19,7 +19,7 @@ STAMP = re.compile(rb'<meta name="?publication-source"? content="?([a-f0-9]{64})
 
 
 def supports_standard_site(path):
-    return str(path).removeprefix("content/").startswith(("blog/", "shows/", "talks/"))
+    return str(path).removeprefix("content/").startswith(("blog/", "shows/"))
 
 
 def digest(text):

@@ -10,6 +10,9 @@ from pathlib import Path
 
 import publication_state as publication
 import standard_inventory
+import talks
+import click
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 MAP = ROOT / "data/syndication.json"
@@ -77,7 +80,23 @@ def status(reconcile=False):
     sources = sorted(inventory(), reverse=True)
     remote = standard_inventory.scan()
     checks, unmatched = standard_inventory.compare(sources, records, pages, remote)
-    if reconcile and remote is not None:
+    talk_keys = {key for key, _, _ in sources if key.startswith("talks/")}
+    report, extras = {}, []
+    if talk_keys:
+        try:
+            report, extras = talks.scan(records, pages)
+        except (click.ClickException, OSError, ValueError, KeyError, TypeError, AttributeError, yaml.YAMLError) as error:
+            print(f"Sifa unavailable: {error}")
+    sifa_counts = Counter(report.get(k, {}).get("state", "Unknown") for k in talk_keys)
+    sifa_counts["Sifa only"] = len(extras)
+    print(f"Sifa · {dict(sifa_counts)}")
+    if reconcile:
+        for key in sorted(talk_keys):
+            row = report.get(key)
+            if row and row["state"] == "Matched":
+                target = records.setdefault(key, {}).setdefault("destinations", {}).setdefault("sifa", {})
+                target.update(talks.receipt(row["deliveries"][0]))
+
         for key, (state, uri) in checks.items():
             if state == "Unrecorded":
                 targets = records.setdefault(key, {}).setdefault("destinations", {})
@@ -89,6 +108,8 @@ def status(reconcile=False):
     print(f"Standard.site · {dict(summary)}")
     detail = ("Standard.site unavailable. Remote states are unknown." if remote is None else
               f"Checked {len(remote)} public Standard.site documents. Verified means the record ID exists.")
+    if talk_keys and not report:
+        detail += " Sifa records unavailable. Check the comparison before publishing."
     for uri in sorted(unmatched):
         detail += f' <a href="{escape(reader_url(uri))}">Review unmatched document {escape(uri.split("/")[-1])}</a>'
     for key in sorted(records.keys() - checks.keys()):
@@ -117,17 +138,42 @@ def status(reconcile=False):
         url = sky.get("url", "")
         filters["bluesky"] = "recorded" if url or sky.get("uri") else "missing"
         cells.append(f'<a href="{escape(url)}">Open ↗</a>' if url.startswith("https://") else "—")
+        row = report.get(key)
+        match = row["state"] if row else ("Unknown" if key in talk_keys else "Not applicable")
+        filters["sifa"] = match
+        sifa_cell = "—"
+        if key in talk_keys:
+            sifa_cell = f'<span class="{match.split()[0]}">{match}</span>'
+            if row and match == "Review":
+                sifa_cell += f'<small>Blog {escape(row["local"]["date"])}</small>'
+                for event in row["deliveries"]:
+                    sifa_cell += f'<small>Sifa {escape(event["date"] or "undated")} · {escape(event["title"])}</small>'
+            elif match == "Local only" and talks.location_title(row["local"]):
+                sifa_cell += "<small>Check title</small>"
+            elif match == "Matched":
+                sifa_cell = f'<a class="Matched" href="{talks.PROFILE}">Matched ↗</a>'
+                if row["backlink"] is False:
+                    sifa_cell += "<small>No backlink</small>"
         attrs = " ".join(f'data-{k}="{escape(v)}"' for k, v in filters.items())
         rows.append(f'<tr data-state="{state}" {attrs}><td>{escape(label)}<small>{escape(key)}</small></td>'
-                    f"<td>{badge}</td><td>{cells[0]}</td><td>{cells[1]}</td></tr>")
+                    f"<td>{badge}</td><td>{cells[0]}</td><td>{cells[1]}</td><td>{sifa_cell}</td></tr>")
+    local_count = len(rows)
+    for event in extras:
+        label = escape(event["title"] or event["event"] or "Untitled")
+        info = escape(f'{event["date"] or "Undated"} · {event["event"] or ""}')
+        rows.append(f'<tr hidden data-type="talks" data-sifa="Sifa only"><td>{label}<small>{info}</small></td>'
+                    f'<td>—</td><td>—</td><td>—</td><td><a href="{talks.PROFILE}">Sifa only ↗</a></td></tr>')
     buttons = "".join(f'<button value="{name}">{name} {counts[name]}</button>'
                       for name in ("Draft", "Scheduled", "Unpublished", "Live", "Changed", "Missing", "Unknown"))
     options = "".join(f'<option value="{name}">{name} ({summary[name]})</option>'
                       for name in ("Verified", "Unrecorded", "Missing remotely", "Unpublished", "Check map", "Unknown", "Not applicable"))
+    sifa_options = "".join(f'<option value="{name}">{name} ({sifa_counts[name]})</option>'
+                           for name in ("Matched", "Review", "Local only", "Sifa only", "Unknown"))
     destinations = f"""<label>Standard.site<select data-field="standard-site">
 <option value="">Any</option>{options}</select></label>
 <label>Bluesky<select data-field="bluesky"><option value="">Any</option>
-<option value="missing">No record</option><option value="recorded">Recorded</option></select></label>"""
+<option value="missing">No record</option><option value="recorded">Recorded</option></select></label>
+<label>Sifa<select data-field="sifa"><option value="">Any</option>{sifa_options}</select></label>"""
     message = ("Checked production inventory" if pages else
                "Production inventory unavailable. Syndication is blocked until it can be verified.")
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -145,13 +191,13 @@ border:1px solid #9baea7;border-radius:6px;color:inherit;background:white}
 button,td span{display:inline-block;padding:6px 10px;border:0;border-radius:6px;background:#eae9e2}
 button{cursor:pointer;margin:0 5px 12px 0;font:inherit}
 button[aria-pressed=true]{background:#244c48;color:white}
-.Live{background:#d6efdd;color:#195635}.Changed,.Unpublished{background:#ffedbf;color:#764400}
+.Live,.Matched{background:#d6efdd;color:#195635}.Changed,.Unpublished,.Review,.Local{background:#ffedbf;color:#764400}
 .Missing{color:#902d20;background:#ffdfd8}.Scheduled{background:#deecfc;color:#254575}
 </style>
 <h1>Syndication inventory</h1>""" + f"""<p>{message} · {stamp}</p>
 <p>Website compares local posts with the deployed build. Bluesky links are local records.</p>
 <p>{detail}</p>
-<div><button value="" aria-pressed="true">All {len(rows)}</button>{buttons}</div>""" + """
+<div><button value="" aria-pressed="true">All {local_count}</button>{buttons}</div>""" + """
 <div class="filters">
 <label>Content type<select data-field="type"><option value="">All types</option>
 <option value="blog">Blog posts</option><option value="microblog">Microblogs</option>
@@ -160,10 +206,11 @@ button[aria-pressed=true]{background:#244c48;color:white}
 <label>Search<input type="search" placeholder="Title, path or state"></label>
 <button id="reset">Clear filters</button></div>
 <output id="count"></output>
-<table><thead><tr><th>Post</th><th>Website</th><th>Standard.site</th><th>Bluesky</th></tr></thead>
+<table><thead><tr><th>Post</th><th>Website</th><th>Standard.site</th><th>Bluesky</th><th>Sifa</th></tr></thead>
 <tbody>""" + "".join(rows) + """</tbody></table>
 <script>
 const input=document.querySelector('input'), buttons=document.querySelectorAll('button[value]')
+const sifa=document.querySelector('[data-field="sifa"]')
 const selects=document.querySelectorAll('select'), rows=document.querySelectorAll('tbody tr')
 let state=''
 function filter(){
@@ -171,9 +218,9 @@ function filter(){
   const counts={ '':0 }
   let visible=0
   for(const row of rows){
-    const matches=Array.from(selects).every(s=>!s.value || row.getAttribute('data-'+s.dataset.field)===s.value)
+    const matches=(row.dataset.sifa!=='Sifa only' || sifa.value==='Sifa only') && Array.from(selects).every(s=>!s.value || row.getAttribute('data-'+s.dataset.field)===s.value)
       && row.textContent.toLowerCase().includes(query)
-    const status=row.dataset.state
+    const status=row.dataset.state || "Remote"
     if(matches){
       counts['']++
       counts[status]=(counts[status]||0)+1
@@ -185,10 +232,17 @@ function filter(){
     button.setAttribute('aria-pressed',String(state===button.value))
     button.textContent=(button.value||'All')+' '+(counts[button.value]||0)
   }
-  document.querySelector('#count').textContent=visible+' of '+rows.length+' posts'
+  document.querySelector('#count').textContent=sifa.value==='Sifa only' ? visible+' Sifa-only deliveries' : visible+' of '+document.querySelectorAll('tbody tr[data-state]').length+' posts'
 }
 input.oninput=filter
 for(const select of selects) select.onchange=filter
+sifa.onchange=()=>{
+  if(sifa.value==='Sifa only'){
+    state=''
+    for(const select of selects) if(select!==sifa) select.value=''
+  }
+  filter()
+}
 for(const button of buttons) button.onclick=()=>{state=button.value; filter()}
 document.querySelector('#reset').onclick=()=>{
   state=input.value=''
@@ -198,7 +252,7 @@ document.querySelector('#reset').onclick=()=>{
 filter()
 </script></html>""")
     print(message)
-    print(f"{len(rows)} sources · {dict(counts)} · {path}")
+    print(f"{local_count} sources · {dict(counts)} · {path}")
 
 
 def main():
@@ -209,8 +263,8 @@ def main():
     commands.add_parser("reconcile", help="Recover unambiguous map entries")
     publish = commands.add_parser("publish", help="Publish one live post to one destination")
     publish.add_argument("--post", required=True, help="Tracked Markdown path under content/blog, microblog, shows or talks")
-    publish.add_argument("--to", required=True, choices=["standard-site", "bluesky"],
-                         help="Microblogs support Bluesky only.")
+    publish.add_argument("--to", required=True, choices=["standard-site", "bluesky", "sifa"],
+                         help="Sifa accepts talks only. Standard.site accepts blog posts and shows.")
     publish.add_argument("--preview", "--dry-run", action="store_true", help="Show the proposed action without writing")
     restore = commands.add_parser("restore", help="Restore missing Standard.site blog records")
     restore.add_argument("--year", required=True, type=int, help="Blog publication year")
@@ -220,8 +274,6 @@ def main():
     if args.command == "import":
         import_links()
     elif args.command == "publish":
-        import click
-        import yaml
         from post_publish import run
         try:
             key = Path(args.post).as_posix().removeprefix("content/")
@@ -245,7 +297,6 @@ def main():
         except (click.Abort, KeyboardInterrupt):
             parser.exit(1, "Publish cancelled.\n")
     elif args.command == "restore":
-        import click
         from standard_restore import run
         if not 1000 <= args.year <= 9999:
             restore.error("Use a four-digit year.")

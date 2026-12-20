@@ -38,6 +38,8 @@ def library(did, collection):
             seen.add(cursor)
             params["cursor"] = cursor
     except (OSError, ValueError, KeyError, TypeError, StopIteration) as exc:
+        if collection.startswith("id.sifa."):
+            raise click.ClickException(f"Could not read the full Sifa collection {collection} ({exc}).") from exc
         if collection in ("site.standard.document", "app.bsky.feed.post"):
             name = "Standard.site" if collection == "site.standard.document" else "Bluesky"
             raise click.ClickException(f"Could not verify the full {name} collection ({exc}).") from exc

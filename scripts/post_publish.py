@@ -13,11 +13,12 @@ import atmosphere
 import bluesky_publish as sky
 from bookhive_check import library
 import publication_state as site
+import talks
 from reading_publish import DOCUMENT, clean_targets
 from standard_inventory import route
 from standard_restore import DID, prepare, record_key, sign_in
 
-COLLECTIONS = {"standard-site": DOCUMENT, "bluesky": sky.COLLECTION}
+COLLECTIONS = {"standard-site": DOCUMENT, "bluesky": sky.COLLECTION, "sifa": talks.DELIVERY}
 
 
 @dataclass
@@ -138,9 +139,26 @@ def bluesky_plan(key, uri, entry, text, fields, remote):
     return Plan(sky.COLLECTION, uri, old, record)
 
 
+def sifa_plan(key, entry, fields, records, pages, remote):
+    if site.verify(entry) != "Live":
+        raise click.ClickException("The live talk could not be verified.")
+    presentations = public_records(talks.PRESENTATION)
+    rows, _ = talks.reconcile(list(talks.local_talks()), presentations, remote, records, pages)
+    row = rows.get(key)
+    if not row or row["state"] not in ("Matched", "Local only"):
+        raise click.ClickException("Sifa match needs review. Compare dates, titles and IDs with scripts/talks.py.")
+    uri = row["deliveries"][0]["uri"] if row["deliveries"] else None
+    old = remote.get(uri)
+    record = talks.build_delivery(row["local"], fields, site.SITE + entry["url"], old and old["value"])
+    return Plan(talks.DELIVERY, uri, old, record)
+
+
 def plan(key, destination, records):
+    if destination == "sifa" and not key.startswith("talks/"):
+        raise click.ClickException("Only talks can be published to Sifa.")
     if destination == "standard-site" and not site.supports_standard_site(key):
-        raise click.ClickException("Microblogs cannot be published to Standard.site. Use --to bluesky.")
+        kind = "Talks" if key.startswith("talks/") else "Microblogs"
+        raise click.ClickException(f"{kind} cannot be published to Standard.site. Use --to bluesky.")
     path = "content/" + key
     text = Path(path).read_text()
     clean_targets({path: text})
@@ -151,6 +169,8 @@ def plan(key, destination, records):
     entry = pages[site.digest(key)]
     fields, _ = site.source(text)
     remote = public_records(COLLECTIONS[destination])
+    if destination == "sifa":
+        return sifa_plan(key, entry, fields, records, pages, remote)
     uri = resolve(key, destination, fields, records, entry["url"], remote)
     if destination == "standard-site":
         return standard_plan(key, uri, entry, text, fields, remote)
@@ -163,7 +183,7 @@ def plan(key, destination, records):
 
 def deliver(repo, proposal):
     record = dict(proposal.record)
-    if proposal.collection == sky.COLLECTION and not proposal.old:
+    if proposal.collection in (sky.COLLECTION, talks.DELIVERY) and not proposal.old:
         record["createdAt"] = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     params = {"repo": DID, "collection": proposal.collection}
     if proposal.uri:
@@ -197,6 +217,9 @@ def run(key, destination, preview, records):
         click.echo(proposal.uri)
     if proposal.collection == DOCUMENT:
         click.echo(f"{proposal.record['title']} · {proposal.record['canonicalUrl']}")
+    elif proposal.collection == talks.DELIVERY:
+        import json
+        click.echo(json.dumps(proposal.record, indent=2, ensure_ascii=False))
     elif not sky.show(proposal.record):
         raise click.ClickException("Shorten the social copy before publishing.")
     if proposal.action == "Update":
@@ -218,6 +241,8 @@ def run(key, destination, preview, records):
             raise click.ClickException("The proposed delivery changed. Preview again.")
         uri = deliver(agent.com.atproto.repo, proposal)
         click.echo(f"Verified {uri}")
+    if proposal.collection == talks.DELIVERY:
+        return talks.receipt({"uri": uri, "presentationUri": proposal.record.get("presentationRef", {}).get("uri")})
     receipt = dict(records.get(key, {}).get("destinations", {}).get(destination, {}), uri=uri)
     if proposal.collection == sky.COLLECTION:
         receipt["url"] = f"https://bsky.app/profile/{DID}/post/{record_key(uri, proposal.prefix)}"
