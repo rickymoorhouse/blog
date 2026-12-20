@@ -3191,6 +3191,100 @@
       }
     }
   },
+  "photos/2026-08-08-kinderdijk/index.md": {
+    "destinations": {
+      "grain": {
+        "backlinkRequired": false,
+        "items": [
+          {
+            "blobCid": "bafkreihxznhhi7ou2imf2mpo25pz3nllly3dkaqsd2ggdorrgyhmj2yf3a",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3mspjbhog2b23",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3mspjb6s4fb23",
+            "position": 0,
+            "source": "IMG_2289.jpg",
+            "sourceHash": "9ec6b6873e7cc6ce2c8e22750847cf8af7833f25cb8ea67ab6d92b6edd472d17"
+          },
+          {
+            "blobCid": "bafkreibtxs2yjiggg2xeymoigv3gfdvncu5xsfuaqwpggsoor5c5brfcyy",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3mspjbi35gy2y",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3mspjbanqle2e",
+            "position": 1,
+            "source": "IMG_2278.jpg",
+            "sourceHash": "fc53779ba4a0089099ba143f3b62473b81964fd5071eea774665e98b2a748946"
+          },
+          {
+            "blobCid": "bafkreibjumixtnd4uer3eur3ouiwlryikwa526xprisedqqubjy2hpx2oa",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3mspjbihfs42y",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3mspjbcfodo22",
+            "position": 2,
+            "source": "IMG_2299.jpg",
+            "sourceHash": "82726883e6f1eae9568bd037536723e3a8b8144ea79d08ecfa443a891d989771"
+          },
+          {
+            "blobCid": "bafkreichzlz65t6zchfenbge7eh32pqorf435aho5p3iug7memp6pa5bny",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3mspjbitvau2e",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3mspjbe62vf24",
+            "position": 3,
+            "source": "IMG_2301.jpg",
+            "sourceHash": "f270e3d914b4788a51dffd5ea6f8729771c8a2dd6dacbb76ee7bc3f2a2da9e79"
+          },
+          {
+            "blobCid": "bafkreic5lm56feizc5j3qddd4kpfrnc637ga7xur3a5nkvqw3mk4gr56vu",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3mspjbjag4v2e",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3mspjbg4lyw22",
+            "position": 4,
+            "source": "IMG_2281.jpg",
+            "sourceHash": "7d8ff75df96b008d753c6f497f37317b3f42459241a6c0f5ab71783c4037888e"
+          }
+        ],
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery/3mspjbhc5hr23",
+        "url": "https://grain.social/profile/rickymoorhouse.uk/gallery/3mspjbhc5hr23"
+      }
+    }
+  },
+  "photos/2026-10-01-london/index.md": {
+    "destinations": {
+      "grain": {
+        "backlinkRequired": false,
+        "items": [
+          {
+            "blobCid": "bafkreidusvc2nrvetlusthl5r5rwv6q2fkeqyab3ndhw7gxatvz7hogvhq",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3mwzvr7wa766s",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3mwzvr7wa6n6s",
+            "position": 0,
+            "source": "IMG_2648.jpeg",
+            "sourceHash": "802e32323b7e65c0a73137ae786f6ea978b0a7361724a5f483e38278ac66a7c0"
+          },
+          {
+            "blobCid": "bafkreideisa45lgyiit2zu25n4hlyz7ppabdgfgxonyrpkwuabtszzk43u",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3mwzvralsyg6s",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3mwzvralsya6s",
+            "position": 1,
+            "source": "IMG_2641.jpeg",
+            "sourceHash": "20d01fa3947d81cd6c9bd013f1c514e9bdebce1d2e7e198581ab88cf22e71ee8"
+          },
+          {
+            "blobCid": "bafkreibosobo54lppymidcuzpeii7m2cr4uzttcatzux7ihyrxqpgpauxm",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3mwzvrbdetc6s",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3mwzvrbdet56s",
+            "position": 2,
+            "source": "IMG_2638.jpeg",
+            "sourceHash": "fd0736f3d600a92412cbf4b46097024971a7c240eb993d1087e4d463878f72b1"
+          },
+          {
+            "blobCid": "bafkreifj4olohcd4s4ioeakhqk2f2ys737mwkfc4wxb62gzbedxv5uxhri",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3mwzvrc6dsw6s",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3mwzvrc6dsr6s",
+            "position": 3,
+            "source": "IMG_2659.jpeg",
+            "sourceHash": "bb487067f0fbc1ade91027eb3bbff2f1b8bcb4b6395bf32ef392f15e02f9dbfd"
+          }
+        ],
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery/3mwzvrc6dyz6s",
+        "url": "https://grain.social/profile/rickymoorhouse.uk/gallery/3mwzvrc6dyz6s"
+      }
+    }
+  },
   "shows/2009-02-16-strictly/index.md": {
     "destinations": {
       "standard-site": {

@@ -24,7 +24,15 @@ The blog is the source of truth. Preview staged changes offline, deploy the webs
 
 The dashboard compares tracked working files. Atmosphere checks the selected Git snapshot and also fetches the public HTML at the deployed URL before offering any destination. It requires a matching version marker. Journal-only reads require the matching event and work on the annual reading page. Linked notes require both pages. A missing marker, an HTTP error or an unavailable inventory blocks sending. Preview remains available offline.
 
-The build script generates `/publication.json` and adds version markers to rendered pages. A plain Hugo preview or a local build cannot establish production status. The first deployment of this build is required before syndication can resume. Version checks cover authored text and front matter, excluding delivery metadata. They do not compare linked asset bytes. The dashboard keeps previously observed identifiers in `.preview/publication-history.json`. Removing this file resets the distinction between Missing and Unpublished.
+The build script generates `/publication.json` and adds version markers to rendered pages. A plain Hugo preview or a local build cannot establish production status. The first deployment of this build is required before syndication can resume. Version checks cover authored text and front matter, excluding delivery metadata. Photo bundles also compare ordered original image names and bytes. Other sections exclude linked asset bytes. The dashboard keeps previously observed identifiers in `.preview/publication-history.json`. Removing this file resets the distinction between Missing and Unpublished.
+
+### Photo inventory
+
+Run `venv/bin/python scripts/syndication.py status` and choose **Photos** in the dashboard. Expand the image count for local previews. **External** opens the original Instagram link. Until the first deployment with photo tracking, website status for bundles is **Unknown**. The build checks the rendered gallery against the original files in filename order and records the rendered URLs and SHA-256 hashes. A mismatched gallery fails the build. Generated previews are excluded.
+
+The **Grain** filter compares public galleries, memberships and photos. **Review** includes possible backlinks, identical image bytes and similar titles within three days. Choose **Compare photos** to inspect the local and Grain galleries side by side. Select thumbnails independently to check different orders. The public images load when the comparison opens. Selecting a thumbnail leaves the map unchanged. **Local only** means no candidate was found. **Grain only** shows remote galleries separately. An incomplete scan gives **Unknown**. Saved associations can show **Matched** or **Changed** based on the selection, order, original hashes, exported blobs and backlink.
+
+Both `status` and `reconcile` leave Grain records and photo associations untouched. Use `status` for a fully read-only comparison of destinations. Photo publishing is disabled. See the [photo workflow design](photo-syndication.md).
 
 ## Publish a single post
 
