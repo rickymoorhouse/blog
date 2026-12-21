@@ -1,4 +1,4 @@
 - {{- .Date.Format "2 Jan 2006" -}}:
-{{- with .Resources.GetMatch .Params.featured | default (index (.Resources.ByType "image") 0) -}}
+{{- with partial "photographs/cover.html" . -}}
   [Photo: {{- $.Title -}}]({{- .Permalink -}})
 {{- end -}}

@@ -4,19 +4,19 @@
     {{ with .Content }}<div class="text-left journal-gallery-intro">{{ . }}</div>{{ end }}
     <section class="photo-list" aria-label="Photographs">
       {{ range $index, $photo := .Resources.ByType "image" }}
-        {{ $caption := "" }}
+        {{ $meta := partial "photographs/metadata.html" (dict "photo" $photo) }}
         {{ $stats := slice }}
+        {{ with $meta.date }}{{ $stats = $stats | append . }}{{ end }}
         {{ if reflect.IsImageResourceWithMeta . }}
           {{ with .Meta }}
             {{ with .Exif }}
-              {{ $caption = strings.TrimSpace .ImageDescription }}
               {{ with .Model }}{{ $stats = $stats | append . }}{{ end }}
               {{ with .FocalLengthIn35mmFormat }}{{ $stats = $stats | append (printf "%vmm" .) }}{{ end }}
               {{ with .ExposureTime }}{{ $stats = $stats | append (printf "%vs" .) }}{{ end }}
             {{ end }}
           {{ end }}
         {{ end }}
-        {{ $label := $caption | default (printf "%s, photo %d" $.Title (add $index 1)) }}
+        {{ $label := $meta.alt | default (printf "%s, photo %d" $.Title (add $index 1)) }}
         {{ $preview := . }}
         {{ if ge .Width .Height }}
           {{ $width := .Width }}
@@ -28,12 +28,12 @@
           {{ $preview = .Resize (printf "x%d webp q82" $height) }}
         {{ end }}
         <figure class="photo-image-wrapper">
-          <a class="glightbox" aria-label="Open photo: {{ $label }}" data-title="{{ $caption }}" href="{{ $photo.RelPermalink }}">
-            <img src="{{ $preview.RelPermalink }}" width="{{ $preview.Width }}" height="{{ $preview.Height }}" loading="lazy" decoding="async" alt="{{ $caption }}">
+          <a class="glightbox" aria-label="Open photo: {{ $label }}" data-title="{{ $meta.text }}" href="{{ $photo.RelPermalink }}">
+            <img src="{{ $preview.RelPermalink }}" width="{{ $preview.Width }}" height="{{ $preview.Height }}" loading="lazy" decoding="async" alt="{{ $meta.alt }}">
           </a>
-          {{ if or $caption $stats }}
+          {{ if or $meta.caption $stats }}
             <figcaption>
-              {{ with $caption }}<span class="journal-photo-caption">{{ . }}</span>{{ end }}
+              {{ with $meta.caption }}<span class="journal-photo-caption">{{ . }}</span>{{ end }}
               {{ with $stats }}<span class="journal-photo-meta">{{ delimit . " · " }}</span>{{ end }}
             </figcaption>
           {{ end }}

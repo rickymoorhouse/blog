@@ -77,7 +77,6 @@
     <link rel="canonical" href="{{ .Permalink }}" />
     <link rel="apple-touch-icon" href="https://rickymoorhouse.uk/images/siteicon.png" />
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-    {{ if .Params.bsky }}<script type="module" src="{{ "js/bskycomments.js" | relURL }}"></script>{{ end }}
     <script defer src="https://cloud.umami.is/script.js" data-website-id="82e79ef7-d0f5-4488-83a8-c357ace64f06"></script>
   </head>
   <body class="{{ .Site.Params.build }} y{{ .Params.Date.Year }}">

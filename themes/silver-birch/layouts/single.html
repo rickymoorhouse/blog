@@ -47,10 +47,6 @@
     {{ end }}
     <a href="https://rickymoorhouse.uk/" rel="author" class="p-author h-card">Ricky Moorhouse</a>
     {{ partial "item-footer.html" . }}
-    <!-- experimental comments -->
-     {{ if .Params.bsky }}
-     <bsky-conversation uri="https://bsky.app/profile/did:plc:r53zv4vpzeihop3aliwyejlu/post/{{ .Params.bsky }}"></bsky-conversation>    
-     {{ end }}
 </article>
 {{ partial "article-navigation.html" . }}
 </main>

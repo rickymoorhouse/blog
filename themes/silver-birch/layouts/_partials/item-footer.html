@@ -29,3 +29,4 @@
   {{ end }}
   {{ partial "markdown-links.html" . }}
 </footer>
+{{ if .IsPage }}{{ partial "bluesky-conversation.html" . }}{{ end }}

@@ -1,0 +1,18 @@
+{{- $cover := false -}}
+{{- with .Params.collage -}}
+  {{- /* 1680×1050 master for high-density displays. Keep the 8:5 feed aspect ratio. */ -}}
+  {{- if ne (len .) 3 }}{{ errorf "%s: collage requires three image names" $.Path }}{{ end -}}
+  {{- $left := $.Resources.Get (index . 0) -}}
+  {{- $top := $.Resources.Get (index . 1) -}}
+  {{- $bottom := $.Resources.Get (index . 2) -}}
+  {{- $cover = ($left.Fill "714x1050 Center webp q90").Filter
+      (images.Padding 0 966 0 0 "#4b5849")
+      (images.Overlay ($top.Fill "954x519 Center webp q90") 726 0)
+      (images.Overlay ($bottom.Fill "954x519 Center webp q90") 726 531) -}}
+{{- else -}}
+  {{- with .Params.featured }}{{ $cover = $.Resources.GetMatch . }}{{ end -}}
+  {{- if not $cover -}}
+    {{- with .Resources.ByType "image" }}{{ $cover = index . 0 }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $cover -}}

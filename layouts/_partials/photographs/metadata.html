@@ -1,0 +1,28 @@
+{{- $photo := .photo -}}
+{{- $caption := .caption | default $photo.Params.caption | default "" -}}
+{{- $date := $photo.Params.date -}}
+{{- $text := "" -}}
+{{- with $caption -}}
+  {{- $caption = . | markdownify -}}
+  {{- $text = $caption | plainify | htmlUnescape -}}
+{{- end -}}
+{{- if reflect.IsImageResourceWithMeta $photo -}}
+  {{- with $photo.Meta.Exif -}}
+    {{- if not $caption -}}
+      {{- /* Keep embedded descriptions as plain text. */ -}}
+      {{- $text = strings.TrimSpace .ImageDescription -}}
+      {{- $caption = $text -}}
+    {{- end -}}
+    {{- if not $date -}}
+      {{- /* EXIF uses YYYY:MM:DD HH:MM:SS in the camera's local time. */ -}}
+      {{- with .DateTimeOriginal -}}
+        {{- $day := replaceRE "^([0-9]{4}):([0-9]{2}):([0-9]{2}).*" "$1-$2-$3" . -}}
+        {{- with try (time.AsTime $day) }}{{ $date = .Value }}{{ end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- with $date }}{{ $date = time.Format "2 Jan 2006" . }}{{ end -}}
+{{- $alt := $text -}}
+{{- if ne $photo.Title $photo.Name }}{{ $alt = $photo.Title | default $text }}{{ end -}}
+{{- return (dict "caption" $caption "text" $text "alt" $alt "date" $date) -}}

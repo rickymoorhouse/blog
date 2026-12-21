@@ -1014,6 +1014,19 @@ main .post-list .journal-note-with-cover {
 main .post-list .journal-book-cover { display:block; width:100%; height:auto; margin:0; object-fit:contain; }
 main .post-list .journal-photo-note .photo-image-wrapper { max-width:100%; }
 main .post-list .journal-photo-note img { max-width:100%; height:auto; }
+main.landing .post-list .journal-photo-note > a {
+  display:block;
+  max-width:600px;
+}
+main.landing .journal-photo-note .featured-image { display:block; }
+main.landing .journal-photo-note .photo-overlay {
+  all:unset;
+  display:block;
+  margin-top:8px;
+}
+main.landing .journal-photo-note .photo-image-wrapper::after { content:none; }
+main.landing .journal-photo-note > a:is(:hover,:focus-visible) .photo-overlay { color:var(--link-color); }
+
 main.landing .post-list > li > .journal-flight-note,
 main.unified-feed .post-list > li > .journal-flight-note { grid-column:2; grid-row:1; min-width:0; overflow-wrap:anywhere; }
 @media (max-width:700px) {

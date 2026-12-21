@@ -24,9 +24,7 @@
       {{ with $page }}
       <article class="featured-card">
         <a href="{{ .RelPermalink }}">
-          {{ $image := false }}
-          {{ with .Params.featured }}{{ $image = $page.Resources.GetMatch . }}{{ end }}
-          {{ if not $image }}{{ with .Resources.ByType "image" }}{{ $image = index . 0 }}{{ end }}{{ end }}
+          {{ $image := partial "photographs/cover.html" . }}
           <div class="journal-feature-image">
           {{ with $image }}
             {{ if in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") .MediaType.SubType }}
