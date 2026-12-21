@@ -2,6 +2,21 @@
 
 Put the photographs beside the article’s `index.md` in its Hugo page bundle. Use the exact filenames, including case. Put each shortcode on its own line with blank lines around it. In VS Code, type `photofull`, `photopair`, `photorow` or `photoinline` in a Markdown file, choose the snippet and Tab through its fields.
 
+## Gallery front matter
+
+In VS Code, use **Insert Snippet** inside the YAML front matter of a Markdown file. Tab moves between fields. Start at the left margin unless adding another resource.
+
+| Snippet | What it inserts |
+| --- | --- |
+| `photoresources` | A new `resources` list and its first photograph |
+| `photoresource` | Another entry, indented to line up with the existing `- src` |
+| `photocollage` | Three cover filenames in order of left, top right and bottom right |
+| `photofeatured` | A single cover filename |
+
+Use a descriptive title for alt text. Enter the capture date as `YYYY-MM-DD`. Leave the date or caption blank to use EXIF where available. An explicit shortcode caption takes precedence over the resource caption. Captions support Markdown links.
+
+Choose either a collage or a single cover. Both reuse photographs from the bundle. See [2026, in photos](../content/photos/2026-in-photos/index.md) for a complete example.
+
 ## One photograph at article width
 
 ```markdown

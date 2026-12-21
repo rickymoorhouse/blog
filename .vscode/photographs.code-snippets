@@ -52,5 +52,57 @@
       "$0"
     ],
     "description": "Compact photograph within an article with two ochre tape corners in Silver Birch"
+  },
+  "photoresources": {
+    "scope": "markdown,yaml",
+    "prefix": "photoresources",
+    "body": [
+      "resources:",
+      "  - src: \"${1:photo.jpg}\"",
+      "    title: >-",
+      "      ${2:Describe the photograph}",
+      "    params:",
+      "      date: \"$3\"",
+      "      caption: >-",
+      "        $4",
+      "$0"
+    ],
+    "description": "Start Hugo resources with one photograph. Leave date and caption empty for EXIF."
+  },
+  "photoresource": {
+    "scope": "markdown,yaml",
+    "prefix": "photoresource",
+    "body": [
+      "- src: \"${1:photo.jpg}\"",
+      "  title: >-",
+      "    ${2:Describe the photograph}",
+      "  params:",
+      "    date: \"$3\"",
+      "    caption: >-",
+      "      $4",
+      "$0"
+    ],
+    "description": "Add a photograph at the same indent as the previous - src. Date is YYYY-MM-DD or blank."
+  },
+  "photocollage": {
+    "scope": "markdown,yaml",
+    "prefix": "photocollage",
+    "body": [
+      "collage:",
+      "  - \"${1:portrait.jpg}\"",
+      "  - \"${2:top-right.jpg}\"",
+      "  - \"${3:bottom-right.jpg}\"",
+      "$0"
+    ],
+    "description": "Three-photo cover in order of left, upper right and lower right"
+  },
+  "photofeatured": {
+    "scope": "markdown,yaml",
+    "prefix": "photofeatured",
+    "body": [
+      "featured: \"${1:cover.jpg}\"",
+      "$0"
+    ],
+    "description": "Choose a single cover photograph from the page bundle"
   }
 }

@@ -71,6 +71,8 @@ mise run publish
 
 The publish task builds and validates before uploading `public/` and purging the Bunny pull-zone cache.
 
+See [Scheduled publishing on the Mac mini](docs/scheduled-publishing.md) for the optional five-minute LaunchAgent, dry runs and recovery.
+
 ## Pre-commit hook
 
 The tracked hook in `.githooks/pre-commit` runs `scripts/validate.py` (blocking) and
