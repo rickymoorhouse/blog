@@ -44,7 +44,37 @@ class PublisherTests(unittest.TestCase):
         self.deploy.assert_not_called()
         self.assertFalse(list(self.state.iterdir()))
 
+    def test_change_without_due_posts_deploys_once(self):
+        self.output.return_value = HEADER
+        job.save({"checked": self.now.isoformat(), "deployed_commit": "old"})
+        job.check(True)
+        job.check(True)
+        self.deploy.assert_called_once()
+        self.assertEqual(self.deploy.call_args.args[:2], ("abc", {}))
+        self.live.assert_not_called()
+
+    def test_legacy_checkpoint_bootstraps_once(self):
+        self.output.return_value = HEADER
+        job.save({"checked": self.now.isoformat(), "commit": "abc"})
+        job.check(True)
+        job.check(True)
+        self.deploy.assert_called_once()
+
+    def test_failed_commit_retries_without_another_push(self):
+        self.output.return_value = HEADER
+        self.deploy.side_effect = [RuntimeError("failed"), None]
+        with self.assertRaises(RuntimeError):
+            job.check(True)
+        job.check(True)
+        self.assertEqual(self.deploy.call_count, 2)
+
+    def test_commit_and_due_together(self):
+        job.check(True)
+        self.deploy.assert_called_once()
+        self.assertIn(self.key, self.deploy.call_args.args[1])
+
     def test_already_live(self):
+        job.save({"checked": (self.now - timedelta(hours=1)).isoformat(), "deployed_commit": "abc"})
         self.live.return_value = {self.key: {"version": "old"}}
         job.check(True)
         self.deploy.assert_not_called()
@@ -58,7 +88,7 @@ class PublisherTests(unittest.TestCase):
         self.assertLess(datetime.fromisoformat(checkpoint["checked"]), self.now - timedelta(hours=23))
 
     def test_catch_up_then_skip(self):
-        job.save({"checked": (self.now - timedelta(days=5)).isoformat(), "commit": "abc"})
+        job.save({"checked": (self.now - timedelta(days=5)).isoformat(), "deployed_commit": "abc"})
         self.output.return_value = HEADER + row("gallery", (self.now - timedelta(days=3)).isoformat())
         job.check(True)
         job.check(True)
@@ -67,13 +97,22 @@ class PublisherTests(unittest.TestCase):
 
     def test_retry_partial_upload(self):
         self.live.return_value = {self.key: {"version": "uploaded"}}
-        job.save({"checked": (self.now - timedelta(hours=1)).isoformat(), "retry": [self.key]})
+        job.save({"checked": (self.now - timedelta(hours=1)).isoformat(), "deployed_commit": "abc", "retry": [self.key]})
         job.check(True)
         self.deploy.assert_called_once()
         self.assertNotIn("retry", json.loads((self.state / "checkpoint.json").read_text()))
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_old_manifest_cannot_confirm_template_only_deployment(self):
+        manifest = {"schema": 1, "deployment": "old",
+                    "pages": {"a" * 64: {"url": "/example/", "version": "b" * 64}}}
+        with patch.object(job.publication, "fetch", return_value=(200, json.dumps(manifest))):
+            self.assertIsNone(job.publication.deployed(deployment="new"))
+            self.assertEqual(job.publication.deployed(deployment="old"), manifest["pages"])
+            self.assertEqual(job.publication.deployed(), manifest["pages"])
+
+
     @patch.object(job.time, "sleep")
     @patch.object(job.publication, "verify", return_value="Missing")
     @patch.object(job.publication, "deployed", return_value={"key": {"version": "new"}})
