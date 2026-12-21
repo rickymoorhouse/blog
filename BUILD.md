@@ -66,12 +66,12 @@ Publishing requires Bunny credentials. On macOS, the deploy script reads the exi
 ```sh
 export BUNNYCDN_PASSWORD='...'
 export BUNNYCDN_APIKEY='...'
-mise run publish
+mise exec -- ./scripts/publish.sh
 ```
 
-The publish task builds and validates before uploading `public/` and purging the Bunny pull-zone cache.
+**Live publishing mirrors the complete build to the dedicated storage zone.** Files absent from `public/` are removed from Bunny, including manual uploads. Preview the deletion list with `mise exec -- ./scripts/publish.sh --dry-run` before publishing. The live uploader checks the build, uploads it, checks the remote inventory, removes obsolete files and purges the pull-zone cache.
 
-See [Scheduled publishing on the Mac mini](docs/scheduled-publishing.md) for the optional five-minute LaunchAgent, dry runs and recovery.
+See [Publishing on the Mac mini](docs/scheduled-publishing.md) for the five-minute LaunchAgent that deploys changes to main and scheduled posts, dry runs and recovery.
 
 ## Pre-commit hook
 

@@ -134,10 +134,12 @@ def fetch(path):
         connection.close()
 
 
-def deployed():
+def deployed(*, deployment=None):
     try:
         code, body = fetch("/publication.json")
         manifest = json.loads(body) if code == 200 else {}
+        if deployment is not None and manifest.get("deployment") != deployment:
+            return None
         pages = manifest.get("pages")
         if manifest.get("schema") != 1 or not isinstance(pages, dict) or not pages:
             return None

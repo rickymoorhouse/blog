@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check for newly due Hugo pages in a dedicated publisher checkout."""
+"""Publish changes to main and newly due Hugo pages in a dedicated publisher checkout."""
 import argparse
 import csv
 from datetime import datetime, timedelta, timezone
@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 
 import publication_state as publication
 
@@ -84,7 +85,13 @@ def deploy(commit, due, checkpoint):
         subprocess.run(["git", "checkout", "--quiet", "--detach", commit], cwd=site, check=True)
         subprocess.run(["./scripts/build.sh"], cwd=site, check=True)
         subprocess.run([sys.executable, "scripts/validate.py"], cwd=site, check=True)
-        pages = json.loads((site / "public/publication.json").read_text())["pages"]
+        # Even a CSS-only deployment must be distinguishable from the previous build.
+        manifest_path = site / "public/publication.json"
+        manifest = json.loads(manifest_path.read_text())
+        deployment = uuid.uuid4().hex
+        manifest["deployment"] = deployment
+        manifest_path.write_text(json.dumps(manifest, sort_keys=True))
+        pages = manifest["pages"]
         expected = {key: pages[key] for key in due}
         if sync() != commit:
             raise RuntimeError("main changed during build, retrying next run")
@@ -93,11 +100,11 @@ def deploy(commit, due, checkpoint):
         subprocess.run(["./scripts/deploy.sh"], cwd=site, check=True, timeout=3600)
     for delay in (0, 10, 30):
         time.sleep(delay)
-        live = publication.deployed()
+        live = publication.deployed(deployment=deployment)
         if live and all(live.get(k) == entry and publication.verify(entry) == "Live"
                         for k, entry in expected.items()):
             return
-    raise RuntimeError("Could not verify deployed pages")
+    raise RuntimeError("Could not verify deployment or scheduled pages")
 
 
 def check(publish):
@@ -110,9 +117,13 @@ def check(publish):
         save(previous)
     commit = sync() if publish else output("git", "rev-parse", "HEAD")
     since = datetime.fromisoformat(previous["checked"]) if previous else now - timedelta(days=1)
-    if previous.get("commit") != commit:
+    # Older checkpoints recorded the last observed HEAD even when nothing shipped.
+    changed = previous.get("deployed_commit") != commit
+    if changed:
+        print("Pending main deployment:", commit, flush=True)
         since = min(since, now - timedelta(days=1))
     paths = {publication.digest(path): path for path in candidates(output("hugo", "list", "all"), since, now)}
+    due = {}
     if paths:
         live = publication.deployed()
         if live is None:
@@ -120,16 +131,17 @@ def check(publish):
         due = {k: path for k, path in paths.items() if k in previous.get("retry", []) or k not in live}
         if due:
             print("Due:", ", ".join(due.values()), flush=True)
-            if not publish:
-                return
-            deploy(commit, due, {**previous, "checked": since.isoformat()})
-            save({"checked": now.isoformat(), "commit": commit})
-            notify("Published and verified scheduled posts")
-            return
-    if publish:
-        save({"checked": now.isoformat(), "commit": commit})
-    else:
-        print("Nothing due")
+    if not publish:
+        if not changed and not due:
+            print("Nothing due")
+        return
+
+    if changed or due:
+        deploy(commit, due, {**previous, "checked": since.isoformat()})
+    save({"checked": now.isoformat(), "deployed_commit": commit})
+    if changed or due:
+        notify(f"Published and verified main {commit[:10]} ({len(due)} scheduled)" if changed
+               else "Published and verified scheduled posts")
 
 
 def agent():
@@ -147,7 +159,7 @@ def agent():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--publish", action="store_true", help="Sync origin/main and deploy due pages")
+    mode.add_argument("--publish", action="store_true", help="Sync origin/main and publish new commits or due pages")
     mode.add_argument("--plist", action="store_true", help="Print a launchd agent for this checkout")
     mode.add_argument("--dry-run", action="store_true", help="Compare the local checkout with production without syncing or deploying (default)")
     args = parser.parse_args()
