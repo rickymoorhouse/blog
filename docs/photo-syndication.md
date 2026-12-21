@@ -9,7 +9,7 @@ Publish a photo page once. Share a gallery on **Grain** and, independently, a se
 
 Kinderdijk has six photographs on the blog and five on Grain. The existing Grain selection is complete. Keep the sixth local unless explicitly selected. A Bluesky selection can be different and should have its own preview and confirmation.
 
-The prototype uses real local photographs and illustrative selections. It keeps changes in the tab and makes no requests to publishing services. The [read-only dashboard and image tracking](atmosphere-publishing.md#photo-inventory) are implemented. Selection, approval and publishing remain proposals.
+The prototype uses real local photographs and illustrative selections. It keeps changes in the tab and makes no requests to publishing services. The [read-only dashboard and image tracking](atmosphere-publishing.md#photo-inventory) are implemented. Single-photo publishing is available with explicit confirmation. The interactive editor and multi-photo publishing remain proposals.
 
 ## What the archive tells us
 
@@ -146,10 +146,17 @@ venv/bin/python scripts/syndication.py publish --post content/photos/2026-08-08-
 venv/bin/python scripts/syndication.py publish --post content/photos/2026-08-08-kinderdijk/index.md --to bluesky --image IMG_2281.jpg --preview
 ```
 
-Repeat `--image` to specify order. Omit it to use a saved selection. For new JPEGs, the preview generates orientation-corrected derivatives with metadata removed. Open the printed local HTML path to inspect the images. Grain requires `--preview` and has no write mode. Never publish to a second service implicitly.
+Repeat `--image` to specify order. Omit it to use a saved selection. For new JPEGs, the preview generates orientation-corrected derivatives with metadata removed. Open the printed local HTML path to inspect the images. For one new photo follow the [confirmed upload workflow](atmosphere-publishing.md#publish-one-photo-to-grain). Never publish to a second service implicitly.
 
 **First release** — image-aware website tracking, read-only Grain reconciliation and both manually confirmed associations are in place. Verify that an incomplete remote scan yields Unknown, changing one JPEG blocks publication, and adding a receipt leaves the website version unchanged.
 
 **Second release** — add the selection editor, sanitised exports, alt-text checks and one confirmed single-photo delivery. Verify the visible gallery, captions, order, public backlink, absence of GPS and the dashboard read-back.
 
 **Third release** — add Bluesky selections and multi-photo Grain delivery. Test a gallery with more than four images, a photo shared by two galleries, a reordered set, a lost response after a successful write and a retry with zero duplicate records.
+
+
+## Adding a photo destination
+
+Reuse `photo_delivery.py` for ordered filename selection, source verification and metadata-free JPEG exports. Supply the destination’s size and dimension limits. The immutable Photo object holds the exact reviewed bytes, source digest, filename and alt text.
+
+Keep service-specific copy, record formats, credentials, duplicate detection, retry logic and read-back in a separate adapter. Grain uses a gallery and membership even for one image. A Bluesky adapter could use a single image embed and its own selection. Each adapter should return a verified receipt for its own destination only. Require a separate confirmation for every upload.

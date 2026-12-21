@@ -1,0 +1,22 @@
+{{- $url := "" -}}
+{{- with .File -}}
+  {{- with index hugo.Data.syndication .Path -}}
+    {{- with .destinations.bluesky -}}
+      {{- $url = .url | default "" -}}
+      {{- if not $url -}}
+        {{- with findRESubmatch "^at://([^/]+)/app[.]bsky[.]feed[.]post/([^/]+)$" .uri -}}
+          {{- $url = printf "https://bsky.app/profile/%s/post/%s" (index . 0 1) (index . 0 2) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $url -}}
+  {{- with .Params.bsky -}}
+    {{- $url = printf "https://bsky.app/profile/did:plc:r53zv4vpzeihop3aliwyejlu/post/%v" . -}}
+  {{- end -}}
+{{- end -}}
+{{- with $url }}
+  <bsky-conversation uri="{{ . }}"></bsky-conversation>
+  <script type="module" src="{{ "js/bskycomments.js" | relURL }}"></script>
+{{ end -}}

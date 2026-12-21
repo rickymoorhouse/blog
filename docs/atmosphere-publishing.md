@@ -26,13 +26,46 @@ The dashboard compares tracked working files. Atmosphere checks the selected Git
 
 The build script generates `/publication.json` and adds version markers to rendered pages. A plain Hugo preview or a local build cannot establish production status. The first deployment of this build is required before syndication can resume. Version checks cover authored text and front matter, excluding delivery metadata. Photo bundles also compare ordered original image names and bytes. Other sections exclude linked asset bytes. The dashboard keeps previously observed identifiers in `.preview/publication-history.json`. Removing this file resets the distinction between Missing and Unpublished.
 
+### Bluesky reconciliation
+
+Hugo loads the conversation from the source path’s `destinations.bluesky` entry in `data/syndication.json`. It uses the saved post URL or derives it from the AT URI. Existing `bsky` front matter remains a fallback. A dashboard suggestion alone never enables comments. Deploy the map with the site to display a newly linked thread.
+
+Run `venv/bin/python scripts/syndication.py status` and filter by **Bluesky**. The dashboard scans every page of the account’s public `app.bsky.feed.post` collection. It compares mapped and legacy record IDs, canonical blog links in text, facets and link cards, and Standard.site document references. The links in the Bluesky column show the date and evidence for each candidate.
+
+| State | Meaning |
+| --- | --- |
+| Matched | A single mapped record exists without conflicting evidence. |
+| Unrecorded | One candidate was found without a map entry. Inspect the link before associating it. |
+| Review | Multiple candidates, a reply, conflicting references or an invalid association need inspection. |
+| Local only | The scan found no association. Posts without a deployed URL have limited matching evidence. |
+| Missing remotely | The mapped record is absent from a complete scan. |
+| Unknown | The scan failed or the website inventory could not establish a match. |
+| Not applicable | External photo links are excluded. |
+
+Neither `status` nor `reconcile` saves Bluesky suggestions or changes public posts. The latter can still save Standard.site and Sifa associations. Use `status` for a read-only scan. Do not use `publish` to adopt a candidate because it can change the public post.
+
 ### Photo inventory
 
 Run `venv/bin/python scripts/syndication.py status` and choose **Photos** in the dashboard. Expand the image count for local previews. **External** opens the original Instagram link. Until the first deployment with photo tracking, website status for bundles is **Unknown**. The build checks the rendered gallery against the original files in filename order and records the rendered URLs and SHA-256 hashes. A mismatched gallery fails the build. Generated previews are excluded.
 
 The **Grain** filter compares public galleries, memberships and photos. **Review** includes possible backlinks, identical image bytes and similar titles within three days. Choose **Compare photos** to inspect the local and Grain galleries side by side. Select thumbnails independently to check different orders. The public images load when the comparison opens. Selecting a thumbnail leaves the map unchanged. **Local only** means no candidate was found. **Grain only** shows remote galleries separately. An incomplete scan gives **Unknown**. Saved associations can show **Matched** or **Changed** based on the selection, order, original hashes, exported blobs and backlink.
 
-Both `status` and `reconcile` leave Grain records and photo associations untouched. Use `status` for a fully read-only comparison of destinations. Photo publishing is disabled. See the [photo workflow design](photo-syndication.md).
+Both `status` and `reconcile` leave Grain records and photo associations untouched. Use `status` for a fully read-only comparison of destinations. Use the single-photo command below to create a Grain gallery. See the [photo workflow design](photo-syndication.md).
+
+### Publish one photo to Grain
+
+```sh
+venv/bin/python scripts/syndication.py publish --to grain --preview \
+  --post content/photos/2026-10-10-beacon-hill/index.md \
+  --image IMG_2684.jpeg \
+  --alt "Sunlight breaks through dark clouds over green fields and hedgerows below Beacon Hill."
+```
+
+Open the printed HTML file to check the photo, title, alt text, social copy and canonical link. Omit `--alt` to use the selected image’s authored alt text. Confirm you have permission to share the photo. The JPEG export keeps only the primary frame and strips embedded metadata. Review place names in the visible text.
+
+Remove `--preview` to request publication. The prompt defaults to no. After confirmation the script checks the signed-in account, repeats the plan, verifies the deployed original and creates a photo, gallery and membership together. Only one new image is supported. Existing matches skip and conflicts require review.
+
+If verification fails, retain `.preview/grain/*.pending.json` and retry the identical command. It checks the reserved records before uploading again. A confirmed delivery updates `data/syndication.json`. Commit and deploy the map for the footer link.
 
 ## Publish a single post
 

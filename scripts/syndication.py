@@ -10,6 +10,7 @@ from pathlib import Path
 
 import publication_state as publication
 import standard_inventory
+import bluesky_inventory
 import grain
 import talks
 import click
@@ -135,11 +136,25 @@ def comparison(gallery, key=None, photo=None):
             f'<div class="panels">{panels}</div></dialog>')
 
 
+def dashboard_date(header):
+    try:
+        fields = {k.lower(): v for k, v in yaml.safe_load(header.removesuffix("\n---")).items()}
+        value = fields.get("publishdate") or fields.get("date")
+        stamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (yaml.YAMLError, AttributeError, ValueError, TypeError):
+        return datetime.min.replace(tzinfo=timezone.utc), "Undated"
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=timezone.utc)
+    return stamp, stamp.date().isoformat()
+
+
 def status(reconcile=False):
     records = load()
     pages = publication.deployed()
     seen = publication.history(pages)
-    sources = sorted(inventory(), reverse=True)
+    sources = list(inventory())
+    dates = {key: dashboard_date(header) for key, _, header in sources}
+    sources.sort(key=lambda source: (dates[source[0]][0], source[0]), reverse=True)
     photos, grain_report, grain_extras = photo_report(sources, records, pages)
     grain_counts = Counter(state for state, _ in grain_report.values())
     grain_counts["Grain only"] = len(grain_extras)
@@ -170,10 +185,16 @@ def status(reconcile=False):
                 print(f"Recovered {key} · {uri}")
         save(records)
         checks, unmatched = standard_inventory.compare(sources, records, pages, remote)
+    sky_remote = bluesky_inventory.scan()
+    sky_report = bluesky_inventory.compare(sources, records, pages, checks, sky_remote)
+    sky_counts = Counter(state for state, _ in sky_report.values())
+    print(f"Bluesky · {dict(sky_counts)}")
     summary = Counter(state for state, _ in checks.values())
     print(f"Standard.site · {dict(summary)}")
     detail = ("Standard.site unavailable. Remote states are unknown." if remote is None else
               f"Checked {len(remote)} public Standard.site documents. Verified means the record ID exists.")
+    detail += (" Bluesky scan incomplete. No associations changed." if sky_remote is None else
+               f" Checked {len(sky_remote)} public Bluesky posts. Unrecorded links are suggestions only.")
     if photos:
         detail += " Grain is read-only. Review suggestions are unconfirmed."
         if grain_counts["Unknown"]:
@@ -212,12 +233,17 @@ def status(reconcile=False):
             cells.append(f'<a href="{escape(reader_url(doc_uri))}">{check} ↗</a>')
         else:
             cells.append(f'<span class="{check.split()[0]}">{check}</span>')
-        sky = targets.get("bluesky", {})
-        url = sky.get("url", "")
-        filters["bluesky"] = "recorded" if url or sky.get("uri") else "missing"
-        cells.append(f'<a href="{escape(url)}">Open ↗</a>' if url.startswith("https://") else "—")
-        if state == "External":
-            filters["bluesky"] = "Not applicable"
+        sky_state, candidates = sky_report[key]
+        filters["bluesky"] = sky_state
+        sky_cell = f'<span class="{sky_state.split()[0]}">{sky_state}</span>'
+        for candidate, reason in sorted(candidates.items(), reverse=True):
+            did, _, rkey = candidate.split("/")[2:]
+            url = f"https://bsky.app/profile/{did}/post/{rkey}"
+            sky_cell += f'<small><a href="{escape(url)}">{escape(reason)} ↗</a></small>'
+        saved_url = targets.get("bluesky", {}).get("url", "")
+        if not candidates and saved_url.startswith("https://bsky.app/"):
+            sky_cell += f'<small><a href="{escape(saved_url)}">Saved link ↗</a></small>'
+        cells.append(sky_cell)
         row = report.get(key)
         match = row["state"] if row else ("Unknown" if key in talk_keys else "Not applicable")
         filters["sifa"] = match
@@ -252,15 +278,15 @@ def status(reconcile=False):
                     grain_cell += f'<small><a href="{escape(receipt["url"])}">View on Grain ↗</a></small>'
                 grain_cell += comparison(gallery, key, photo)
         attrs = " ".join(f'data-{k}="{escape(v)}"' for k, v in filters.items())
-        rows.append(f'<tr data-state="{state}" {attrs}><td>{escape(label)}<small>{escape(key)}</small>{strip}</td>'
+        rows.append(f'<tr data-state="{state}" {attrs}><td>{escape(label)}<small>{dates[key][1]} · {escape(key)}</small>{strip}</td>'
                     f"<td>{badge}</td><td>{cells[0]}</td><td>{cells[1]}</td><td>{sifa_cell}</td><td>{grain_cell}</td></tr>")
     local_count = len(rows)
-    for event in extras:
+    for event in sorted(extras, key=lambda event: event["date"] or "", reverse=True):
         label = escape(event["title"] or event["event"] or "Untitled")
         info = escape(f'{event["date"] or "Undated"} · {event["event"] or ""}')
         rows.append(f'<tr hidden data-type="talks" data-sifa="Sifa only"><td>{label}<small>{info}</small></td>'
                     f'<td>—</td><td>—</td><td>—</td><td><a href="{talks.PROFILE}">Sifa only ↗</a></td><td>—</td></tr>')
-    for gallery in grain_extras:
+    for gallery in sorted(grain_extras, key=lambda gallery: gallery["date"], reverse=True):
         rows.append(f'<tr hidden data-type="photos" data-grain="Grain only"><td>{gallery_label(gallery)}'
                     f'<small>{escape(gallery["uri"])}</small></td><td>—</td><td>—</td><td>—</td><td>—</td>'
                     f'<td>Grain only{comparison(gallery)}</td></tr>')
@@ -272,10 +298,12 @@ def status(reconcile=False):
                       for name in ("Verified", "Unrecorded", "Missing remotely", "Unpublished", "Check map", "Unknown", "Not applicable"))
     sifa_options = "".join(f'<option value="{name}">{name} ({sifa_counts[name]})</option>'
                            for name in ("Matched", "Review", "Local only", "Sifa only", "Unknown"))
+    sky_options = "".join(f'<option value="{name}">{name} ({sky_counts[name]})</option>'
+                          for name in bluesky_inventory.STATES)
     destinations = f"""<label>Standard.site<select data-field="standard-site">
 <option value="">Any</option>{options}</select></label>
 <label>Bluesky<select data-field="bluesky"><option value="">Any</option>
-<option value="missing">No record</option><option value="recorded">Recorded</option></select></label>
+{sky_options}</select></label>
 <label>Sifa<select data-field="sifa"><option value="">Any</option>{sifa_options}</select></label>
 <label>Grain<select data-field="grain"><option value="">Any</option>{grain_options}</select></label>"""
     message = ("Checked production inventory" if pages else
@@ -295,7 +323,7 @@ border:1px solid #9baea7;border-radius:6px;color:inherit;background:white}
 button,td span{display:inline-block;padding:6px 10px;border:0;border-radius:6px;background:#eae9e2}
 button{cursor:pointer;margin:0 5px 12px 0;font:inherit}
 button[aria-pressed=true]{background:#244c48;color:white}
-.Live,.Matched{background:#d6efdd;color:#195635}.Changed,.Unpublished,.Review,.Local{background:#ffedbf;color:#764400}
+.Live,.Matched{background:#d6efdd;color:#195635}.Unrecorded,.Changed,.Unpublished,.Review,.Local{background:#ffedbf;color:#764400}
 .Missing{color:#902d20;background:#ffdfd8}.Scheduled{background:#deecfc;color:#254575}
 td:first-child{overflow-wrap:anywhere}summary{cursor:pointer;margin-top:6px}
 .strip{display:flex;flex-wrap:wrap;gap:8px;max-width:380px}
@@ -310,7 +338,7 @@ dialog::backdrop{background:#102322bf}dialog form{float:right}
 .choices img{display:block;width:100%;height:76px;object-fit:contain;margin-bottom:4px}
 </style>
 <h1>Syndication inventory</h1>""" + f"""<p>{message} · {stamp}</p>
-<p>Website compares local posts with the deployed build. Bluesky links are local records.</p>
+<p>Website compares local posts with the deployed build. Bluesky comparisons are read-only.</p>
 <p>{detail}</p>
 <div><button value="" aria-pressed="true">All {local_count}</button>{buttons}</div>""" + """
 <div class="filters">
@@ -321,7 +349,7 @@ dialog::backdrop{background:#102322bf}dialog form{float:right}
 <label>Search<input type="search" placeholder="Title, path or state"></label>
 <button id="reset">Clear filters</button></div>
 <output id="count"></output>
-<table><thead><tr><th>Post</th><th>Website</th><th>Standard.site</th><th>Bluesky</th><th>Sifa</th><th>Grain</th></tr></thead>
+<table><thead><tr><th>Post · newest first</th><th>Website</th><th>Standard.site</th><th>Bluesky</th><th>Sifa</th><th>Grain</th></tr></thead>
 <tbody>""" + "".join(rows) + """</tbody></table>
 <script>
 for(const trigger of document.querySelectorAll('.compare')){
@@ -403,8 +431,9 @@ def main():
     publish = commands.add_parser("publish", help="Publish one live post to one destination")
     publish.add_argument("--post", required=True, help="Tracked Markdown path under content/blog, microblog, shows, talks or photos")
     publish.add_argument("--to", required=True, choices=["standard-site", "bluesky", "sifa", "grain"],
-                         help="Grain accepts photo previews only. Sifa accepts talks only. Standard.site accepts blog posts and shows.")
-    publish.add_argument("--image", action="append", help="Grain preview filename, repeat in display order")
+                         help="Grain creates single-photo galleries. Sifa accepts talks only. Standard.site accepts blog posts and shows.")
+    publish.add_argument("--alt", help="Alt text for the selected Grain photo")
+    publish.add_argument("--image", action="append", help="Grain filename, repeat for multi-image previews")
     publish.add_argument("--preview", "--dry-run", action="store_true", help="Show the proposed action without writing")
     restore = commands.add_parser("restore", help="Restore missing Standard.site blog records")
     restore.add_argument("--year", required=True, type=int, help="Blog publication year")
@@ -417,19 +446,18 @@ def main():
         from post_publish import run
         try:
             key = Path(args.post).as_posix().removeprefix("content/")
+            records = load()
             if args.to == "grain":
-                if not args.preview:
-                    publish.error("Grain is read-only. Use --preview.")
                 if not key.startswith("photos/") or Path(key).name != "index.md" or key not in {s[0] for s in inventory()}:
                     publish.error("Select a tracked content/photos bundle index.md")
-                from photo_preview import preview
-                return preview(key, args.image, records=load())
-            if args.image:
-                publish.error("--image requires --to grain --preview")
-            if not key.startswith(POST_PREFIXES) or key not in {s[0] for s in inventory()}:
-                publish.error("Select a tracked Markdown post under content/blog, microblog, shows or talks.")
-            records = load()
-            receipt = run(key, args.to, args.preview, records)
+                import grain_publish
+                receipt = grain_publish.run(key, args.image, args.alt, args.preview, records, load)
+            else:
+                if args.image or args.alt is not None:
+                    publish.error("--image and --alt require --to grain")
+                if not key.startswith(POST_PREFIXES) or key not in {s[0] for s in inventory()}:
+                    publish.error("Select a tracked Markdown post under content/blog, microblog, shows or talks.")
+                receipt = run(key, args.to, args.preview, records)
             if receipt:
                 if load() != records:
                     raise click.ClickException("Map changed during publication. Rerun to recover the delivery.")
@@ -440,6 +468,8 @@ def main():
                 if targets.get(args.to) != receipt:
                     targets[args.to] = receipt
                     save(records)
+                if args.to == "grain":
+                    grain_publish.pending_path(key).unlink(missing_ok=True)
                 print(receipt["url"])
         except (click.ClickException, ValueError, OSError, yaml.YAMLError, subprocess.CalledProcessError) as error:
             parser.exit(1, f"Publish stopped: {error}\n")

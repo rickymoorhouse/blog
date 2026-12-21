@@ -3,8 +3,19 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from syndication import load, reader_url
+from syndication import dashboard_date, load, reader_url
 from standard_inventory import compare, digest
+
+
+class DashboardTests(unittest.TestCase):
+    def test_publication_dates(self):
+        headers = ["title: Undated", "date: 2026-05-01\n---",
+                   "Date: 2026-05-01T03:00:00+02:00",
+                   "date: 2020-01-01\npublishDate: 2026-05-01T01:30:00Z"]
+        dates = [dashboard_date(header) for header in headers]
+        self.assertEqual(sorted(dates, reverse=True), dates[::-1])
+        self.assertEqual(dates[1][1], "2026-05-01")
+        self.assertEqual(dashboard_date("date: invalid")[1], "Undated")
 
 
 class ReconciliationTests(unittest.TestCase):

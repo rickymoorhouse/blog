@@ -3042,6 +3042,9 @@
   "blog/2026/06-21-mcp/index.md": {
     "destinations": {
       "bluesky": {
+        "excludedReplies": [
+          "at://did:plc:r53zv4vpzeihop3aliwyejlu/app.bsky.feed.post/3mortxomeq22q"
+        ],
         "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/app.bsky.feed.post/3mosbctbyec2p",
         "url": "https://bsky.app/profile/did:plc:r53zv4vpzeihop3aliwyejlu/post/3mosbctbyec2p"
       },
@@ -3053,6 +3056,10 @@
   },
   "blog/2026/06-28-metadata/index.md": {
     "destinations": {
+      "bluesky": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/app.bsky.feed.post/3mpdpbf32fc2a",
+        "url": "https://bsky.app/profile/did:plc:r53zv4vpzeihop3aliwyejlu/post/3mpdpbf32fc2a"
+      },
       "standard-site": {
         "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3mpdm5lzbzl2f",
         "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3mpdm5lzbzl2f"
@@ -3081,6 +3088,10 @@
   },
   "blog/2026/08-netherlands/index.md": {
     "destinations": {
+      "bluesky": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/app.bsky.feed.post/3mt7x4ctuyc2j",
+        "url": "https://bsky.app/profile/did:plc:r53zv4vpzeihop3aliwyejlu/post/3mt7x4ctuyc2j"
+      },
       "standard-site": {
         "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54g6zkkte2l",
         "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54g6zkkte2l"
@@ -3089,6 +3100,10 @@
   },
   "blog/2026/10-06-api-failures/index.md": {
     "destinations": {
+      "bluesky": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/app.bsky.feed.post/3mxacu7xfi22p",
+        "url": "https://bsky.app/profile/did:plc:r53zv4vpzeihop3aliwyejlu/post/3mxacu7xfi22p"
+      },
       "standard-site": {
         "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n54g73z5i42l",
         "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n54g73z5i42l"
@@ -3145,6 +3160,10 @@
   },
   "blog/2026/12-06-governance/index.md": {
     "destinations": {
+      "bluesky": {
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/app.bsky.feed.post/3n43h7kprvk2o",
+        "url": "https://bsky.app/profile/did:plc:r53zv4vpzeihop3aliwyejlu/post/3n43h7kprvk2o"
+      },
       "standard-site": {
         "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/site.standard.document/3n43gtodbo22i",
         "url": "https://standard-reader.app/a/did:plc:r53zv4vpzeihop3aliwyejlu/3n43gtodbo22i"
@@ -3282,6 +3301,24 @@
         ],
         "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery/3mwzvrc6dyz6s",
         "url": "https://grain.social/profile/rickymoorhouse.uk/gallery/3mwzvrc6dyz6s"
+      }
+    }
+  },
+  "photos/2026-10-10-beacon-hill/index.md": {
+    "destinations": {
+      "grain": {
+        "items": [
+          {
+            "blobCid": "bafkreidv7z4spmo4kmndoh6cdletxw2efw5hi6rqvsxpi4lz2d25vzyscu",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n54z6cqthqh6",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n54z6cqthqh6",
+            "position": 0,
+            "source": "IMG_2684.jpeg",
+            "sourceHash": "03ac59f4dd953082bf60ee0d58922f448a3d8cb8bdc4daed8eb2a14a171ddd8d"
+          }
+        ],
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery/3n54z6cqthqh6",
+        "url": "https://grain.social/profile/rickymoorhouse.uk/gallery/3n54z6cqthqh6"
       }
     }
   },

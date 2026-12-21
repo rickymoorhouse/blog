@@ -1,37 +1,10 @@
 """Local Grain plan only. No credentials or remote writes."""
 from base64 import b64encode
 from html import escape
-from io import BytesIO
-from pathlib import Path
 
 import grain
 import publication_state as pub
-
-
-def export(path):
-    from PIL import Image, ImageOps
-    with Image.open(path) as original:
-        if original.format != "JPEG":
-            raise ValueError("Only JPEG originals are supported in this preview")
-        image = ImageOps.exif_transpose(original).convert("RGB")
-    image.thumbnail((2000, 2000))
-    image.info.clear()
-    for quality in (92, 86, 80, 74, 68, 62):
-        output = BytesIO()
-        image.save(output, "JPEG", quality=quality, optimize=True)
-        if output.tell() <= 1_000_000:
-            return output.getvalue()
-    raise ValueError(f"Cannot fit {path.name} within the image limit")
-
-
-def selection(local, requested):
-    saved = [item["source"] for item in local["receipt"].get("items", [])]
-    names = requested or saved
-    if not names:
-        raise ValueError("Select at least one image with --image FILENAME")
-    if len(set(names)) != len(names) or any(name not in local["files"] for name in names):
-        raise ValueError("Choose distinct filenames from this photo bundle")
-    return names
+from photo_delivery import Photo, export, selection
 
 
 def plan(local, remote, names):
@@ -51,7 +24,7 @@ def plan(local, remote, names):
     return "Skip · " + reason
 
 
-def preview(key, requested, records):
+def preview(key, requested, records, alt_text=None):
     path = pub.ROOT / "content" / key
     text = path.read_text()
     fields = {k.lower(): v for k, v in pub.source(text)[0].items()}
@@ -59,6 +32,8 @@ def preview(key, requested, records):
     pages = pub.deployed()
     local = grain.local_photo(key, fields, files, records.get(key, {}).get("destinations", {}), pages)
     names = selection(local, requested)
+    if alt_text is not None and len(names) != 1:
+        raise ValueError("--alt requires one image")
     state = pub.state(key, text, pages, files=files)
     if state == "Live":
         state = pub.verify(pages[pub.digest(key)])
@@ -76,7 +51,7 @@ def preview(key, requested, records):
     annotations = {i["src"]: str(i.get("alt") or "").strip() for i in fields.get("images") or []
                    if isinstance(i, dict) and i.get("src")}
     existing = {i["source"]: i for i in local["receipt"].get("items", [])}
-    figures = []
+    figures, prepared = [], []
     for name in names:
         item = existing.get(name, {})
         if gallery and item.get("sourceHash") == files[name] and item.get("itemUri") in gallery["previews"]:
@@ -86,7 +61,8 @@ def preview(key, requested, records):
         else:
             data = export(path.parent / name)
             url = "data:image/jpeg;base64," + b64encode(data).decode()
-            alt = annotations.get(name, "")
+            alt = alt_text.strip() if alt_text is not None else annotations.get(name, "")
+            prepared.append(Photo(name, files[name], data, alt))
             detail = f"Proposed JPEG · {len(data):,} bytes · metadata stripped"
             if not alt:
                 notes.append(f"Add alt text for {name}")
@@ -105,3 +81,7 @@ def preview(key, requested, records):
                       + escape("\n".join(lines)) + '</pre><h2>Description</h2><pre>' + escape(copy)
                       + '</pre><main>' + "".join(figures) + '</main>')
     print(*lines, output, sep="\n")
+    if len(prepared) == 1:
+        photo = prepared[0]
+        print(f"Title · {title}\nDescription · {copy}\nAlt · {photo.alt}\nJPEG · {len(photo.data):,} bytes · metadata stripped")
+    return action, notes, prepared, title, copy, canonical
