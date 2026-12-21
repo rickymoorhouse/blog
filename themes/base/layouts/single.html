@@ -39,7 +39,7 @@
     <div class="featuredPhotos">
         {{ with .Resources.ByType "image" }}
             {{ range . }}
-                {{ if ne .Name "featured-card.png" }}{{ partial "photo.html" . }}{{ end }}
+                {{ if and (ne .Name "featured-card.png") (reflect.IsImageResourceProcessable .) }}{{ partial "photo.html" . }}{{ end }}
             {{ end }}
         {{ end }}
     </div>
