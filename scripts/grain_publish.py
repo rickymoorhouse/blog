@@ -2,15 +2,13 @@
 from datetime import datetime, timezone
 from io import BytesIO
 import json
-import secrets
-import time
 
 import click
 from atproto import models
 from PIL import Image
 
 import grain
-from photo_delivery import verify_source
+from photo_delivery import tid, verify_sources
 from photo_preview import preview
 from post_publish import cover_blob
 import publication_state as pub
@@ -26,64 +24,71 @@ def pending_path(key):
     return pub.ROOT / ".preview" / "grain" / (pub.digest(key) + ".pending.json")
 
 
-def tid():
-    alphabet = "234567abcdefghijklmnopqrstuvwxyz"
-    value = (time.time_ns() // 1000 << 10) | secrets.randbits(10)
-    return "".join(alphabet[(value >> shift) & 31] for shift in range(60, -1, -5))
-
-
-def prepare(photo, title, description, canonical, rkey, stamp):
-    # A record key is scoped to its collection. Reserve one for the whole set.
-    def uri(collection):
-        return f"at://{DID}/{collection}/{rkey}"
-
-    with Image.open(BytesIO(photo.data)) as image:
-        width, height = image.size
+def prepare(photos, title, description, canonical, keys, stamp):
+    rkey = keys[0]
+    gallery = f"at://{DID}/{GALLERY}/{rkey}"
     end = len(description.encode())
     facet = {"index": {"byteStart": end - len(canonical.encode()), "byteEnd": end},
              "features": [{"$type": "app.bsky.richtext.facet#link", "uri": canonical}]}
-    blob = cover_blob(photo.data)
-    records = {
-        GALLERY: dict(title=title, description=description, facets=[facet]),
-        PHOTO: dict(photo=blob, alt=photo.alt, aspectRatio=dict(width=width, height=height)),
-        ITEM: dict(gallery=uri(GALLERY), item=uri(PHOTO), position=0),
-    }
-    for collection, value in records.items():
-        value.update({"$type": collection, "createdAt": stamp})
-    receipt = dict(uri=uri(GALLERY), url=f"https://grain.social/profile/rickymoorhouse.uk/gallery/{rkey}",
-                   items=[dict(source=photo.name, sourceHash=photo.source_hash, position=0,
-                               photoUri=uri(PHOTO), itemUri=uri(ITEM), blobCid=blob["ref"]["$link"])])
-    return dict(records=records, receipt=receipt, rkey=rkey, stamp=stamp)
+    records = {gallery: dict(title=title, description=description, facets=[facet])}
+    items = []
+    for position, (photo, key) in enumerate(zip(photos, keys, strict=True)):
+        with Image.open(BytesIO(photo.data)) as image:
+            width, height = image.size
+        blob = cover_blob(photo.data)
+        photo_uri = f"at://{DID}/{PHOTO}/{key}"
+        item_uri = f"at://{DID}/{ITEM}/{key}"
+        records[photo_uri] = dict(photo=blob, alt=photo.alt, aspectRatio=dict(width=width, height=height))
+        records[item_uri] = dict(gallery=gallery, item=photo_uri, position=position)
+        items.append(dict(source=photo.name, sourceHash=photo.source_hash, position=position,
+                          photoUri=photo_uri, itemUri=item_uri, blobCid=blob["ref"]["$link"]))
+    for uri, value in records.items():
+        value.update({"$type": uri.split("/")[-2], "createdAt": stamp})
+    receipt = dict(uri=gallery, url=f"https://grain.social/profile/rickymoorhouse.uk/gallery/{rkey}",
+                   items=items)
+    return dict(records=records, receipt=receipt, keys=keys, stamp=stamp)
+
+
+def read_pending(path):
+    attempt = json.loads(path.read_text())
+    if "rkey" in attempt:  # Original single-photo pending format
+        key = attempt.pop("rkey")
+        attempt["keys"] = [key]
+        attempt["records"] = {f"at://{DID}/{nsid}/{key}": value
+                              for nsid, value in attempt["records"].items()}
+    return attempt
 
 
 def verified(attempt):
     found = 0
-    for collection, expected in attempt["records"].items():
-        uri = f'at://{DID}/{collection}/{attempt["rkey"]}'
-        actual = grain.collection(collection.removeprefix("social.grain.")).get(uri)
+    remote = {nsid: grain.collection(nsid.removeprefix("social.grain."))
+              for nsid in (GALLERY, PHOTO, ITEM)}
+    for uri, expected in attempt["records"].items():
+        actual = remote[expected["$type"]].get(uri)
         if actual is not None:
             if actual != expected:
                 raise ValueError("Reserved Grain record differs. Inspect before retrying.")
             found += 1
-    if found and found != 3:
+    if found and found != len(attempt["records"]):
         raise ValueError("Incomplete Grain delivery. Check the public records before retrying.")
-    return found == 3
+    return bool(found)
 
 
-def deliver(repo, attempt, data):
+def deliver(repo, attempt, photos):
     writes = models.ComAtprotoRepoApplyWrites
-    batch = [writes.Create(collection=nsid, rkey=attempt["rkey"], value=record)
-             for nsid, record in attempt["records"].items()]
+    batch = [writes.Create(collection=record["$type"], rkey=uri.split("/")[-1], value=record)
+             for uri, record in attempt["records"].items()]
     request = writes.Data(repo=DID, writes=batch)
-    blob = repo.upload_blob(data).blob.to_json_representation()
-    if blob.model_dump(by_alias=True) != attempt["records"][PHOTO]["photo"]:
-        raise ValueError("Unexpected uploaded blob")
+    for photo, item in zip(photos, attempt["receipt"]["items"], strict=True):
+        blob = repo.upload_blob(photo.data).blob.to_json_representation()
+        if blob.model_dump(by_alias=True) != attempt["records"][item["photoUri"]]["photo"]:
+            raise ValueError("Unexpected uploaded blob")
     repo.apply_writes(request)
 
 
 def run(key, images, alt, dry_run, records, load):
     pending = pending_path(key)
-    previous = json.loads(pending.read_text()) if pending.exists() else None
+    previous = read_pending(pending) if pending.exists() else None
     if previous and not dry_run and verified(previous):
         current = records.get(key, {}).get("destinations", {}).get("grain")
         if current and current != previous["receipt"]:
@@ -94,27 +99,29 @@ def run(key, images, alt, dry_run, records, load):
     action, notes, photos, title, description, canonical = proposal
     if dry_run or action.startswith("Skip"):
         return None
-    if action != "Create gallery" or notes or len(photos) != 1:
-        raise ValueError("Only a new gallery with one live, captioned image can be published. Check the preview.")
-    photo = photos[0]
-    rkey = previous["rkey"] if previous else tid()
+    if action != "Create gallery" or notes or not photos or len({p.name for p in photos}) != len(photos):
+        raise ValueError("Only a new gallery with live, distinct, captioned images can be published. Check the preview.")
+    keys = previous["keys"] if previous else [tid() for _ in photos]
+    if len(keys) != len(photos) or len(set(keys)) != len(keys):
+        raise ValueError("Check pending Grain selection and reserved keys")
     stamp = previous["stamp"] if previous else datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-    attempt = prepare(photo, title, description, canonical, rkey, stamp)
+    attempt = prepare(photos, title, description, canonical, keys, stamp)
     if previous and previous != attempt:
         raise ValueError("Pending Grain attempt differs. Review it before trying a different selection.")
-    if not click.confirm(f"Upload {photo.name} publicly to Grain as @rickymoorhouse.uk and create this gallery?", default=False):
+    prompt = f"Create a public Grain gallery with {len(photos)} selected image(s) as @rickymoorhouse.uk?"
+    if not click.confirm(prompt, default=False):
         return None
     agent = sign_in()
     if agent.me.did != DID:
         raise ValueError("Signed-in account differs from the publication owner")
     if (load() != records or preview(key, images, records, alt) != proposal
-            or verify_source(key, photo) != canonical):
+            or verify_sources(key, photos) != canonical):
         raise ValueError("Publication changed. Preview again.")
     if not previous:
         with pending.open("x") as file:
             json.dump(attempt, file)
     try:
-        deliver(agent.com.atproto.repo, attempt, photo.data)
+        deliver(agent.com.atproto.repo, attempt, photos)
         if verified(attempt):
             return attempt["receipt"]
     except Exception as error:

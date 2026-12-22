@@ -5,11 +5,11 @@
 
 ## The experience
 
-Publish a photo page once. Share a gallery on **Grain** and, independently, a selection on **Bluesky**. Both lead back to the canonical photo page. A one-photo post goes through exactly the same steps as a collection.
+Publish a photo page once. Share a gallery on **Grain** and, independently, one cover on **Bluesky**. Both lead back to the canonical photo page. A one-photo post goes through exactly the same steps as a collection.
 
-Kinderdijk has six photographs on the blog and five on Grain. The existing Grain selection is complete. Keep the sixth local unless explicitly selected. A Bluesky selection can be different and should have its own preview and confirmation.
+Kinderdijk has six photographs on the blog and five on Grain. The existing Grain selection is complete. Keep the sixth local unless explicitly selected. Bluesky shares the cover independently.
 
-The prototype uses real local photographs and illustrative selections. It keeps changes in the tab and makes no requests to publishing services. The [read-only dashboard and image tracking](atmosphere-publishing.md#photo-inventory) are implemented. Single-photo publishing is available with explicit confirmation. The interactive editor and multi-photo publishing remain proposals.
+The prototype uses real local photographs and illustrative selections. It keeps changes in the tab and makes no requests to publishing services. The [read-only dashboard and image tracking](atmosphere-publishing.md#photo-inventory) are implemented. The dashboard and Grain preview build commands for ordered, multi-photo galleries with explicit confirmation.
 
 ## What the archive tells us
 
@@ -17,7 +17,7 @@ The prototype uses real local photographs and illustrative selections. It keeps 
 | --- | --- |
 | 49 Hugo photo bundles, 128 JPEGs | One dashboard row per bundle. Expand it to see individual photographs. |
 | 35 single photographs and 14 sets, the largest with 17 files | A short social selection must never imply the whole gallery was shared. |
-| 43 bundles with a featured image | Suggest it first for Bluesky. Ask for a choice when a set has no cover. |
+| 43 bundles with a featured image | Use the featured JPEG unless the page declares a collage. |
 | Two standalone Instagram link posts | Keep their original links. Show **External** and never download the linked images for republication. |
 | 74 JPEGs carry GPS tags and 13 have EXIF descriptions | Strip embedded metadata on export. Offer descriptions as editable suggestions. |
 | Six existing public Grain galleries, 16 photos, 16 memberships and 16 EXIF records | Reconcile before creating. Preserve gallery identity, image identity and membership as separate things. |
@@ -94,9 +94,7 @@ A [gallery](https://tangled.org/grain.social/grain/raw/main/lexicons/social/grai
 
 ### Bluesky
 
-Use a native [image embed](https://github.com/bluesky-social/bsky-docs/blob/main/docs/advanced-guides/posts.md) with one to four images, individual alt text and aspect ratios. Validate the current 2,000,000-byte per-image limit and the existing text and facet limits. Suggest a single featured image when available. Add the canonical photo-page link. No automatic thread, cross-post from Grain or separate Flashes write.
-
-The current text publisher rejects embedded posts. Add a dedicated photo adapter that verifies the ordered image list, alt text, copy and backlink. Treat an existing post with a different selection or a manual edit as **Review**. Never replace an unrelated image post just because it links to the same page.
+Share one native image with alt text, aspect ratio and a canonical link. Use the live Open Graph collage when configured, otherwise the featured JPEG. See the [Bluesky photo workflow](atmosphere-publishing.md#publish-a-photo-page-to-bluesky). Existing posts are read-only.
 
 ## Identity, retries and cross-links
 
@@ -123,7 +121,7 @@ Extend `data/syndication.json` using the existing source-path key. The following
       "bluesky": {
         "uri": "<post AT URI>",
         "url": "<public post URL>",
-        "selection": ["IMG_2281.jpg"]
+        "source": "IMG_2281.jpg"
       }
     }
   }
@@ -138,25 +136,25 @@ Extend `data/syndication.json` using the existing source-path key. The following
 
 ## Proposed commands and rollout
 
-Status and Grain preview are available. The Bluesky photo example is a proposal.
+Both destinations support previews.
 
 ```sh
 venv/bin/python scripts/syndication.py status
 venv/bin/python scripts/syndication.py publish --post content/photos/2026-08-08-kinderdijk/index.md --to grain --preview
-venv/bin/python scripts/syndication.py publish --post content/photos/2026-08-08-kinderdijk/index.md --to bluesky --image IMG_2281.jpg --preview
+venv/bin/python scripts/syndication.py publish --post content/photos/2026-08-08-kinderdijk/index.md --to bluesky --preview
 ```
 
-Repeat `--image` to specify order. Omit it to use a saved selection. For new JPEGs, the preview generates orientation-corrected derivatives with metadata removed. Open the printed local HTML path to inspect the images. For one new photo follow the [confirmed upload workflow](atmosphere-publishing.md#publish-one-photo-to-grain). Never publish to a second service implicitly.
+For Grain, repeat `--image` to specify order. Omit it to use a saved selection. For new JPEGs, the preview generates orientation-corrected derivatives with metadata removed. Open the printed local HTML path to inspect the images. For a new gallery follow the [confirmed upload workflow](atmosphere-publishing.md#publish-a-grain-gallery). Never publish to a second service implicitly.
 
 **First release** — image-aware website tracking, read-only Grain reconciliation and both manually confirmed associations are in place. Verify that an incomplete remote scan yields Unknown, changing one JPEG blocks publication, and adding a receipt leaves the website version unchanged.
 
 **Second release** — add the selection editor, sanitised exports, alt-text checks and one confirmed single-photo delivery. Verify the visible gallery, captions, order, public backlink, absence of GPS and the dashboard read-back.
 
-**Third release** — add Bluesky selections and multi-photo Grain delivery. Test a gallery with more than four images, a photo shared by two galleries, a reordered set, a lost response after a successful write and a retry with zero duplicate records.
+**Third release** — share a single Bluesky cover. Test a gallery with more than four images, a photo shared by two galleries, a reordered set, a lost response after a successful write and a retry with zero duplicate records.
 
 
 ## Adding a photo destination
 
 Reuse `photo_delivery.py` for ordered filename selection, source verification and metadata-free JPEG exports. Supply the destination’s size and dimension limits. The immutable Photo object holds the exact reviewed bytes, source digest, filename and alt text.
 
-Keep service-specific copy, record formats, credentials, duplicate detection, retry logic and read-back in a separate adapter. Grain uses a gallery and membership even for one image. A Bluesky adapter could use a single image embed and its own selection. Each adapter should return a verified receipt for its own destination only. Require a separate confirmation for every upload.
+Keep service-specific copy, record formats, credentials, duplicate detection, retry logic and read-back in a separate adapter. Grain uses a gallery and membership even for one image. Bluesky uses a single cover image. Each adapter should return a verified receipt for its own destination only. Require a separate confirmation for every upload.

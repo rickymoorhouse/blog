@@ -12,6 +12,8 @@ import publication_state as publication
 import standard_inventory
 import bluesky_inventory
 import grain
+from photo_delivery import collage_url
+import photo_picker
 import talks
 import click
 import yaml
@@ -85,6 +87,12 @@ def photo_report(sources, records, pages):
         fields = {k.lower(): v for k, v in fields.items()}
         photos[key] = grain.local_photo(key, fields, publication.photo_files(path),
                                         records.get(key, {}).get("destinations", {}), pages)
+        if fields.get("collage"):
+            entry = (pages or {}).get(publication.digest(key))
+            try:
+                photos[key]["collage_url"] = collage_url(entry) if entry else None
+            except ValueError:
+                photos[key]["collage_url"] = None
     if not photos:
         return {}, {}, []
     try:
@@ -243,6 +251,9 @@ def status(reconcile=False):
         saved_url = targets.get("bluesky", {}).get("url", "")
         if not candidates and saved_url.startswith("https://bsky.app/"):
             sky_cell += f'<small><a href="{escape(saved_url)}">Saved link ↗</a></small>'
+        if photo:
+            sky_local = dict(photo, receipt=targets.get("bluesky", {}))
+            sky_cell += photo_picker.picker(key, sky_local, bluesky=True)
         cells.append(sky_cell)
         row = report.get(key)
         match = row["state"] if row else ("Unknown" if key in talk_keys else "Not applicable")
@@ -268,6 +279,7 @@ def status(reconcile=False):
             label = photo["title"] or label
             strip = filmstrip(key, photo)
             grain_cell = f'<span class="{grain_state.split()[0]}">{grain_state}</span>'
+            grain_cell += photo_picker.picker(key, photo)
             if grain_state == "Review" and (not galleries or photo["receipt"] and
                     all(g["uri"] != photo["receipt"].get("uri") for g, _ in galleries)):
                 grain_cell += "<small>Missing mapped gallery</small>"
@@ -350,7 +362,7 @@ dialog::backdrop{background:#102322bf}dialog form{float:right}
 <button id="reset">Clear filters</button></div>
 <output id="count"></output>
 <table><thead><tr><th>Post · newest first</th><th>Website</th><th>Standard.site</th><th>Bluesky</th><th>Sifa</th><th>Grain</th></tr></thead>
-<tbody>""" + "".join(rows) + """</tbody></table>
+<tbody>""" + "".join(rows) + """</tbody></table>""" + photo_picker.ASSETS + """
 <script>
 for(const trigger of document.querySelectorAll('.compare')){
   const dialog=trigger.nextElementSibling
@@ -431,9 +443,9 @@ def main():
     publish = commands.add_parser("publish", help="Publish one live post to one destination")
     publish.add_argument("--post", required=True, help="Tracked Markdown path under content/blog, microblog, shows, talks or photos")
     publish.add_argument("--to", required=True, choices=["standard-site", "bluesky", "sifa", "grain"],
-                         help="Grain creates single-photo galleries. Sifa accepts talks only. Standard.site accepts blog posts and shows.")
-    publish.add_argument("--alt", help="Alt text for the selected Grain photo")
-    publish.add_argument("--image", action="append", help="Grain filename, repeat for multi-image previews")
+                         help="Grain creates ordered photo galleries. Sifa accepts talks only. Standard.site accepts blog posts and shows.")
+    publish.add_argument("--alt", action="append", help="Alt text for the Bluesky featured image or each Grain photo in order")
+    publish.add_argument("--image", action="append", help="Grain filename, repeat in gallery order")
     publish.add_argument("--preview", "--dry-run", action="store_true", help="Show the proposed action without writing")
     restore = commands.add_parser("restore", help="Restore missing Standard.site blog records")
     restore.add_argument("--year", required=True, type=int, help="Blog publication year")
@@ -447,14 +459,20 @@ def main():
         try:
             key = Path(args.post).as_posix().removeprefix("content/")
             records = load()
-            if args.to == "grain":
+            photo_post = args.to == "grain" or (args.to == "bluesky" and key.startswith("photos/"))
+            if photo_post:
                 if not key.startswith("photos/") or Path(key).name != "index.md" or key not in {s[0] for s in inventory()}:
                     publish.error("Select a tracked content/photos bundle index.md")
-                import grain_publish
-                receipt = grain_publish.run(key, args.image, args.alt, args.preview, records, load)
+                if args.to == "bluesky":
+                    if args.image or len(args.alt or []) > 1:
+                        publish.error("Bluesky uses the collage or featured photo and accepts one --alt")
+                    import bluesky_photo as adapter
+                else:
+                    import grain_publish as adapter
+                receipt = adapter.run(key, args.image, args.alt, args.preview, records, load)
             else:
                 if args.image or args.alt is not None:
-                    publish.error("--image and --alt require --to grain")
+                    publish.error("Photo options require a photo bundle and Grain or Bluesky")
                 if not key.startswith(POST_PREFIXES) or key not in {s[0] for s in inventory()}:
                     publish.error("Select a tracked Markdown post under content/blog, microblog, shows or talks.")
                 receipt = run(key, args.to, args.preview, records)
@@ -468,8 +486,8 @@ def main():
                 if targets.get(args.to) != receipt:
                     targets[args.to] = receipt
                     save(records)
-                if args.to == "grain":
-                    grain_publish.pending_path(key).unlink(missing_ok=True)
+                if photo_post:
+                    adapter.pending_path(key).unlink(missing_ok=True)
                 print(receipt["url"])
         except (click.ClickException, ValueError, OSError, yaml.YAMLError, subprocess.CalledProcessError) as error:
             parser.exit(1, f"Publish stopped: {error}\n")

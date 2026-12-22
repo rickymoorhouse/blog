@@ -1,7 +1,7 @@
 ---
 author: rickymoorhouse
 categories:
-- But God...
+- But God
 comments: true
 date: "2011-09-08T19:47:42Z"
 slug: abimilech

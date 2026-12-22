@@ -97,7 +97,7 @@ def deploy(commit, due, checkpoint):
             raise RuntimeError("main changed during build, retrying next run")
         # A partial upload can expose publication.json before the rest of the site.
         save({**checkpoint, "retry": list(due)})
-        subprocess.run(["./scripts/deploy.sh"], cwd=site, check=True, timeout=3600)
+        subprocess.run(["./scripts/deploy.sh", "production"], cwd=site, check=True, timeout=3600)
     for delay in (0, 10, 30):
         time.sleep(delay)
         live = publication.deployed(deployment=deployment)
@@ -150,7 +150,7 @@ def agent():
         raise RuntimeError("mise is required")
     log = str(Path.home() / "Library/Logs" / (LABEL + ".log"))
     return dict(Label=LABEL, WorkingDirectory=str(ROOT),
-                ProgramArguments=[mise, "exec", "--", "python3", "scripts/scheduled_publish.py", "--publish"],
+                ProgramArguments=[mise, "run", "scheduled-publish", "--publish"],
                 EnvironmentVariables=dict(PATH=os.environ["PATH"], TZ="UTC", GIT_TERMINAL_PROMPT="0"),
                 RunAtLoad=True, StartCalendarInterval=[dict(Minute=m) for m in range(0, 60, 5)],
                 StandardOutPath=log, StandardErrorPath=log)

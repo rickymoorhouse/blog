@@ -72,19 +72,36 @@ markup:
 
 deployment:
   order: [".jpg$", ".gif$"]
-  target: "bunny"
   workers: 50
-  maxDeletes: 2560
+  maxDeletes: 256
   invalidateCDN: false
   targets:
-  - name: "bunny"
+  # Ignore Bunny's directory markers so they don't count against maxDeletes.
+  - name: "production"
+    exclude: "**/"
     url: "s3://rm-uk-blog?region=uk&endpoint=https://uk-s3.storage.bunnycdn.com&awssdk=v2&use_path_style=true&disable_https=false"
+  - name: "preview"
+    exclude: "**/"
+    url: "s3://rm-uk-preview?region=uk&endpoint=https://uk-s3.storage.bunnycdn.com&awssdk=v2&use_path_style=true&disable_https=false"
   matchers:
     # Cache static assets for 1 year.
   - pattern: "^.+\\.(js|css|svg|ttf)$"
     cacheControl: "max-age=31536000, no-transform, public"
     gzip: false
-  - pattern: "^.+\\.(html|xml|json)$"
+  # First match wins. Hugo also associates .json with the JSON Feed format.
+  - pattern: '^feed\.json$'
+    contentType: application/feed+json
+  - pattern: '^activitypub/index\.json$'
+    contentType: application/activity+json
+  - pattern: '^\.well-known/mcp/server-card\.json$'
+    contentType: application/mcp-server-card+json
+  - pattern: '^\.well-known/ai-catalog\.json$'
+    contentType: application/ai-catalog+json
+  - pattern: '\.json$'
+    contentType: application/json
+  - pattern: '^sitemap\.xml$'
+    contentType: application/xml
+  - pattern: "^.+\\.(html|xml)$"
     gzip: false
 mediaTypes:
   application/feed+json:

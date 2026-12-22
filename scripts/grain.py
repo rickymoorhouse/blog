@@ -122,6 +122,8 @@ def reconcile(locals_by_key, remote):
 def local_photo(key, fields, files, targets, pages):
     entry = (pages or {}).get(publication.digest(key))
     url = unquote(publication.SITE + entry["url"]).rstrip("/") if entry else None
-    return dict(title=fields.get("title") or "", files=files, url=url,
+    annotations = {i["src"]: str(i.get("alt") or "").strip() for i in fields.get("images") or []
+                   if isinstance(i, dict) and i.get("src")}
+    return dict(featured=fields.get("featured") or "", annotations=annotations, title=fields.get("title") or "", files=files, url=url,
                 date=date.fromisoformat(str(fields["date"])[:10]) if fields.get("date") else None,
                 blobs={cid(value) for value in files.values()}, receipt=targets.get("grain", {}))

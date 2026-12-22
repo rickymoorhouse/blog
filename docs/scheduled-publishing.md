@@ -11,19 +11,19 @@ The first live run after installation or upgrading from the scheduled-only publi
 
 Site CI continues to build and validate pushes and pull requests. The Mac mini runs its own checks and does not wait for CI. The separate Bunny Scripting workflow still publishes the MCP script.
 
-## Storage mirror
+## Production deployment
 
-**The entire `rm-uk-standard` zone (ID 923151) belongs to the blog.** Every live deployment, including the first, deletes files outside the current build, even files uploaded by hand. Put permanent downloads, verification files and other assets in the repository before enabling the agent. All files in the clean build are retained, including feeds, redirects, Pagefind data and unlinked downloads. Empty directories can remain.
+The scheduler keeps its validated, stamped build and calls
+`./scripts/deploy.sh production` without rebuilding. Hugo uploads to
+`rm-uk-blog`, handles remote-only files with the configured deletion limit,
+and the script purges Pull Zone 3422848 after success. The scheduler then
+checks the live deployment ID and scheduled pages. Ensure the production
+Pull Zone points at this bucket before enabling the new publisher. Avoid
+concurrent writers. The old FTPS path remains in `scripts/legacy-deploy.sh`.
 
-Preview the deletion list from the dedicated checkout before enabling publishing. This rebuilds locally and reads the storage inventory using the zone password. It does not upload, delete or purge caches.
-
-```sh
-mise exec -- ./scripts/publish.sh --dry-run
-```
-
-For an existing build use `./scripts/deploy.sh --dry-run`. The scheduler's own dry run only checks triggers.
-
-After FTPS uploads the build, the publisher lists the storage zone through the HTTPS Storage API. It checks all expected paths and sizes and compares the uploaded publication manifest byte for byte. A failed check stops cleanup. The publisher sends individual file deletes for remote-only paths before purging the cache. A failed cleanup can leave a partial result. The next live run inventories the zone again. Avoid concurrent writers.
+Review planned changes with `mise run deploy-production --dry-run` or use
+`./scripts/deploy.sh production --dry-run` for a prebuilt site. The scheduler's
+own dry run only checks triggers. See [storage credentials](../BUILD.md#publish).
 
 ## Schedule a post
 
@@ -35,17 +35,17 @@ The scheduler checks Hugo's publication dates for blog, microblog, photos, shows
 
 ## Set up once on the Mac mini
 
-Clone your preferred remote into a separate directory with `origin` pointing at the publishing source. Run these commands from the checkout on `main`. Install mise, Pagefind and Cyberduck CLI (`duck`) and make sure they are on PATH. Store the existing Bunny credentials in the login Keychain under `bunny-storage` and `bunny-apikey`. Check that Git and Keychain work without interaction.
+Clone your preferred remote into a separate directory with `origin` pointing at the publishing source. Run these commands from the checkout on `main`. Install mise and Pagefind and make sure they are on PATH. Store the existing Bunny credentials in the login Keychain under `bunny-s3` and `bunny-apikey`. Check that Git and Keychain work without interaction.
 
 ```sh
 mise trust
 mise install
 mise exec -- python3 -m pip install -r scripts/requirements.txt
-command -v pagefind duck
+command -v pagefind
 GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code origin refs/heads/main
-security find-generic-password -s bunny-storage -w >/dev/null
+security find-generic-password -s bunny-s3 -w >/dev/null
 security find-generic-password -s bunny-apikey -w >/dev/null
-mise exec -- python3 scripts/scheduled_publish.py --dry-run
+mise run scheduled-publish --dry-run
 ```
 
 The dry run compares local HEAD with the last successful deployment and inspects local content, including uncommitted files. It reads production when there are candidates. It never pulls, builds, deploys or advances the checkpoint. Check the reported dates before enabling publishing.
@@ -55,7 +55,7 @@ Generate the agent from this checkout. The plist captures the checkout path, mis
 ```sh
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
 agent="$HOME/Library/LaunchAgents/uk.rickymoorhouse.blog-publisher.plist"
-mise exec -- python3 scripts/scheduled_publish.py --plist > "$agent"
+mise run scheduled-publish --plist > "$agent"
 plutil -lint "$agent"
 ```
 
@@ -78,7 +78,7 @@ To stop the agent before changing the setup, wait for any active upload to finis
 launchctl bootout "gui/$(id -u)/uk.rickymoorhouse.blog-publisher"
 ```
 
-For a single live check, run `mise exec -- python3 scripts/scheduled_publish.py --publish`. This fast-forwards the checkout to origin/main. Dirty, ahead or diverged checkouts stop publication. Resolve any local changes yourself. The publisher never resets the checkout.
+For a single live check, run `mise run scheduled-publish --publish`. This fast-forwards the checkout to origin/main. Dirty, ahead or diverged checkouts stop publication. Resolve any local changes yourself. The publisher never resets the checkout.
 
 The checkpoint and lock live in `.preview/scheduler/`. Keep the checkpoint across restarts. Checks catch up from the last successful run and look back at least 24 hours when main changes. A failed manifest check, build, validation, upload or verification leaves the window open for the next run. An interrupted upload is retried even if the manifest was already uploaded. Each upload gets a unique deployment ID in `publication.json`. The publisher checks that ID on production before recording the deployed commit, checks the live version marker on each due page, and sends a macOS notification on successful publication or the first failure in a series.
 

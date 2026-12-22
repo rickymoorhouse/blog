@@ -61,15 +61,36 @@ python3 scripts/check_blogroll.py --report ~/blog-feed-check.md # full Markdown 
 
 ## Publish
 
-Publishing requires Bunny credentials. On macOS, the deploy script reads the existing `bunny-storage` and `bunny-apikey` Keychain entries. On Linux, provide environment variables:
+Both tasks build the site, check its files and canonical URL, then use Hugo S3
+deployment and purge the selected Bunny Pull Zone. Run a dry run first to review
+uploads and deletions. Remove `--dry-run` to publish.
 
 ```sh
-export BUNNYCDN_PASSWORD='...'
-export BUNNYCDN_APIKEY='...'
-mise exec -- ./scripts/publish.sh
+mise run deploy-preview --dry-run
+mise run deploy-production --dry-run
 ```
 
-**Live publishing mirrors the complete build to the dedicated storage zone.** Files absent from `public/` are removed from Bunny, including manual uploads. Preview the deletion list with `mise exec -- ./scripts/publish.sh --dry-run` before publishing. The live uploader checks the build, uploads it, checks the remote inventory, removes obsolete files and purges the pull-zone cache.
+| Target | Build directory | Storage zone | Pull Zone | macOS Keychain service |
+| --- | --- | --- | --- | --- |
+| preview | `.preview/bunny` | `rm-uk-preview` | 6649439 | `bunny-s3-preview` |
+| production | `public` | `rm-uk-blog` | 3422848 | `bunny-s3` |
+
+The script uses the zone name as the S3 access key. Supply the corresponding
+storage password as `AWS_SECRET_ACCESS_KEY` and the account API key as
+`BUNNY_API_KEY` (or `BUNNYCDN_APIKEY`). Use environment variables or local,
+Git-ignored `.env.preview` and `.env.production` shell files. On macOS the
+fallbacks are the Keychain services above and `bunny-apikey`. Dry runs only
+require storage access. Keep secrets out of the tracked `.env`.
+
+`./scripts/deploy.sh production` and `./scripts/deploy.sh preview` upload an
+existing build. Add `--build` to rebuild first. Omitting the target defaults to
+production for existing callers. `./scripts/publish.sh` retains its build-first
+behaviour. Both dry-run spellings (`--dry-run` and `--dryRun`) work.
+
+Hugo may delete remote-only files in the selected bucket. It skips deletion
+when the count exceeds `deployment.maxDeletes`. Check for warnings even on
+successful runs. The production task purges the production Pull Zone and does
+not switch its origin. Until cutover, that zone may still serve `rm-uk-standard`.
 
 See [Publishing on the Mac mini](docs/scheduled-publishing.md) for the five-minute LaunchAgent that deploys changes to main and scheduled posts, dry runs and recovery.
 

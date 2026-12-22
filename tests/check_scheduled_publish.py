@@ -18,6 +18,11 @@ def row(name, date, draft="false", expiry="0001-01-01T00:00:00Z"):
 
 
 class PublisherTests(unittest.TestCase):
+    def test_agent_runs_mise_task(self):
+        with patch.object(job.shutil, "which", return_value="/bin/mise"):
+            self.assertEqual(job.agent()["ProgramArguments"],
+                             ["/bin/mise", "run", "scheduled-publish", "--publish"])
+
     def setUp(self):
         self.state = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(job, "STATE", self.state))
@@ -120,6 +125,10 @@ class DeploymentTests(unittest.TestCase):
     @patch.object(job.subprocess, "run")
     def test_verify_page_even_if_manifest_matches(self, run, sync, live, verify, sleep):
         def fake_run(args, **kwargs):
+            if args[0] == "./scripts/deploy.sh":
+                self.assertEqual(args, ["./scripts/deploy.sh", "production"])
+                manifest = json.loads((kwargs["cwd"] / "public/publication.json").read_text())
+                self.assertTrue(manifest["deployment"])
             if args[0] == "./scripts/build.sh":
                 public = kwargs["cwd"] / "public"
                 public.mkdir(parents=True)
@@ -130,6 +139,7 @@ class DeploymentTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "verify"):
                 job.deploy("abc", {"key": "photos/gallery/index.md"}, {})
             self.assertEqual(verify.call_count, 3)
+            self.assertEqual(run.call_args.args[0], ["./scripts/deploy.sh", "production"])
             self.assertEqual(json.loads((Path(temp) / "checkpoint.json").read_text())["retry"], ["key"])
 
 

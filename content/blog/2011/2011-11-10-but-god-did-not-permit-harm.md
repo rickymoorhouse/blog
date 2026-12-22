@@ -1,7 +1,7 @@
 ---
 author: rickymoorhouse
 categories:
-- But God...
+- But God
 comments: true
 date: "2011-11-10T22:45:31Z"
 slug: but-god-did-not-permit-harm

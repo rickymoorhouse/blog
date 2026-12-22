@@ -50,9 +50,15 @@ Run `venv/bin/python scripts/syndication.py status` and choose **Photos** in the
 
 The **Grain** filter compares public galleries, memberships and photos. **Review** includes possible backlinks, identical image bytes and similar titles within three days. Choose **Compare photos** to inspect the local and Grain galleries side by side. Select thumbnails independently to check different orders. The public images load when the comparison opens. Selecting a thumbnail leaves the map unchanged. **Local only** means no candidate was found. **Grain only** shows remote galleries separately. An incomplete scan gives **Unknown**. Saved associations can show **Matched** or **Changed** based on the selection, order, original hashes, exported blobs and backlink.
 
-Both `status` and `reconcile` leave Grain records and photo associations untouched. Use `status` for a fully read-only comparison of destinations. Use the single-photo command below to create a Grain gallery. See the [photo workflow design](photo-syndication.md).
+Both `status` and `reconcile` leave Grain records and photo associations untouched. Use `status` for a fully read-only comparison of destinations. See the [photo workflow design](photo-syndication.md).
 
-### Publish one photo to Grain
+### Publish a Grain gallery
+
+In the Photos dashboard or a Grain HTML preview, click **Choose Grain photos**. Select JPEGs in gallery order. Click a selected image twice to move it to the end. Edit alt text for each photo, then **Copy preview command** and run it from the repository root. The picker only builds commands. Changes stay in the tab until you run a command.
+
+For a new bundle you can also start with just `--post`, `--to grain` and `--preview`. Open the printed HTML path to choose images. For an existing gallery the preview defaults to its saved selection. Each bundle maps to one gallery.
+
+Repeat the following `--image` and `--alt` pair for each selection in order, or omit all alt options to use front matter.
 
 ```sh
 venv/bin/python scripts/syndication.py publish --to grain --preview \
@@ -63,9 +69,21 @@ venv/bin/python scripts/syndication.py publish --to grain --preview \
 
 Open the printed HTML file to check the photo, title, alt text, social copy and canonical link. Omit `--alt` to use the selected image’s authored alt text. Confirm you have permission to share the photo. The JPEG export keeps only the primary frame and strips embedded metadata. Review place names in the visible text.
 
-Remove `--preview` to request publication. The prompt defaults to no. After confirmation the script checks the signed-in account, repeats the plan, verifies the deployed original and creates a photo, gallery and membership together. Only one new image is supported. Existing matches skip and conflicts require review.
+Choose **Copy publish command** after entering all alt text, or remove `--preview` to request publication. The prompt defaults to no. After confirmation the script checks the signed-in account, repeats the plan, verifies every deployed original and creates the gallery, photos and ordered memberships in one transaction. Existing matches skip and conflicts require review.
 
 If verification fails, retain `.preview/grain/*.pending.json` and retry the identical command. It checks the reserved records before uploading again. A confirmed delivery updates `data/syndication.json`. Commit and deploy the map for the footer link.
+
+### Publish a photo page to Bluesky
+
+In **Photos**, choose **Bluesky · collage** or **Bluesky · featured photo**. Describe the single attachment, copy the preview command and run it from the repository root. Open the printed HTML file to check the image, copy and link. The dashboard and preview can both copy a publish command. Publishing requires confirmation.
+
+```sh
+venv/bin/python scripts/syndication.py publish --to bluesky --preview \
+  --post content/photos/2026-in-photos/index.md \
+  --alt "Nova among bluebells, the white cliffs at Birling Gap and a partial solar eclipse."
+```
+
+Pages with `collage` use the deployed page’s generated `og:image` JPEG. Other pages need a bundle JPEG named by `featured`. Bluesky ignores Grain selections and rejects `--image`. Text defaults to `social`, then `summary`, then the title, with a canonical link. Existing posts are never overwritten. After an uncertain delivery, keep the pending file under `.preview/bluesky/` and retry the same command.
 
 ## Publish a single post
 

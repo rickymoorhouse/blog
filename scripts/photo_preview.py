@@ -3,6 +3,7 @@ from base64 import b64encode
 from html import escape
 
 import grain
+import photo_picker
 import publication_state as pub
 from photo_delivery import Photo, export, selection
 
@@ -31,9 +32,12 @@ def preview(key, requested, records, alt_text=None):
     files = pub.photo_files(path)
     pages = pub.deployed()
     local = grain.local_photo(key, fields, files, records.get(key, {}).get("destinations", {}), pages)
-    names = selection(local, requested)
-    if alt_text is not None and len(names) != 1:
-        raise ValueError("--alt requires one image")
+    names = selection(local, requested) if requested or local["receipt"] else []
+    if isinstance(alt_text, str):
+        alt_text = [alt_text]
+    if alt_text is not None and len(alt_text) != len(names):
+        raise ValueError("Supply one --alt per --image in order, or omit all --alt options")
+    overrides = dict(zip(names, alt_text or []))
     state = pub.state(key, text, pages, files=files)
     if state == "Live":
         state = pub.verify(pages[pub.digest(key)])
@@ -48,8 +52,8 @@ def preview(key, requested, records, alt_text=None):
         notes.append("Publication blocked until website is Live")
     if not title.strip() or len(title.encode()) > 100 or len(copy.encode()) > 1000:
         notes.append("Check title and description lengths")
-    annotations = {i["src"]: str(i.get("alt") or "").strip() for i in fields.get("images") or []
-                   if isinstance(i, dict) and i.get("src")}
+    if not names:
+        notes.append("Choose photos from the bundle in the HTML preview")
     existing = {i["source"]: i for i in local["receipt"].get("items", [])}
     figures, prepared = [], []
     for name in names:
@@ -61,7 +65,7 @@ def preview(key, requested, records, alt_text=None):
         else:
             data = export(path.parent / name)
             url = "data:image/jpeg;base64," + b64encode(data).decode()
-            alt = alt_text.strip() if alt_text is not None else annotations.get(name, "")
+            alt = overrides.get(name, local["annotations"].get(name, "")).strip()
             prepared.append(Photo(name, files[name], data, alt))
             detail = f"Proposed JPEG · {len(data):,} bytes · metadata stripped"
             if not alt:
@@ -79,9 +83,9 @@ def preview(key, requested, records, alt_text=None):
                       'figure{margin:0}img{width:100%;height:320px;object-fit:contain}pre{white-space:pre-wrap}</style>'
                       '<strong>Grain · Read-only preview</strong><h1>' + escape(title) + '</h1><pre>'
                       + escape("\n".join(lines)) + '</pre><h2>Description</h2><pre>' + escape(copy)
-                      + '</pre><main>' + "".join(figures) + '</main>')
+                      + '</pre>' + photo_picker.picker(key, local, names, overrides) + '<main>' + "".join(figures) + '</main>' + photo_picker.ASSETS)
     print(*lines, output, sep="\n")
-    if len(prepared) == 1:
-        photo = prepared[0]
-        print(f"Title · {title}\nDescription · {copy}\nAlt · {photo.alt}\nJPEG · {len(photo.data):,} bytes · metadata stripped")
+    print(f"Title · {title}\nDescription · {copy}")
+    for photo in prepared:
+        print(f"{photo.name} · Alt · {photo.alt} · JPEG · {len(photo.data):,} bytes · metadata stripped")
     return action, notes, prepared, title, copy, canonical

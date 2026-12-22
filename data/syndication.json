@@ -3322,6 +3322,104 @@
       }
     }
   },
+  "photos/2026-in-photos/index.md": {
+    "destinations": {
+      "grain": {
+        "items": [
+          {
+            "blobCid": "bafkreibbuxykt7f2ib37qcn6k62qummtovts2qf5xljn6p7k3qylmlozy4",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n5be746k2kmj",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n5be746k2kmj",
+            "position": 0,
+            "source": "09-tower-bridge.jpg",
+            "sourceHash": "98dc2895eb290bfafc0eb63f6f8b107711f7338678d0b14c398ebb0e7be47fd0"
+          },
+          {
+            "blobCid": "bafkreigzvi6pvuox4nbvvmkyi3kmcn7dzp3qeow7f6s5opj473mfbnhp7y",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n5be746k2xx2",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n5be746k2xx2",
+            "position": 1,
+            "source": "08-passenger.jpg",
+            "sourceHash": "5c85ab49f71b624cf56c52b28e47b2a1b8cb6a690cf408b4e8943a1b72f80bb4"
+          },
+          {
+            "blobCid": "bafkreid5xaaow6avdn2i6jaryw2tsbwzutmanzx6at4a6ral6tplr7tmdm",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n5be746k33sj",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n5be746k33sj",
+            "position": 2,
+            "source": "04-copenhagen-nyboder.jpg",
+            "sourceHash": "d815bd9f3df06a6a1b84bce7668b71aa3459222d6bc96d240d3f6a43264e4eca"
+          },
+          {
+            "blobCid": "bafkreiao4trewpmjgufhmzaoitefzzxwuovjjj4lssxlw6tpdlx5plvei4",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n5be746k35ad",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n5be746k35ad",
+            "position": 3,
+            "source": "05-kinderdijk.jpg",
+            "sourceHash": "67d310d6366266b6614729de1251ac29d4aa23ebccfc0cb493fc1d5c4bce1e45"
+          },
+          {
+            "blobCid": "bafkreiacxltx3imlvox65mey3owwbnxshagnwzfsch2nldbkkyjelmi72i",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n5be746k37nw",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n5be746k37nw",
+            "position": 4,
+            "source": "06-stokes-bay-eclipse.jpg",
+            "sourceHash": "990029fd2b5a16a270915c8c46221362392ffcf4ea5d08ca8c2577069600c9fc"
+          },
+          {
+            "blobCid": "bafkreicdqoh4v5zyl2j4frzovatnz2pgvrtt7zgqcz45rodkanvkwzg7ai",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n5be746k3bqx",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n5be746k3bqx",
+            "position": 5,
+            "source": "07-birling-gap.jpg",
+            "sourceHash": "5d16e4ac507b7d6c843c930805abe509b4e2e43ade950e1d7adb160eec522bd2"
+          },
+          {
+            "blobCid": "bafkreifzx3v6a5o6vb4lqi46h7dan5pz23r3gpqquggkesoivk7hrzsfna",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n5be746k3dtk",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n5be746k3dtk",
+            "position": 6,
+            "source": "03-south-downs.jpg",
+            "sourceHash": "2cddafc13e6838f57a57007a7652f4a64a21b67192e6fabb2ee84fda2a3ece3b"
+          },
+          {
+            "blobCid": "bafkreic5v2u6qtqteeso7dzk3rsx2qlbiunqbl3zxkmfox5w4d6a2hosxa",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n5be746k3esp",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n5be746k3esp",
+            "position": 7,
+            "source": "02a-lambs-lancaster.jpg",
+            "sourceHash": "669e7b52ca8534aa6c5fe1812d4edd2faa0a74003215507e533f4b4f1f2bc796"
+          },
+          {
+            "blobCid": "bafkreig2i3f36up64qilhhrcqt53yod5k3k64ybt7fje662g6mkysysyum",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n5be746k3gry",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n5be746k3gry",
+            "position": 8,
+            "source": "02-nova-bluebells.jpg",
+            "sourceHash": "9942e871e8e22b2cb217a317fc1ad19c9f5806bc0d4f3cd79377e128a3f8aa21"
+          },
+          {
+            "blobCid": "bafkreida6limwydha35rext4gbjruykk52s3igebfrlf5oul2qfnayerbe",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n5be746k3hce",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n5be746k3hce",
+            "position": 9,
+            "source": "01-stockholm.jpg",
+            "sourceHash": "17afe359e58352b20f5290ceede8ab7c0d656eebf464931295036fb9d62a0420"
+          },
+          {
+            "blobCid": "bafkreif4jpqbca2ia22q36kirgwztlotylocd7zxnzhacefswmjjx76try",
+            "itemUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery.item/3n5be746k3jwp",
+            "photoUri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.photo/3n5be746k3jwp",
+            "position": 10,
+            "source": "11-st-marys-portchester.jpg",
+            "sourceHash": "acba192549b13ec35a0248b030f8bad2026223fe92b5af274ee1e1d06fec5f90"
+          }
+        ],
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/social.grain.gallery/3n5be746k2kmj",
+        "url": "https://grain.social/profile/rickymoorhouse.uk/gallery/3n5be746k2kmj"
+      }
+    }
+  },
   "shows/2009-02-16-strictly/index.md": {
     "destinations": {
       "standard-site": {

@@ -28,3 +28,18 @@ run = "git config core.hooksPath .githooks && chmod +x .githooks/pre-commit"
 [tasks.preview-birch]
 description = "Build and serve the Silver Birch preview"
 run = "bash scripts/preview-birch.sh"
+
+[tasks.deploy-preview]
+description = "Build, deploy and purge blogpreview.b-cdn.net"
+run = "./scripts/deploy.sh preview --build"
+
+[tasks.deploy-production]
+description = "Build, deploy and purge rickymoorhouse.uk"
+run = "./scripts/deploy.sh production --build"
+
+[tasks.scheduled-publish]
+description = "Check scheduled posts and main (dry run unless --publish is supplied)"
+run = "python3 scripts/scheduled_publish.py"
+
+[env]
+ATPROTO_APP_HANDLE = "rickymoorhouse.uk"
