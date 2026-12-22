@@ -70,4 +70,4 @@ resources:
       caption: "St Mary's lit up as we headed for the Christmas carols."
 ---
 
-2026, in photos. Stockholm and Copenhagen, coast walks, Nova, Passenger, and an eclipse over Stokes Bay. Not a bad year. 🌊📷
+My photo highlights of the year give a bit of insight into the things I've been doing this year - work trips to Stockholm, Copenhagen and London, Laura and Jess walking the South Downs Way, watching the eclipse from Stokes Bay and a very enjoyable afternoon with Laura at Hove Park to see Passenger live.
