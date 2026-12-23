@@ -114,7 +114,7 @@ jobs:
           fi
           git worktree add --detach "$RUNNER_TEMP/birch-base" "$BASE_SHA"
           baseline="$RUNNER_TEMP/birch-reference"
-          (cd "$RUNNER_TEMP/birch-base" && BIRCH_PORT=1315 SITE_DESTINATION="$baseline" \
+          (cd "$RUNNER_TEMP/birch-base" && BIRCH_PORT=1315 BIRCH_BASE_URL=http://localhost:1315/ SITE_DESTINATION="$baseline" \
             bash scripts/preview-birch.sh --build-only)
           python3 scripts/serve-preview.py 1315 "$baseline" &
           server_pid=$!
