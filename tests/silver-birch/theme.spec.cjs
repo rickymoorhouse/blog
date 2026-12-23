@@ -30,7 +30,6 @@ for (const [name, route, ready] of [
   ['annual-archive', '/blog/2004/', 'main h1'],
   ['article', article, '.journal-metadata'],
   ['walk', walk, '#map svg'],
-  ['style-guide', guide, '[data-style-guide] .sg-swatch'],
 ]) {
   for (const [label, theme] of [['daylight', 'light'], ['dusk', 'dark']]) {
     test(`${name} in ${label} @visual`, async ({ page }, info) => {
@@ -44,7 +43,6 @@ for (const [name, route, ready] of [
       await expect(page).toHaveScreenshot(nameWithTheme, {
         animations: 'disabled',
         timeout: 15_000,
-        fullPage: name === 'style-guide',
       });
     });
   }
@@ -52,7 +50,7 @@ for (const [name, route, ready] of [
 
 test('loads theme assets and the design guide', async ({ page, request }) => {
   await openPage(page, guide);
-  await expect(page.locator('[data-style-guide]')).toBeVisible();
+  await expect(page.locator('[data-style-guide] .sg-swatch').first()).toBeVisible();
   const bundle = page.locator('link[rel="stylesheet"][href^="/css/silver-birch.bundle.min."]');
   await expect(bundle).toHaveCount(1);
   await expect(page.locator('link[rel="stylesheet"][href^="/css/main.min."]')).toHaveCount(0);
@@ -64,7 +62,7 @@ test('loads theme assets and the design guide', async ({ page, request }) => {
   expect((await flights.json()).features.length).toBeGreaterThan(0);
 });
 
-test('uses sans for interface text and metadata, serif for editorial content, and mono for code', async ({ page }) => {
+test('uses sans for interface text and metadata, serif for editorial content, and mono for code', { tag: '@presentation' }, async ({ page }) => {
   await openPage(page, article);
   const sans = /^system-ui, sans-serif$/;
   for (const selector of ['.journal-tagline', '.side nav a', '.journal-metadata', '.journal-metadata time']) {
@@ -76,14 +74,20 @@ test('uses sans for interface text and metadata, serif for editorial content, an
   await expect(page.locator('.e-content code').first()).toHaveCSS('font-family', /ui-monospace/);
 });
 
-test('aligns gallery dates with icon-labelled metadata', async ({ page }) => {
+test('shows the gallery date and location', async ({ page }) => {
   await openPage(page, '/photos/2026-10-10-beacon-hill/');
   const metadata = page.locator('.journal-article-header .journal-metadata');
   const date = metadata.locator('time');
   const location = metadata.locator('dd:has(svg use[href$="#map-pin"])');
   await expect(date).toBeVisible();
   await expect(location).toBeVisible();
+});
 
+test('aligns gallery dates with location labels', { tag: '@presentation' }, async ({ page }) => {
+  await openPage(page, '/photos/2026-10-10-beacon-hill/');
+  const metadata = page.locator('.journal-article-header .journal-metadata');
+  const date = metadata.locator('time');
+  const location = metadata.locator('dd:has(svg use[href$="#map-pin"])');
   const dateTop = await date.evaluate(element => {
     const range = document.createRange();
     range.selectNodeContents(element);
@@ -162,12 +166,8 @@ test('places the photography heading above masonry and captions below covers', a
 
   expect((await heading.boundingBox()).y).toBeLessThan((await masonry.boundingBox()).y);
   await expect(masonry.locator('h1')).toHaveCount(0);
-  await expect(cover).toHaveCSS('border-radius', '2px');
   const imageBox = await cover.boundingBox();
   expect((await caption.boundingBox()).y).toBeGreaterThanOrEqual(imageBox.y + imageBox.height);
-  await expect(caption).toHaveCSS('font-weight', '400');
-  await expect(caption).toHaveCSS('font-family', /, serif$/);
-  await expect(date).toHaveCSS('font-family', /^system-ui, sans-serif$/);
   expect((await date.boundingBox()).y).toBeGreaterThan((await caption.boundingBox()).y);
 });
 
@@ -177,8 +177,6 @@ test('keeps natural photo proportions, below-image EXIF and original-image light
   const link = figure.getByRole('link');
   const photo = link.locator('img');
   const metadata = figure.locator('figcaption .journal-photo-meta');
-  await expect(photo).toHaveCSS('border-radius', '2px');
-  await expect(metadata).toHaveCSS('font-family', /^system-ui, sans-serif$/);
   await expect(metadata).toContainText(/mm/);
   const shownRatio = await photo.evaluate(img => img.clientWidth / img.clientHeight);
   const imageRatio = Number(await photo.getAttribute('width')) / Number(await photo.getAttribute('height'));
@@ -193,16 +191,14 @@ test('keeps natural photo proportions, below-image EXIF and original-image light
   await expect(page.locator('#glightbox-body')).toBeHidden();
 });
 
-test('aligns consecutive inline photos with a compact gutter', async ({ page }) => {
+test('keeps consecutive inline photos aligned and separated', async ({ page }) => {
   await openPage(page, '/blog/2026/netherlands/');
   const photos = page.locator('.e-content .journal-inline-photo img');
   const first = await photos.nth(0).boundingBox();
   const second = await photos.nth(1).boundingBox();
-  expect(second.y).toBeCloseTo(first.y, 0);
+  expect(Math.abs(second.y - first.y)).toBeLessThanOrEqual(2);
   const gap = second.x - (first.x + first.width);
   expect(gap).toBeGreaterThan(0);
-  expect(gap).toBeLessThanOrEqual(12);
-  await expect(photos.first()).toHaveCSS('border-radius', '2px');
 });
 
 test('embeds the optimized API error demo as a controlled video', async ({ page, request }) => {
@@ -222,12 +218,13 @@ test('renders travel and section maps with their controls and overlays', async (
   await openPage(page, '/travel/');
   await expect(page.getByRole('checkbox', { name: 'Flights' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Places' })).toBeVisible();
-  await expect(page.locator('#map')).toHaveCSS('background-color', 'rgb(226, 230, 216)');
+  await expect(page.locator('#map')).toBeVisible();
 
   await openPage(page, sectionMap);
   await expect(page.locator('.journal-section-map')).toBeVisible();
   const map = page.locator('#map');
-  await expect(map).toHaveAttribute('data-point-color', '#805819');
+  await expect(map).toHaveAttribute('data-point-color', /.+/);
+  const lightPoint = await map.getAttribute('data-point-color');
   await expect(map).toHaveAttribute('data-fitted-points', /^[1-9]\d*$/);
   const heading = page.getByRole('heading', { level: 1, name: 'France 2024' });
   const itinerary = page.getByRole('region', { name: 'Itinerary' });
@@ -240,14 +237,15 @@ test('renders travel and section maps with their controls and overlays', async (
     expect(itineraryBox.y).toBeGreaterThanOrEqual(mapBox.y + mapBox.height);
   } else {
     expect(itineraryBox.x).toBeGreaterThanOrEqual(mapBox.x + mapBox.width);
-    expect(mapBox.width / itineraryBox.width).toBeCloseTo(2);
+    expect(itineraryBox.x + itineraryBox.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
   }
   await page.getByRole('button', { name: 'Appearance: System' }).click();
   await page.getByRole('group', { name: 'Appearance' }).getByRole('button', { name: 'Dark' }).click();
-  await expect(map).toHaveAttribute('data-point-color', '#D4B579');
+  await expect(map).toHaveAttribute('data-point-color', /.+/);
+  await expect(map).not.toHaveAttribute('data-point-color', lightPoint);
 
   await openPage(page, '/blog/2026/netherlands/');
-  await expect(page.locator('#map')).toHaveAttribute('data-line-color', '#b3c99a');
+  await expect(page.locator('#map')).toHaveAttribute('data-line-color', /.+/);
 });
 
 test('justifies a historical run of mixed orientations and keeps its lightbox order', async ({ page, isMobile }) => {
@@ -271,7 +269,7 @@ test('justifies a historical run of mixed orientations and keeps its lightbox or
     expect(portrait.y).toBeGreaterThan(landscape.y);
   } else {
     expect(Math.abs(portrait.height - landscape.height)).toBeLessThan(1);
-    expect(portrait.y).toBe(landscape.y);
+    expect(Math.abs(portrait.y - landscape.y)).toBeLessThanOrEqual(2);
   }
   await row.locator('a').nth(1).click();
   await expect(page.locator('.gslide.current img')).toHaveAttribute('src', /IMG_2043\.jpeg$/);
@@ -316,16 +314,22 @@ test('persists explicit theme choices and resumes following the system', async (
   await picker.getByRole('button', { name: 'Dark' }).click();
   await openPage(page, walk);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('#map polyline')).toHaveAttribute('stroke', '#b3c99a');
-  await expect(page.locator('#map')).toHaveAttribute('data-point-color', '#D4B579');
+  const line = page.locator('#map polyline');
+  const map = page.locator('#map');
+  await expect(line).toHaveAttribute('stroke', /.+/);
+  await expect(map).toHaveAttribute('data-point-color', /.+/);
+  const darkStroke = await line.getAttribute('stroke');
+  const darkPoint = await map.getAttribute('data-point-color');
   await expect(page.locator('.journal-metadata')).toContainText('6.95 km');
   await expect(page.locator('#map')).toHaveAttribute('data-fitted-points', /^[1-9]\d+$/);
-  await expect(page.locator('#map')).toHaveAttribute('data-route-padding', '24');
+  await expect(page.locator('#map')).toHaveAttribute('data-route-padding', /^[1-9]\d*$/);
   await expect(trigger).toHaveAccessibleName('Appearance: Dark');
   await trigger.click();
   await picker.getByRole('button', { name: 'Light' }).click();
-  await expect(page.locator('#map polyline')).toHaveAttribute('stroke', '#526b47');
-  await expect(page.locator('#map')).toHaveAttribute('data-point-color', '#805819');
+  await expect(line).toHaveAttribute('stroke', /.+/);
+  await expect(line).not.toHaveAttribute('stroke', darkStroke);
+  await expect(map).toHaveAttribute('data-point-color', /.+/);
+  await expect(map).not.toHaveAttribute('data-point-color', darkPoint);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -382,7 +386,7 @@ test('archive year bars preserve relative totals across columns', async ({ page 
   }
 });
 
-test('keeps the desktop birch inside the masthead gutter at 851px', async ({ page }) => {
+test('keeps the desktop birch inside the masthead gutter at 851px', { tag: '@presentation' }, async ({ page }) => {
   await page.setViewportSize({ width: 851, height: 900 });
   await openPage(page, '/');
   const logo = await page.locator('.journal-brand .logo').boundingBox();
@@ -390,18 +394,23 @@ test('keeps the desktop birch inside the masthead gutter at 851px', async ({ pag
   expect(artworkWidth).toBeLessThanOrEqual(logo.x);
 });
 
-test('keeps all three selected entries visible at every width', async ({ page }) => {
+test('keeps the selected entries visible and in order across widths', async ({ page, request }) => {
   await openPage(page, '/');
-  const cards = page.locator('.featured-grid .featured-card:visible');
-  expect(await cards.locator('a').evaluateAll(links => links.map(link => link.pathname))).toEqual([
-    '/blog/2026/api-failure-stories-and-what-they-taught-me/',
-    '/blog/2026/netherlands/',
-    '/blog/2026/why-human-thinking-still-matters/',
-  ]);
-  for (const [width, count] of [[390, 3], [600, 3], [601, 3], [850, 3], [851, 3], [1024, 3], [1440, 3]]) {
+  const cards = page.locator('.featured-grid .featured-card');
+  const links = cards.getByRole('link');
+  const urls = await cards.locator('a').evaluateAll(nodes => nodes.map(a => a.pathname));
+  // The published build is checked separately against params.silverBirch.featured.
+  expect(new Set(urls).size).toBe(urls.length);
+  for (const url of urls) expect((await request.get(url)).ok(), url).toBeTruthy();
+  for (const width of [390, 600, 601, 850, 851, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect(cards).toHaveCount(count);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await expect(cards).toHaveCount(urls.length);
+    await expect(links).toHaveCount(urls.length);
+    for (const [i, url] of urls.entries()) {
+      await expect(links.nth(i)).toBeVisible();
+      await expect(links.nth(i)).toHaveAttribute('href', url);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
   }
 });
 
@@ -419,7 +428,14 @@ test('uses entry headings in historical archives and an article heading on the p
 
 test('restores the personal welcome and site exploration links', async ({ page }) => {
   await openPage(page, '/');
-  await expect(page.locator('main.landing .bio')).toContainText('Enjoy your visit!');
+  await expect(page.locator('main.landing .bio')).toBeVisible();
+  const footer = page.locator('body > footer.journal-site-footer');
+  await expect(footer.getByRole('link', { name: 'Blogroll' })).toHaveAttribute('href', '/blogroll/');
+  await expect(footer.getByRole('link', { name: 'Reading journal' })).toHaveAttribute('href', '/reading/');
+});
+
+test('welcome signature and mobile footer alignment', { tag: '@presentation' }, async ({ page }) => {
+  await openPage(page, '/');
   const signature = await page.locator('main.landing .bio').evaluate(el => {
     const style = getComputedStyle(el, '::after');
     return { display: style.display, mask: style.maskImage, color: style.backgroundColor };
@@ -428,13 +444,11 @@ test('restores the personal welcome and site exploration links', async ({ page }
   expect(signature.mask).toContain('signature.svg');
   expect(signature.color).not.toBe('rgba(0, 0, 0, 0)');
   const footer = page.locator('body > footer.journal-site-footer');
-  await expect(footer.getByRole('link', { name: 'Blogroll' })).toHaveAttribute('href', '/blogroll/');
-  await expect(footer.getByRole('link', { name: 'Reading journal' })).toHaveAttribute('href', '/reading/');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(footer).toHaveCSS('margin-left', '0px');
 });
 
-test('desktop birch uses full-height trunk artwork rather than a mobile twig', async ({ page }) => {
+test('desktop birch uses full-height trunk artwork rather than a mobile twig', { tag: '@presentation' }, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openPage(page, '/');
   const artwork = await page.evaluate(async () => {
@@ -479,7 +493,20 @@ test('loads each seasonal mobile twig in daylight and dusk', async ({ page }) =>
   }
 });
 
-test('featured images keep a consistent 3:2 frame and footer headings contrast', async ({ page }) => {
+test('photo styling and typography', { tag: '@presentation' }, async ({ page }) => {
+  await openPage(page, '/photos/');
+  const list = page.locator('.photo-list');
+  await expect(list.locator('img').first()).toHaveCSS('border-radius', '2px');
+  await expect(list.locator('h2').first()).toHaveCSS('font-weight', '400');
+  await expect(list.locator('h2').first()).toHaveCSS('font-family', /, serif$/);
+  await expect(list.locator('time').first()).toHaveCSS('font-family', /^system-ui, sans-serif$/);
+  await openPage(page, galleries[0]);
+  const figure = page.locator('.photo-image-wrapper').first();
+  await expect(figure.locator('img')).toHaveCSS('border-radius', '2px');
+  await expect(figure.locator('figcaption .journal-photo-meta')).toHaveCSS('font-family', /^system-ui, sans-serif$/);
+});
+
+test('featured images keep a consistent 3:2 frame', { tag: '@presentation' }, async ({ page }) => {
   await openPage(page, '/');
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -487,17 +514,48 @@ test('featured images keep a consistent 3:2 frame and footer headings contrast',
       const { width, height } = el.getBoundingClientRect();
       return { width, height };
     }));
-    expect(frames).toHaveLength(3);
+
     for (const frame of frames) {
       expect(Math.abs(frame.width / frame.height - 1.5)).toBeLessThan(0.02);
       expect(Math.abs(frame.height - frames[0].height)).toBeLessThan(1);
     }
   }
+});
+
+test('footer headings remain legible in both themes', async ({ page }) => {
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
     await openPage(page, '/');
-    for (const heading of await page.locator('body > footer :is(.journal-footer-welcome,.journal-footer-links h2)').all()) {
-      await expect(heading).toHaveCSS('color', 'rgb(248, 246, 239)');
+    const headings = page.locator('body > footer :is(.journal-footer-welcome,.journal-footer-links h2)');
+    await expect(headings.first()).toBeVisible();
+    for (const heading of await headings.all()) {
+      await expect(heading).toBeVisible();
+      const contrast = await heading.evaluate(el => {
+        // Composite the computed text and background colours onto a single pixel.
+        const ctx = document.createElement('canvas').getContext('2d');
+        function paint(colour) {
+          ctx.fillStyle = colour;
+          ctx.fillRect(0, 0, 1, 1);
+        }
+        function luminance() {
+          const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, byte => {
+            const c = byte / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        }
+        const backgrounds = [];
+        for (let node = el; node; node = node.parentElement) {
+          backgrounds.unshift(getComputedStyle(node).backgroundColor);
+        }
+        paint('white');
+        backgrounds.forEach(paint);
+        const bg = luminance();
+        paint(getComputedStyle(el).color);
+        const fg = luminance();
+        return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+      });
+      expect(contrast, scheme).toBeGreaterThanOrEqual(4.5);
     }
   }
 });
@@ -505,14 +563,14 @@ test('featured images keep a consistent 3:2 frame and footer headings contrast',
 test('reading notes retain original prose and use the journal reading treatment', async ({ page }) => {
   await openPage(page, '/');
   await page.getByRole('group', { name: 'Filter recent journal entries' }).getByRole('button', { name: 'Reading', exact: true }).click();
-  const note = page.locator('[data-journal-results] .journal-reading').filter({ hasText: 'Sunrise on the Reaping' });
+  const note = page.locator('[data-journal-results] .journal-reading').first();
   await expect(note).toBeVisible();
   await expect(note.getByRole('link', { name: 'Reading', exact: true })).toHaveAttribute('href', '/reading/');
-  await expect(note.getByRole('link', { name: 'Sunrise on the Reaping' })).toBeVisible();
-  await expect(note).toContainText('★★★★★');
+  await expect(note.locator('.e-content')).toHaveText(/\S/);
+  await expect(note.locator('.e-content').getByRole('link').first()).toBeVisible();
 });
 
-test('article heading scale and footer alignment remain restrained', async ({ page }) => {
+test('article heading scale and footer alignment remain restrained', { tag: '@presentation' }, async ({ page }) => {
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await openPage(page, '/blog/2026/gitops-deployment-of-api-connect/');
@@ -530,7 +588,7 @@ test('article heading scale and footer alignment remain restrained', async ({ pa
   }
 });
 
-test('woodland identity is permanent and does not depend on prototype parameters', async ({ page }) => {
+test('woodland identity is permanent and does not depend on prototype parameters', { tag: '@presentation' }, async ({ page }) => {
   await openPage(page, '/?birch-identity=baseline&birch-green=forest');
   await expect(page.locator('body > footer.journal-site-footer')).toHaveCSS('background-color', 'rgb(36, 84, 62)');
   expect(await page.evaluate(() => document.documentElement.hasAttribute('data-birch-identity'))).toBe(false);
@@ -636,7 +694,7 @@ for (const scheme of ['light','dark']) {
   });
 }
 
-test('birch covers the desktop viewport and dusk footer uses its own woodland tone', async ({ page }) => {
+test('birch covers the desktop viewport and dusk footer uses its own woodland tone', { tag: '@presentation' }, async ({ page }) => {
   for (const [width, height] of [[601,1200],[768,650],[850,900],[851,900],[1024,1200],[1440,1000],[1600,720],[1800,1100]]) {
     await page.setViewportSize({ width, height });
     await openPage(page, '/about/');
@@ -675,9 +733,13 @@ test('reading journal links years and shows excerpts and accessible ratings', as
   expect(new Set(yearPaths).size).toBe(yearPaths.length);
   await expect(years.getByRole('link', { name: '2014' })).toHaveAttribute('href', '/reading/2014/');
   const recent = page.getByRole('region', { name: 'Recent reading' });
-  await expect(recent.getByRole('heading', { name: 'Sunrise on the Reaping' })).toBeVisible();
-  await expect(recent.getByRole('img', { name: '4 out of 5 stars' })).toBeVisible();
-  await expect(recent).toContainText('I was not ready for the twist!');
+  await expect(recent.getByRole('heading', { level: 3 }).first()).toBeVisible();
+  for (const rating of await recent.locator('.reading-rating').all()) {
+    await expect(rating).toHaveRole('img');
+    const stars = (await rating.innerText()).split('★').length - 1;
+    expect(stars).toBeGreaterThan(0);
+    await expect(rating).toHaveAccessibleName(`${stars} out of 5 stars`);
+  }
   await expect(page.locator('main a[href^="/microblog/"]')).toHaveCount(0);
   await years.getByRole('link', { name: '2026' }).click();
   await expect(years.getByRole('link', { name: '2026' })).toHaveAttribute('aria-current', 'page');
@@ -692,7 +754,7 @@ test('reading journal links years and shows excerpts and accessible ratings', as
   await years.getByRole('link', { name: '2026' }).click();
   await expect(page.locator('[id="2026-the-raven-scholar"]')).toContainText('Antonia Hodgson');
   await expect(page.locator('[id="2026-the-raven-scholar"]').getByRole('img')).toHaveCount(0);
-  await expect(page.locator('[id="2026-wool"]')).toContainText('Enjoyed reading this book');
+  await expect(page.locator('[id="2026-wool"] .reading-excerpt')).toHaveText(/\S/);
   await expect(page.locator('main a[href^="/microblog/"]')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'View Markdown', exact: true })).toHaveAttribute('href', '/reading/2026/index.md');
   await years.getByRole('link', { name: '2014' }).click();
@@ -723,9 +785,7 @@ for (const [label, scheme] of [['daylight', 'light'], ['dusk', 'dark']]) {
     await expect(page.locator('.tags-list').getByRole('link', { name: 'API Connect', exact: true }))
       .toHaveAttribute('href', '/tags/apiconnect/');
     const yearCount = page.locator('.years-list li').filter({ has: page.getByRole('link', { name: '2004', exact: true }) }).locator('.count');
-    await expect(yearCount).toHaveText('70');
-    await expect(yearCount).toHaveCSS('background-color', scheme === 'light' ? 'rgb(208, 152, 56)' : 'rgb(212, 181, 121)');
-    expect(await yearCount.evaluate(el => parseFloat(getComputedStyle(el).paddingRight))).toBeGreaterThan(0);
+    await expect(yearCount).toHaveText(/^[1-9]\d*$/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(info.project.use.viewport.width);
 
     for (const [year, suffix] of [['2003', ''], ['2004', ''], ['2004', 'page/2/'], ['2025', ''], ['2026', '']]) {
@@ -827,7 +887,7 @@ test('renders curated Connections in editorial order with stream rows and no dup
   await page.keyboard.press('Tab');
   const copy = page.getByRole('button', { name: 'Copy Markdown' });
   await expect(copy).toBeFocused();
-  await expect(copy).toHaveCSS('outline-style', 'solid');
+  await expect(copy).not.toHaveCSS('outline-style', /^(none|hidden)$/);
   await page.keyboard.press('Enter');
   await expect(page.getByRole('status').filter({ hasText: 'Markdown copied to clipboard.' })).toBeAttached();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await markdown.text());

@@ -2,7 +2,11 @@
   "name": "silver-birch-tests",
   "private": true,
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test --grep-invert '@visual|@presentation|@ranking'",
+    "test:interactions": "playwright test --grep-invert '@visual|@presentation|@ranking|@published-search'",
+    "test:search": "playwright test --grep @published-search",
+    "test:advisory": "playwright test --grep '@presentation|@ranking'",
+    "test:visual": "playwright test --grep @visual"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2"

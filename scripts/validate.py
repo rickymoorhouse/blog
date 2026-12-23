@@ -181,31 +181,22 @@ def check_books_reading():
 
 def check_travel_yaml():
     """Check every data/travel/*.yaml carries lat/lng/title."""
-    import glob
-    import yaml
-    
-    travel_dir = blog_dir / 'data' / 'travel'
-    yaml_files = sorted(glob.glob(str(travel_dir / '*.yaml')))
-    
+    files = sorted((blog_dir / 'data' / 'travel').glob('*.yaml'))
     required = {'lat', 'lng', 'title'}
-    incomplete = 0
-    
-    check_files = list(yaml_files[:20]) + list(yaml_files[-5:])
-    check_files = list(set(check_files))
-    
-    for f in check_files:
-        with open(f) as fh:
-            data = yaml.safe_load(fh)
-        if not data or not required.issubset(data.keys()):
-            incomplete += 1
-            track_error(f"{os.path.basename(f)}: missing {required - set(data.keys()) if data else 'empty'}")
-    
-    if incomplete == 0:
-        print(f"  data/travel: all checked files have lat/lng/title")
-    else:
-        track_error(f"{incomplete} travel YAML files missing required fields")
-    
-    return incomplete == 0
+    before = ERRORS
+    for path in files:
+        try:
+            data = yaml.safe_load(path.read_text(encoding='utf-8'))
+        except yaml.YAMLError as error:
+            track_error(f"{path.name}: {error}")
+            continue
+        if not isinstance(data, dict):
+            track_error(f"{path.name}: expected a mapping")
+        elif missing := required - data.keys():
+            track_error(f"{path.name}: missing {sorted(missing)}")
+
+    print(f"  data/travel: checked {len(files)} files")
+    return ERRORS == before
 
 
 def check_suppressions():

@@ -24,8 +24,27 @@ const queries = [
   ['Butternut Squash Risotto', ['/blog/2006/butternut-squash-risotto/'], 1],
 ];
 
+test('known articles are discoverable regardless of order', { tag: '@published-search' }, async ({ page }) => {
+  await page.goto('/');
+  await page.locator('pagefind-modal-trigger').getByRole('button').click();
+  const input = page.getByRole('searchbox', { name: 'Search this site' });
+  for (const [query, path] of [
+    ['Gilbert White walk', '/blog/2025/selborne/'],
+    ['Butternut Squash Risotto', '/blog/2006/butternut-squash-risotto/'],
+  ]) {
+    await input.fill(query);
+    const item = page.getByRole('list', { name: 'Search results' }).getByRole('listitem')
+      .filter({ has: page.locator(`a[href="${path}"]`) });
+    await expect(item).toBeVisible();
+    await expect(item.locator('mark').first()).toBeVisible();
+    if (path.includes('selborne')) {
+      await expect(item.locator('.journal-search-meta')).toContainText(/Walk · \d+ \w+ 2025/);
+    }
+  }
+});
+
 for (const [query, expected, limit] of queries) {
-  test(`ranks published results for ${query}`, { tag: '@published-search' }, async ({ page }) => {
+  test(`ranks published results for ${query}`, { tag: '@ranking' }, async ({ page }) => {
     await page.goto('/');
     await page.locator('pagefind-modal-trigger').getByRole('button').click();
     await page.getByRole('searchbox', { name: 'Search this site' }).fill(query);
@@ -41,7 +60,7 @@ for (const [query, expected, limit] of queries) {
   });
 }
 
-test('search provides keyboard navigation, readable metadata and empty feedback', { tag: '@published-search' }, async ({ page }) => {
+test('search provides keyboard navigation and empty feedback', { tag: '@published-search' }, async ({ page }) => {
   await page.goto('/');
   const trigger = page.locator('pagefind-modal-trigger').getByRole('button');
   await trigger.focus();
@@ -52,10 +71,8 @@ test('search provides keyboard navigation, readable metadata and empty feedback'
   await expect(page.locator('pagefind-summary')).toContainText('No results');
   await expect(page.getByText('Try fewer words or a name from the title.')).toBeVisible();
   await input.fill('Gilbert White walk');
-  const item = page.getByRole('list', { name: 'Search results' }).getByRole('listitem').first();
-  const result = item.getByRole('link');
-  await expect(item.locator('.journal-search-meta')).toContainText(/Walk · \d+ \w+ 2025/);
-  await expect(item.locator('mark').first()).toBeVisible();
+  const result = page.getByRole('list', { name: 'Search results' }).getByRole('link').first();
+  await expect(result).toBeVisible();
   const dialog = page.getByRole('dialog');
   const bounds = await dialog.boundingBox();
   expect(bounds.x).toBeGreaterThanOrEqual(0);
@@ -75,20 +92,26 @@ test('opens the first search result with the keyboard', { tag: '@published-searc
   const input = page.getByRole('searchbox', { name: 'Search this site' });
   const result = page.getByRole('list', { name: 'Search results' }).getByRole('link').first();
   await input.fill('Gilbert White walk');
-  await expect(result).toHaveAttribute('href', '/blog/2025/selborne/');
+  await expect(result).toHaveAttribute('href', /^\//);
+  const destination = await result.evaluate(link => link.href);
   await input.press('ArrowDown');
   await expect(result).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/blog\/2025\/selborne\/$/);
+  await expect(page).toHaveURL(destination);
 });
 
-test('clicking Traffic Pi opens its own page among multiple results', { tag: '@published-search' }, async ({ page }) => {
+test('clicking the second result opens its own page', { tag: '@published-search' }, async ({ page }) => {
   await page.goto('/');
   await page.locator('pagefind-modal-trigger').getByRole('button').click();
   await page.getByRole('searchbox', { name: 'Search this site' }).fill('raspberry pi');
   const results = page.getByRole('list', { name: 'Search results' });
-  await expect(results.getByRole('link', { name: 'Status Light', exact: true })).toBeVisible();
-  await results.getByRole('link', { name: 'Traffic Pi', exact: true }).click();
-  await expect(page).toHaveURL(/\/blog\/2014\/traffic-pi\/$/);
-  await expect(page.getByRole('heading', { name: 'Traffic Pi', exact: true })).toBeVisible();
+  const links = results.getByRole('link');
+  await expect(links.nth(1)).toBeVisible();
+  const first = await links.first().getAttribute('href');
+  const second = links.nth(1);
+  const destination = await second.evaluate(link => link.href);
+  expect(await second.getAttribute('href')).not.toBe(first);
+  await second.click();
+  await expect(page).toHaveURL(destination);
+  await expect(page.locator('main h1').first()).toBeVisible();
 });

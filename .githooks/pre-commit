@@ -10,7 +10,8 @@ ROOT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 (cd "$ROOT_DIR" && python3 scripts/check_descriptions.py) || true
 
 # Run the validation script
-if ! cd "$ROOT_DIR" && python3 scripts/validate.py; then
+cd "$ROOT_DIR"
+if ! python3 scripts/validate.py; then
     echo "VALIDATION FAILED - commit blocked"
     echo "Fix the errors above, or add justified suppressions to scripts/suppressions.json"
     exit 1

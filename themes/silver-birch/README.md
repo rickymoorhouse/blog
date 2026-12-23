@@ -18,18 +18,28 @@ The site’s `/style-guide/` page shows the palette, typography, monogram, icons
 
 ```sh
 npm ci --prefix tests/silver-birch
-npm --prefix tests/silver-birch exec playwright -- install chromium
-npm --prefix tests/silver-birch test -- --update-snapshots
+npm --prefix tests/silver-birch exec playwright -- install chromium firefox webkit
 npm --prefix tests/silver-birch test
 ```
 
-Capture references before editing, then run the final command to compare changes. References live in `.preview/birch-snapshots/` and the HTML report is in `tests/silver-birch/playwright-report/`. Close any preview on port 1314, or set `BIRCH_TEST_URL=http://localhost:1314` to use it directly.
+The default command runs blocking functionality and accessibility tests. Close any preview on port 1314 so Playwright can start its own build with test fixtures. Set `BIRCH_TEST_URL` to use an existing server instead. The two Connections tests require the fixture build.
 
-The suite covers the homepage, a metadata-bearing article, the Selborne walk and the style guide on desktop and mobile in daylight and dusk. The walk uses a local route fixture. Review live Mapbox tiles and controls on the Selborne walk and `/map/` in the full preview.
+CI runs `test:search` against published content and `test:interactions` against the fixture build. The latter includes cross-browser photo layout checks. Real galleries must align without overlap or overflow. Twelve equal entries exercise the exact breakpoint counts independently of how browsers balance short galleries.
 
-The **Silver Birch review** workflow runs on pull requests and pushes to `main` or `feature/silver-birch-theme` that change themes, layouts, site code, tests or build configuration. Posts and media under `content/` alone skip this review. Site CI still builds, validates and deploys pushes to `main`. To check a content change manually, run **Silver Birch review** from GitHub Actions.
+Run the advisory checks separately. In CI, failures appear in the summary and review artifact without blocking the build.
 
-The workflow checks canonical URLs and home feeds against 2026. It uploads a `silver-birch-review` artifact with the browser report and screenshots. Visual differences are advisory. The workflow compares with the PR base or the previous commit on pushes and captures current screenshots when a reference is unavailable.
+```sh
+npm --prefix tests/silver-birch run test:advisory
+npm --prefix tests/silver-birch run test:visual -- --update-snapshots
+# After making changes, compare with those references.
+npm --prefix tests/silver-birch run test:visual
+```
+
+`test:advisory` checks presentation and Pagefind ranking. For comparable rankings, point `BIRCH_TEST_URL` at a draft-free build. Screenshot references live in `.preview/birch-snapshots/`. The report is in `tests/silver-birch/playwright-report/`. The style guide has a functional asset check and is excluded from screenshot comparisons. The walk uses a local route fixture. Review live Mapbox tiles and controls on the Selborne walk and `/map/` in the full preview.
+
+The **Silver Birch review** workflow runs on pull requests and pushes to `main` or `feature/silver-birch-theme` that change themes, layouts, site code, tests or build configuration. For content-only changes, run it manually in GitHub Actions.
+
+The workflow compares canonical URLs and home feeds against the 2026 theme. It uploads a `silver-birch-review` artifact with the browser report and screenshots. Screenshot comparisons use the PR base or the previous commit on pushes. If no reference is available, the workflow captures current screenshots.
 
 ## Theme resources
 
@@ -88,8 +98,8 @@ as words. The dialog uses Pagefind's keyboard navigation and highlights
 matching excerpts. Its title, content type and date follow the journal's
 typography.
 
-The Silver Birch workflow builds publishable HTML and runs the
-`@published-search` Playwright regressions against it on desktop and
-mobile. The queries exercise historic entries, near-exact titles, both
-productions of *As You Like It*, and the December 2026 Sunrise short note
-and reading journal.
+The blocking `@published-search` tests cover discoverability, metadata,
+highlighting, focus, keyboard navigation, empty results and link destinations.
+The advisory `@ranking` benchmarks track result positions for historic entries,
+near-exact titles, both productions of *As You Like It*, and the December 2026
+Sunrise short note and reading journal.

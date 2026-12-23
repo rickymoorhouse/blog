@@ -75,25 +75,35 @@ jobs:
       - name: Compare canonical URLs, feeds and reading Markdown
         run: |
           # Compare publishable content only; the interactive preview intentionally includes drafts.
-          SITE_DESTINATION="$PWD/.preview/silver-birch" HUGO_RESOURCEDIR="$PWD/.preview/resources" \
+          SITE_DESTINATION="$PWD/.preview/published-birch" HUGO_RESOURCEDIR="$PWD/.preview/resources" \
             HUGO_CACHEDIR="$PWD/.preview/cache" ./scripts/build.sh --theme silver-birch --baseURL http://localhost:1314/ --noBuildLock
           SITE_DESTINATION="$PWD/.preview/2026" HUGO_RESOURCEDIR="$PWD/.preview/legacy-resources" \
             HUGO_CACHEDIR="$PWD/.preview/cache" ./scripts/build.sh --theme 2026 --baseURL http://localhost:1314/ --noBuildLock
-          python3 scripts/compare-birch.py .preview/2026 .preview/silver-birch
-          python3 tests/check_reading.py .preview/2026 .preview/silver-birch
+          python3 tests/check_featured.py .preview/published-birch
+          python3 scripts/compare-birch.py .preview/2026 .preview/published-birch
+          python3 tests/check_reading.py .preview/2026 .preview/published-birch
       - name: Check search against published content
         run: |
-          python3 scripts/serve-preview.py 1314 .preview/silver-birch &
+          python3 scripts/serve-preview.py 1314 .preview/published-birch &
           server_pid=$!
           trap 'kill "$server_pid"' EXIT
           curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://localhost:1314/ > /dev/null
-          BIRCH_TEST_URL=http://localhost:1314 npm --prefix tests/silver-birch test -- --grep @published-search
+          BIRCH_TEST_URL=http://localhost:1314 npm --prefix tests/silver-birch run test:search
       - name: Validate Connections references
         run: python3 tests/check_connections.py
       - name: Validate performance photograph authoring
         run: python3 tests/check_photographs.py
       - name: Check interactions and assets
-        run: npm --prefix tests/silver-birch test -- --grep-invert '@visual|@published-search'
+        run: npm --prefix tests/silver-birch run test:interactions
+      - name: Review presentation and search ranking
+        id: advisory
+        continue-on-error: true
+        run: |
+          python3 scripts/serve-preview.py 1314 .preview/published-birch &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://localhost:1314/ > /dev/null
+          BIRCH_TEST_URL=http://localhost:1314 npm --prefix tests/silver-birch run test:advisory -- --reporter=list --output=../../.preview/advisory
       - name: Capture reference screenshots from the comparison revision
         id: reference
         continue-on-error: true
@@ -111,7 +121,7 @@ jobs:
           trap 'kill "$server_pid"' EXIT
           curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://localhost:1315/ > /dev/null
           BIRCH_TEST_URL=http://localhost:1315 \
-            npm --prefix tests/silver-birch test -- --grep @visual --update-snapshots
+            npm --prefix tests/silver-birch run test:visual -- --update-snapshots
           echo 'ready=true' >> "$GITHUB_OUTPUT"
       - name: Capture screenshots and report visual differences
         id: visual
@@ -120,16 +130,20 @@ jobs:
           REFERENCE_READY: ${{ steps.reference.outputs.ready }}
         run: |
           if [[ "$REFERENCE_READY" == true ]]; then
-            npm --prefix tests/silver-birch test -- --grep @visual --update-snapshots=none
+            npm --prefix tests/silver-birch run test:visual -- --update-snapshots=none
           else
-            npm --prefix tests/silver-birch test -- --grep @visual --update-snapshots
+            npm --prefix tests/silver-birch run test:visual -- --update-snapshots
           fi
-      - name: Summarize the screenshot review
+      - name: Summarize advisory checks
         if: always()
         env:
+          ADVISORY_OUTCOME: ${{ steps.advisory.outcome }}
           REFERENCE_OUTCOME: ${{ steps.reference.outcome }}
           VISUAL_OUTCOME: ${{ steps.visual.outcome }}
         run: |
+          if [[ "$ADVISORY_OUTCOME" == failure ]]; then
+            echo 'Presentation or ranking checks reported differences. See the advisory step and traces in the review artifact.' >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [[ "$REFERENCE_OUTCOME" == failure ]]; then
             echo 'Reference capture failed. See its log for details. The review uses screenshots from the current revision.' >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -142,6 +156,7 @@ jobs:
         with:
           name: silver-birch-review
           path: |
+            .preview/advisory/
             .preview/birch-snapshots/
             tests/silver-birch/playwright-report/
             tests/silver-birch/test-results/

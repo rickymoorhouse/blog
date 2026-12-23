@@ -36,20 +36,17 @@ jobs:
           echo "$HOME" >> "$GITHUB_PATH"
 
       - name: Install Python dependencies
-        run: python3 -m pip install -r scripts/requirements.txt
+        run: python3 -m pip install -r scripts/requirements.txt atproto==0.0.72
 
       - name: Build site
         run: ./scripts/build.sh
-
-      - name: Run validation suite
-        run: python3 scripts/validate.py
 
       - name: Install pre-commit hook (local replica)
         run: |
           git config core.hooksPath .githooks
           chmod +x .githooks/pre-commit
 
-      - name: Run pre-commit hook check
+      - name: Run site validation through the pre-commit hook
         run: .githooks/pre-commit
 
       - name: Test publisher
@@ -57,3 +54,25 @@ jobs:
           python3 tests/check_scheduled_publish.py
           python3 tests/check_bunny_mirror.py
           python3 tests/check_deploy.py
+
+      - name: Check authoring, publication and syndication
+        run: |
+          python3 tests/check_guided_reading.py
+          python3 tests/check_talks.py
+          python3 tests/check_publication.py
+          python3 tests/check_syndication.py
+          python3 tests/check_post_publish.py
+          python3 tests/check_restore.py
+          python3 tests/check_photos.py
+          python3 tests/check_bluesky_inventory.py
+          python3 tests/check_bluesky_photo.py
+          python3 tests/check_grain_publish.py
+
+      - uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: v2.x
+      - name: Cache the pinned MCP imports
+        working-directory: mcp
+        run: deno cache --frozen main.ts
+      - name: Check external articles and the local MCP server
+        run: python3 tests/check_external_content.py
