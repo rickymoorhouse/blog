@@ -1,0 +1,8 @@
+{{- /* Only author-supplied summaries. Page.Summary can generate an excerpt. */ -}}
+{{- $summary := "" -}}
+{{- if ge hugo.Version "0.169.0" -}}
+  {{- $summary = .RawSummary -}}
+{{- else -}}
+  {{- $summary = .Params.summary | default "" -}}
+{{- end -}}
+{{- return $summary -}}

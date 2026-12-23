@@ -15,3 +15,6 @@ package-lock.json
 .opencode/
 # Audio versions of posts (scripts/audio)
 audio/
+
+/.env.preview
+/.env.production

@@ -5,10 +5,10 @@
     <!-- Flight Date -->
     <h5>
         <time
-            datetime="{{ if .Params.date }}{{ .Params.date | dateFormat "2006-01-02" }}{{ end }}"
+            datetime="{{ if not .Date.IsZero }}{{ .Date | dateFormat "2006-01-02" }}{{ end }}"
             itemprop="departureTime"
         >
-            {{ if .Params.date }}{{ .Params.date | dateFormat $dateFormat }}{{ end }}
+            {{ if not .Date.IsZero }}{{ .Date | dateFormat $dateFormat }}{{ end }}
         </time>
     </h5>
     <div class="flight-summary">

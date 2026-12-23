@@ -1,5 +1,11 @@
+{{- /* Hugo can stop at the first errorf, so report all invalid references together. */ -}}
+{{- $errors := slice -}}
 {{- range site.RegularPages -}}
   {{- if or .Params.connections .Params.onward -}}
     {{- $model := partialCached "connections/model.html" . .Path -}}
+    {{- $errors = $errors | append $model.errors -}}
   {{- end -}}
+{{- end -}}
+{{- with $errors -}}
+  {{- errorf "%s" (delimit . "\n") -}}
 {{- end -}}

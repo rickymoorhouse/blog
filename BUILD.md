@@ -11,7 +11,19 @@ mise install
 python3 -m pip install -r scripts/requirements.txt
 ```
 
-The repository manages Hugo Extended, Python, and `jq`. Pagefind is currently kept as an explicit binary dependency because its release artifacts need platform-specific selection. Set `PAGEFIND_BIN` when it is not available on `PATH`.
+The repository pins Hugo 0.173.0 with deploy, Python and `jq` in `mise.toml`.
+Both site workflows use these pins. Check the installed edition with
+`mise exec -- hugo version` and look for `+withdeploy`.
+Pagefind remains a separate dependency (1.5.2 in CI). Set `PAGEFIND_BIN`
+if the binary is unavailable on `PATH`.
+
+## Local preview
+
+Run `mise -E preview run preview-birch -- --build-only` to build with drafts
+under `.preview/local-preview/site`. Omit `-- --build-only` to serve it.
+Preview shares the production toolchain and uses separate output and caches.
+The deployment target is selected by the deployment task, independently of
+the mise environment.
 
 ## Build
 

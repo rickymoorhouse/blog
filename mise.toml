@@ -1,7 +1,26 @@
 [tools]
-hugo-extended-withdeploy = "0.163.3"
 python = "3.13"
 jq = "1.8.1"
+
+[tools."github:gohugoio/hugo"]
+version = "0.173.0"
+# The GitHub backend downloads macOS packages without extracting them.
+postinstall = '''
+if [ "$(uname -s)" = Darwin ]; then
+  set -e
+  cd "$MISE_TOOL_INSTALL_PATH"
+  if [ ! -x bin/hugo ]; then
+    pkgutil --expand-full bin/hugo_withdeploy_*_darwin-universal.pkg expanded
+    mv expanded/Payload/hugo bin/hugo
+  fi
+fi
+'''
+
+[tools."github:gohugoio/hugo".platforms]
+macos-arm64 = { asset_pattern = "hugo_withdeploy_*_darwin-universal.pkg", bin_path = "bin", checksum = "sha256:9de092e40f49babf09e91d72cf964dfb4bd397e955d094861105a72d1a46dc27" }
+macos-x64 = { asset_pattern = "hugo_withdeploy_*_darwin-universal.pkg", bin_path = "bin", checksum = "sha256:9de092e40f49babf09e91d72cf964dfb4bd397e955d094861105a72d1a46dc27" }
+linux-x64 = { asset_pattern = "hugo_withdeploy_*_linux-amd64.tar.gz", checksum = "sha256:99f2d14d64f05dcb5880e1df5f7c0ab2ab27be03a82a0a58af16e5ab269d41d5" }
+linux-arm64 = { asset_pattern = "hugo_withdeploy_*_linux-arm64.tar.gz", checksum = "sha256:004d54c0c91fd6fe15ff4694cc6ed97f92a7474b7d09d0b0a701224c3295f17e" }
 
 [tasks.build]
 description = "Build and validate the Hugo site"

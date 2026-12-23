@@ -9,7 +9,7 @@
   {{- if or (not $source) (not (in (slice "link" "summary" "full") $mode)) -}}
     {{- errorf "%s: external articles need a link and archive mode link, summary or full" .File.Path -}}
   {{- end -}}
-  {{- if and (not $local) (or (ne $mode "link") (strings.TrimSpace .RawContent)) (not (strings.TrimSpace (.Params.summary | default ""))) -}}
+  {{- if and (not $local) (or (ne $mode "link") (strings.TrimSpace .RawContent)) (not (strings.TrimSpace (partial "explicit-summary.html" .))) -}}
     {{- errorf "%s: archive %s needs an explicit summary" .File.Path $mode -}}
   {{- end -}}
   {{- if and (eq $mode "full") (or (ne $url.Scheme "https") (not $url.Hostname) (not (strings.TrimSpace .RawContent))) -}}

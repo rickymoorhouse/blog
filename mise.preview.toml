@@ -1,0 +1,5 @@
+# Share the production toolchain, isolating local preview output and caches.
+[env]
+SITE_DESTINATION = "{{config_root}}/.preview/local-preview/site"
+HUGO_RESOURCEDIR = "{{config_root}}/.preview/local-preview/resources"
+HUGO_CACHEDIR = "{{config_root}}/.preview/local-preview/cache"

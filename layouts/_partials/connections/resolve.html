@@ -6,16 +6,17 @@
   {{- if eq (len $matches) 1 -}}
     {{- $target = index $matches 0 -}}
     {{- if or (eq $target .source) (not ($target.OutputFormats.Get "html")) -}}
-      {{- errorf "%s: %s reference %q must point to another entry with an HTML output" .source.Path .field .ref -}}
+      {{- $target = false -}}
+      {{- .errors.Add "messages" (slice (printf "%s: %s reference %q must point to another entry with an HTML output" .source.Path .field .ref)) -}}
     {{- end -}}
   {{- else if $matches -}}
     {{- $paths := slice -}}
     {{- range $matches -}}{{- $paths = $paths | append .Path -}}{{- end -}}
-    {{- errorf "%s: ambiguous %s reference %q matches %s" .source.Path .field .ref (delimit (sort $paths) ", ") -}}
+    {{- .errors.Add "messages" (slice (printf "%s: ambiguous %s reference %q matches %s" .source.Path .field .ref (delimit (sort $paths) ", "))) -}}
   {{- else -}}
-    {{- errorf "%s: unresolved %s reference %q" .source.Path .field .ref -}}
+    {{- .errors.Add "messages" (slice (printf "%s: unresolved %s reference %q" .source.Path .field .ref)) -}}
   {{- end -}}
 {{- else -}}
-  {{- errorf "%s: %s requires a root-relative content path or canonical URL path, got %v" .source.Path .field .ref -}}
+  {{- .errors.Add "messages" (slice (printf "%s: %s requires a root-relative content path or canonical URL path, got %v" .source.Path .field .ref)) -}}
 {{- end -}}
 {{- return $target -}}

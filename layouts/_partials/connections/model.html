@@ -1,3 +1,4 @@
+{{- $errors := newScratch -}}
 {{- $entries := slice -}}
 {{- $onward := false -}}
 {{- $seen := slice -}}
@@ -6,23 +7,23 @@
     {{- range $index, $entry := . -}}
       {{- $field := printf "connections[%d]" $index -}}
       {{- if reflect.IsMap $entry -}}
-        {{- with partial "connections/resolve.html" (dict "source" $ "field" $field "ref" $entry.ref) -}}
+        {{- with partial "connections/resolve.html" (dict "errors" $errors "source" $ "field" $field "ref" $entry.ref) -}}
           {{- if in $seen .Path -}}
-            {{- errorf "%s: duplicate %s reference %q" $.Path $field $entry.ref -}}
+            {{- $errors.Add "messages" (slice (printf "%s: duplicate %s reference %q" $.Path $field $entry.ref)) -}}
           {{- end -}}
           {{- $seen = $seen | append .Path -}}
           {{- $entries = $entries | append (dict "page" . "note" $entry.note) -}}
         {{- end -}}
       {{- else -}}
-        {{- errorf "%s: %s must be a mapping with a ref and optional note" $.Path $field -}}
+        {{- $errors.Add "messages" (slice (printf "%s: %s must be a mapping with a ref and optional note" $.Path $field)) -}}
       {{- end -}}
     {{- end -}}
   {{- else -}}
-    {{- errorf "%s: connections must be a list of references" $.Path -}}
+    {{- $errors.Add "messages" (slice (printf "%s: connections must be a list of references" $.Path)) -}}
   {{- end -}}
 {{- end -}}
 {{- with .Params.onward -}}
-  {{- $onward = partial "connections/resolve.html" (dict "source" $ "field" "onward" "ref" .) -}}
+  {{- $onward = partial "connections/resolve.html" (dict "errors" $errors "source" $ "field" "onward" "ref" .) -}}
   {{- if and $onward (in $seen $onward.Path) -}}{{- $onward = false -}}{{- end -}}
 {{- end -}}
-{{- return (dict "entries" $entries "onward" $onward) -}}
+{{- return (dict "errors" ($errors.Get "messages" | default slice) "entries" $entries "onward" $onward) -}}

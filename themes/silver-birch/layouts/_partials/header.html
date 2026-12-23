@@ -80,14 +80,14 @@
     <meta property="og:url" content="{{ .Permalink }}" />
     <meta property="og:site_name" content="{{ .Site.Title }}" />
     <meta name="twitter:site" content="@rickymoorhouse" />
-    {{ if .Params.keywords }}
-    <meta name="keywords" content="{{ delimit .Params.keywords ", " }}" />
+    {{ if .Keywords }}
+    <meta name="keywords" content="{{ delimit .Keywords ", " }}" />
     {{ end }}
     <link rel="canonical" href="{{ if partial "is-external-article.html" . }}{{ .Params.link }}{{ else }}{{ .Permalink }}{{ end }}" />
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
     <script defer src="https://cloud.umami.is/script.js" data-website-id="82e79ef7-d0f5-4488-83a8-c357ace64f06"></script>
   </head>
-  <body id="top" class="{{ .Site.Params.build }} y{{ .Params.Date.Year }}">
+  <body id="top" class="{{ .Site.Params.build }} y{{ if and .IsPage (not .Date.IsZero) }}{{ .Date.Year }}{{ end }}">
       <a class="journal-skip-link" href="#main-content">Skip to content</a>
       <header class="side journal-masthead">
         <div class="journal-brand"><a href="{{ site.Home.RelPermalink }}" class="logo u-logo" aria-label="Home">{{ partial "journal-logo.html" . }}</a><div id="sitetitle"><a href="{{ site.Home.RelPermalink }}" class="h-card p-name">{{ .Site.Title }}</a><span class="journal-tagline">{{ .Site.Params.description }}</span></div></div>

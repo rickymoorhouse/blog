@@ -2,10 +2,10 @@
 <aside class="flight" itemscope itemtype="https://schema.org/Flight">
 <h5>
     <time
-        datetime="{{ if .Params.date }}{{ .Params.date | dateFormat "2006-01-02" }}{{ end }}"
+        datetime="{{ if not .Date.IsZero }}{{ .Date | dateFormat "2006-01-02" }}{{ end }}"
         itemprop="departureTime"
     >
-        {{ if .Params.date }}{{ .Params.date | dateFormat .Site.Params.dateFormat }}{{ end }}
+        {{ if not .Date.IsZero }}{{ .Date | dateFormat .Site.Params.dateFormat }}{{ end }}
     </time>
 </h5>
 

@@ -13,7 +13,7 @@
   const bounds = route.geometry.coordinates.reduce((extent, [lng, lat]) => extent.extend([lng, lat]), new mapboxgl.LngLatBounds());
   const map = new mapboxgl.Map({container:'map',bounds,fitBoundsOptions:{padding:24,maxZoom:17},style:activeStyle});
   const endpoints = [];
-  {{ if eq .Params.layout "walk" }}
+  {{ if eq .Layout "walk" }}
   if (route.geometry.coordinates.length > 1) {
     const start = route.geometry.coordinates[0].slice(0, 2);
     const finish = route.geometry.coordinates.at(-1).slice(0, 2);

@@ -4,7 +4,7 @@
   {{- $type = "Walk" -}}
 {{- end -}}
 {{- $title := .Title -}}
-{{- if and (eq .Section "microblog") (not .Params.title) -}}
+{{- if and (eq .Section "microblog") (not .Title) -}}
   {{- $title = .Plain | htmlUnescape | strings.TrimSpace | truncate 85 | default $title -}}
 {{- end }}
 <meta data-pagefind-meta="title[content]" content="{{ $title }}">

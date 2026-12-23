@@ -6,7 +6,7 @@
   {{- $external := partial "external-article.html" . -}}
   {{- $content := "" -}}
   {{- if and $external (not .Params.keeplocal) -}}
-    {{- $description = .Params.summary | default "" | plainify | htmlUnescape -}}
+    {{- $description = partial "explicit-summary.html" . | plainify | htmlUnescape -}}
   {{- end -}}
   {{- if or (not $external) (eq $external.archive "full") -}}
     {{- $content = .Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}

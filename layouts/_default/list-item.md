@@ -11,6 +11,6 @@
   {{- end -}}
 {{- end -}}
 - {{- .Date.Format "2 Jan 2006" -}}: [{{- $category | lower -}}] [{{- .Title -}}]({{- .Permalink -}})
-{{- if .Params.summary -}}
+{{- if partial "explicit-summary.html" . -}}
   {{- .Summary -}}
 {{- end -}}

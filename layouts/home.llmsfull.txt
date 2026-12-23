@@ -12,5 +12,5 @@ Date: {{ .Date.Format "2006-01-02" }}
 Tags: {{ delimit . ", " }}
 {{- end }}
 
-{{ if partial "is-external-article.html" . }}{{ .Params.summary | default "" }}{{ else }}{{ .RawContent | replaceRE `\{\{[<%][\s\S]*?[>%]\}\}` "" | strings.TrimSpace }}{{ end }}
+{{ if partial "is-external-article.html" . }}{{ partial "explicit-summary.html" . }}{{ else }}{{ .RawContent | replaceRE `\{\{[<%][\s\S]*?[>%]\}\}` "" | strings.TrimSpace }}{{ end }}
 {{ end -}}

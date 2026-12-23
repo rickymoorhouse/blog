@@ -20,6 +20,10 @@ jobs:
 
       - name: Install tools via mise
         uses: jdx/mise-action@v5.6.0
+      - name: Verify Hugo deploy edition
+        run: |
+          hugo version
+          hugo deploy --help > /dev/null
 
       - name: Install Pagefind
         env:
@@ -48,36 +52,8 @@ jobs:
       - name: Run pre-commit hook check
         run: .githooks/pre-commit
 
-      - name: Archive production artifacts
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: blog-content
-          path: public
-          # Keep .well-known/ (skipped by default since upload-artifact v4.4).
-          include-hidden-files: true
-
-  deploy:
-    needs: validate
-    name: Deploy to Bunny
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    steps:
-      - name: Download validated site
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: blog-content
-          path: public
-
-      - name: Deploy to Bunny
-        uses: R-J-dev/bunny-deploy@v3.0.0
-        with:
-          access-key: ${{ secrets.STORAGE_KEY }}
-          directory-to-upload: "./public"
-          storage-endpoint: "https://uk.storage.bunnycdn.com"
-          storage-zone-name: "rm-uk-standard"
-          storage-zone-password: ${{ secrets.STORAGE_PASSWORD }}
-          concurrency: "50"
-          enable-delete-action: true
-          enable-purge-pull-zone: true
-          pull-zone-id: "3422848"
-          replication-timeout: "15000"
+      - name: Test publisher
+        run: |
+          python3 tests/check_scheduled_publish.py
+          python3 tests/check_bunny_mirror.py
+          python3 tests/check_deploy.py

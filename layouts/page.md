@@ -19,7 +19,7 @@ By Ricky Moorhouse · [Original article on {{ $external.publication }}]({{ $exte
 {{ else if eq $external.archive "summary" }}
 Summary only
 
-{{ .Params.summary }}
+{{ partial "explicit-summary.html" . }}
 {{ else }}
 Link only. Read the article at the original source.
 {{ end }}

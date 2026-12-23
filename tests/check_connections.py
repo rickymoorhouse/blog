@@ -29,6 +29,9 @@ def main():
             "---\ntitle: Invalid references\nconnections:\n"
             "  - ref: /test-missing\n  - ref: /test-collision\n---\n"
         )
+        (content / "test-other.md").write_text(
+            "---\ntitle: Invalid onward link\nonward: /test-other\n---\n"
+        )
         result = subprocess.run(
             [
                 os.getenv("HUGO_BIN", "hugo"), "--theme", "silver-birch",
@@ -43,6 +46,7 @@ def main():
         expected = (
             '/test-invalid: unresolved connections[0] reference "/test-missing"',
             '/test-invalid: ambiguous connections[1] reference "/test-collision" matches /collision, /test-collision',
+            '/test-other: onward reference "/test-other" must point to another entry with an HTML output',
         )
         if result.returncode == 0 or any(message not in output for message in expected):
             raise SystemExit(output)
