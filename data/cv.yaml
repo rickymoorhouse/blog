@@ -1,0 +1,72 @@
+employer: IBM United Kingdom Limited
+tenure: Sep 1999 – Present
+roles:
+  - title: Product Manager & STSM
+    team: IBM API Connect
+    dates: Oct 2026 – Present
+    summary: My focus is on understanding how developers design and build APIs, where they encounter friction and how API Studio can make that experience better.
+    highlights:
+      - Interview customers and use what I learn to shape the roadmap.
+      - Define product requirements and agree with design and engineering on how we’ll measure success.
+      - Work with Product Management, Sales and Customer Success to prioritise improvements across API Connect.
+
+  - title: Cloud Architect & STSM
+    team: IBM API Connect
+    dates: Aug 2024 – Oct 2026
+    summary: I owned the technical strategy for IBM's hosted API management offerings, working across product, engineering and site reliability teams to balance customer needs, platform reliability and security.
+    highlights:
+      - Led the integration of API Connect into IBM Integrations SaaS and the convergence in the SaaS space with the webMethods API Management products.
+      - Worked with engineering teams to improve platform reliability and security.
+      - Advised customers on how to design and operate their APIs in a secure and reliable way.
+
+  - title: Cloud Architect
+    team: IBM API Connect
+    dates: Feb 2021 – Aug 2024
+    summary: I led the technical vision for launching API Connect as a managed service on AWS. I worked with customers and internal teams to design a service that let customers focus on their APIs while IBM ran the platform.
+
+  - title: Operations Lead
+    team: API Connect on IBM Cloud
+    dates: Jan 2016 – Feb 2021
+    summary: I led the team providing round-the-clock operations and support for API Connect across all IBM Cloud regions. I also built monitoring and infrastructure tooling to help us identify problems earlier, and worked with engineering teams to improve service reliability.
+
+earlier:
+  - title: UK Cloud Operations Lead
+    team: IBM API Management & Cast Iron Live
+    dates: Jan 2013 – Jan 2016
+    summary: I led the UK team responsible for service availability, customer support and platform improvements. I also advised teams moving their products to the cloud, helping them take services from development through to production.
+  - title: Application Developer & Security Tooling Lead
+    team: Software Group UK IT
+    dates: Jul 2006 – Sep 2012
+    summary: I led the development and support of internal web applications for system inventory and security management across IBM Software Group in the UK. I also managed the underlying Linux, Apache and MySQL infrastructure.
+  - title: DB2 Support
+    team: IBM Hursley
+    dates: Aug 2004 – Jul 2006
+    summary: I managed DB2 and IMS database servers on z/OS as part of a small team supporting development and test teams.
+  - title: Voluntary work during leave of absence
+    team: Anglican Church of Uruguay, Salto
+    dates: Aug 2003 – Aug 2004
+    summary: During a leave of absence from IBM, my wife and I went to Salto with the South American Mission Society. We worked with young people in a disadvantaged neighbourhood and I built a website for the diocese.
+  - title: Tivoli Storage Manager Support
+    team: IBM Hursley
+    dates: May 2000 – Aug 2003
+    summary: I built a self-service portal that allowed users to check their backups, receive alerts when something went wrong and manage their accounts.
+
+selected:
+  - /talks/2026-09-apidays-london
+  - /talks/2026-06-EMEA-summit
+  - /blog/2026/12-17-nano-oauth
+
+skills:
+  - area: Product
+    tools: Customer interviews, product discovery, roadmaps and success measures
+  - area: Architecture
+    tools: API management, highly available SaaS, AWS and IBM Cloud
+  - area: Operations
+    tools: Linux administration, security, troubleshooting, Ansible and automation
+  - area: Development
+    tools: Python, JavaScript, PHP, Perl, Git, MySQL and DB2 on z/OS
+  - area: Team leadership
+    tools: Distributed teams, planning and tracking work with GitHub and ZenHub
+
+education: BSc (Hons) Computer Science
+university: University of Portsmouth · 2002

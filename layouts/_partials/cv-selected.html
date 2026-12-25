@@ -1,0 +1,9 @@
+{{ $pages := slice }}
+{{ range hugo.Data.cv.selected }}
+  {{ with site.GetPage . }}
+    {{ $pages = $pages | append . }}
+  {{ else }}
+    {{ errorf "Missing page referenced in data/cv.yaml: %s" . }}
+  {{ end }}
+{{ end }}
+{{ return $pages }}

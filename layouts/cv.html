@@ -1,0 +1,53 @@
+{{ partial "header" . }}
+{{ $cv := hugo.Data.cv }}
+<link rel="stylesheet" href="{{ (resources.Get "cv.css" | minify | fingerprint).RelPermalink }}">
+<main id="main-content" tabindex="-1" class="page single cv" data-pagefind-body>
+  <article class="h-entry">
+    <h1 class="p-name journal-page-title">{{ site.Params.author }}</h1>
+    <p class="cv-headline">{{ .Params.headline }}</p>
+    <p class="cv-contact cv-meta">
+      Winchester, UK · <a href="https://rickymoorhouse.uk/">rickymoorhouse.uk</a> ·
+      <a href="https://sifa.id/p/rickymoorhouse.uk">Sifa</a> ·
+      <a href="https://github.com/{{ site.Params.githubUsername }}">GitHub</a>
+    </p>
+    {{ .Content }}
+    <h2>Experience</h2>
+    <p><strong>{{ $cv.employer }}</strong> · {{ $cv.tenure }}</p>
+    <div class="cv-timeline">
+      {{ range $cv.roles }}
+      <section>
+        <h3>{{ .title }}</h3>
+        <p class="cv-meta">{{ .team }} · <span>{{ .dates }}</span></p>
+        <p>{{ .summary }}</p>
+        {{ with .highlights }}
+        <ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+        {{ end }}
+      </section>
+      {{ end }}
+    </div>
+    <h2>Earlier experience</h2>
+    {{ range $cv.earlier }}
+    <details>
+      <summary><strong>{{ .title }}</strong> · {{ .dates }}<span class="cv-meta">{{ .team }}</span></summary>
+      <p>{{ .summary }}</p>
+    </details>
+    {{ end }}
+    <h2>Selected talks &amp; writing</h2>
+    <ul class="cv-selected">
+      {{ range partial "cv-selected.html" . }}
+      <li><a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        <span class="cv-meta">{{ .Params.location | default "Article" }} · {{ .Date.Format "Jan 2006" }}</span>
+      </li>
+      {{ end }}
+    </ul>
+    <h2>Skills &amp; expertise</h2>
+    <dl>
+      {{ range $cv.skills }}
+      <div><dt>{{ .area }}</dt><dd>{{ .tools }}</dd></div>
+      {{ end }}
+    </dl>
+    <h2>Education</h2>
+    <p><strong>{{ $cv.education }}</strong><br>{{ $cv.university }}</p>
+  </article>
+</main>
+{{ partial "footer.html" . }}
