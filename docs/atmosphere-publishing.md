@@ -8,7 +8,15 @@ The blog is the source of truth. Preview staged changes offline, deploy the webs
 2. Commit and push through the usual deployment workflow, or build and deploy locally with `./scripts/publish.sh`. Wait for the site to update.
 3. Run `python3 scripts/syndication.py status` and open `.preview/syndication.html`. This refreshes the local dashboard using the public inventory.
 4. Run `python3 scripts/atmosphere.py --use_commit` for the latest commit. For individual posts or reads use `--post PATH` or `--event ID`. With no arguments Atmosphere scans staged changes.
-5. Review and commit successful delivery metadata separately. Those fields do not change the website version.
+5. For CLI runs, review and commit successful delivery metadata separately. Those fields do not change the website version.
+
+The authenticated utils dashboard commits and pushes receipt changes after
+you confirm a delivery, import or reconciliation. It updates only the map or
+the reading journal receipt files for that operation. Previews and inventory
+checks leave Git alone. **Retry Git sync** retries a saved receipt in the
+authoring checkout without calling the external service again. If main has
+diverged or the saved change no longer matches, inspect the checkout before
+continuing. The dashboard never force-pushes.
 
 ### Website status
 

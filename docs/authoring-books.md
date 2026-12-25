@@ -104,3 +104,53 @@ mise run preview-birch
 ```
 
 Open `/reading/` and the relevant annual archive in the preview. Check the title, format, and any note or rating you added. When adding a year page, check that it appears in the year navigation.
+
+## Local utilities Book form
+
+Use the Book tab for a finished book with a public note. Supply the title,
+link and author. The comment can include a rating such as ★★★★☆. The form
+uses the blog checkout's virtual environment and `scripts/book_form.py`.
+It matches the title and author against the catalogue, reuses the work for
+a later year's reread and saves the note, reading event, annual list and
+legacy catalogue together. Use the guided command for editions, corrections,
+an existing linked note or a journal entry without a note.
+
+Dry run saves the files locally and skips Git. Review those edits and commit
+them yourself before using the form again for that book. Normal submission
+requires main and clean journal files. It pulls before saving, then commits
+the reading files and pushes. If Git fails after saving, inspect the working
+tree and latest commit before retrying. Once deployed, use the event ID
+returned by the form with `scripts/atmosphere.py --event EVENT_ID --preview`.
+
+## Books in the syndication dashboard
+
+In Quick Post, open **Syndication → Books**. The reading journal comparison
+runs separately from the cached inventory for other destinations. Search by
+author, title, year or event ID. The same work can have several journal rows.
+A completion from a previous year only covers that year's read.
+
+Open **Manage BookHive** to use the authenticated Books panel at
+`/syndication/#books`. Refresh books to compare the authoring index with the
+public BookHive library. The panel initially shows dated, unshared reads
+when available. Review indicates an uncertain match. Year only and Needs time
+require a reliable finish timestamp. Unknown means the remote scan failed.
+
+Choose **Preview BookHive** for one unshared entry. Select a matching edition
+if prompted. Check the title, author, finish time, rating and any prior read.
+Only the confirmation button changes BookHive. It preserves an existing review,
+adds no new review, and never publishes to Bluesky. If a remote or local record
+changes after preview, start again. A failed read-back calls for a fresh
+inventory check before any retry.
+
+After a confirmed, verified BookHive update, the dashboard commits only the
+changed reading receipt files and pushes to main. The confirmation shows the
+commit ID. If Git fails after delivery, use **Retry Git sync** to finish the
+saved change without calling BookHive again. Existing local edits to either
+receipt file stop publication before any remote write. The manual Atmosphere
+CLI retains its separate staging and review step.
+
+Both services run `scripts/book_dashboard.py` from the shared authoring root.
+Until main includes that script, install it with the matching reading_publish.py
+in `.preview/book-tools/`. The Quick Post route only runs inventory. The utils
+service requires its usual dashboard login and the shared authoring lock for
+preview and confirmation. Test locally with `venv/bin/python tests/check_book_dashboard.py`.

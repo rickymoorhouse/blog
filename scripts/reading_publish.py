@@ -180,7 +180,7 @@ def pending_books(include_undated=False, did=None, details=False):
         click.echo("Checked the Git index only. BookHive may already contain manually added reads.")
 
 
-def book_record(old, work, event, hive_id, review):
+def book_record(old, work, event, hive_id, review, *, preview_history=False):
     stamp = event.get("finishedAt") or event.get("posted")
     if not stamp:
         raise click.ClickException("Add a finish timestamp before sharing a year-only entry.")
@@ -202,7 +202,8 @@ def book_record(old, work, event, hive_id, review):
         if not any(instant(item["finishedAt"]) == instant(previous) for item in prior):
             if len(prior) >= 50:
                 raise click.ClickException("BookHive history is full. No records changed.")
-            click.confirm(f"Move the completion on {previous} to reread history?", abort=True)
+            if not preview_history:
+                click.confirm(f"Move the completion on {previous} to reread history?", abort=True)
             prior.insert(0, {k: record[k] for k in ("startedAt", "finishedAt") if k in record})
         record["previousReads"] = prior
         record.pop("startedAt", None)

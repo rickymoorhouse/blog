@@ -1,0 +1,53 @@
+*{box-sizing:border-box}
+:root{--ink:#193d35;--green:#006654;--muted:#506b64;--rule:#d6e0da;--paper:#fffefa;--tint:#e4f2eb}
+body{margin:0;color:var(--ink);background:#f7f6f0;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header,nav,.shell{width:min(100% - 36px,1030px);margin:auto}
+header,footer,.bar,.row,.actions,nav,.filters{display:flex;align-items:center;gap:10px}
+header,footer,.bar,.row{justify-content:space-between}
+header{padding:24px 0 18px}header img{border-radius:9px;width:36px}
+header strong{letter-spacing:-.025em}header a{font-size:.88rem}
+nav{gap:clamp(12px,4vw,36px);border-bottom:1px solid #bfd0c8}
+nav a{text-decoration:none;color:var(--muted);padding:8px 0 12px;font-size:.96rem;font-weight:550;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--green);color:var(--green)}
+a{color:var(--green);text-underline-offset:3px}
+.shell{padding:28px 0 56px}
+.grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:20px;align-items:start}
+section,form,dialog{background:var(--paper);border:1px solid var(--rule);border-radius:15px;padding:clamp(16px,3vw,26px);margin:0 0 18px;min-width:0}
+h1,h2,h3{font:normal 2.15rem/1.2 Georgia,serif;margin:0 0 18px;letter-spacing:-.025em}
+h2{font-size:1.52rem;margin-bottom:14px}h3{font-size:1.3rem}
+.bar h1,.bar h2,.bar h3{margin:0}.bar{margin-bottom:16px}
+button,select,input,textarea{font:inherit;color:inherit;max-width:100%}
+button,select,input:not([type=checkbox]),textarea{border-radius:8px;border:1px solid #aec5bb;padding:10px 14px;background:white}
+button{cursor:pointer;font-weight:550;font-size:.93rem;line-height:1.35}
+button:hover,button:focus-visible{background:var(--tint)}
+button.primary{background:var(--green);border-color:var(--green);color:white}
+button:disabled{opacity:.5;cursor:wait}
+button.link{background:none;border:none;padding:5px 0;color:var(--green);text-align:left}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--green);margin:0}
+input:not([type=checkbox]),textarea{width:100%}
+textarea{resize:vertical;min-height:130px;font:1.15rem/1.55 Georgia,serif}
+form textarea{min-height:172px}
+label{display:block;margin:12px 0}
+form label{display:flex;align-items:center;gap:10px;font-size:.94rem}
+footer,.actions,.filters{flex-wrap:wrap}
+footer{justify-content:flex-start;margin-top:15px;gap:8px}
+footer .primary{margin-left:auto}
+small,.muted,time{color:var(--muted);font-size:.86rem}
+small{display:block}p{margin:.5rem 0}
+#hint,#status:empty{display:none}#hint:not(:empty){display:block;margin-top:12px}
+.row{border-top:1px solid var(--rule);padding:13px 0;gap:14px}
+.row:last-child{padding-bottom:0}.row>div{min-width:0}
+.row a,.row strong{font-weight:570;text-decoration:none}
+.row a:hover{text-decoration:underline}
+.pill{display:inline-block;border-radius:6px;padding:3px 9px;background:var(--tint);font-size:.79rem;white-space:nowrap;color:var(--green)}
+.warn{background:#faecd6;color:#804a0a}
+.filters{margin:0 0 18px}.filters input{flex:1;min-width:130px}
+.filters button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+dialog{padding:24px;width:min(92vw,710px);max-height:88dvh;margin:auto;color:var(--ink)}
+dialog::backdrop{background:#0a2b2480}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.65 Georgia,serif;padding:14px 0;border-block:1px solid var(--rule)}
+details{margin:14px 0}summary{cursor:pointer;color:var(--green)}
+.title{font-size:.76rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:650;margin-bottom:8px}
+#alerts{color:#884423}.row small{margin-top:3px}
+@media(max-width:740px){.grid{display:block}header{padding:16px 0 10px}.shell{padding-top:18px}nav{justify-content:space-between;gap:4px}nav a{font-size:clamp(.75rem,3.5vw,.94rem)}h1{font-size:1.8rem}form textarea{min-height:136px}footer button{padding:10px 9px;font-size:.84rem}header img{width:30px}form label{font-size:.86rem}.bar{flex-wrap:wrap}.row{gap:9px}}
+@media(max-width:740px){#home.grid{display:flex;flex-direction:column;gap:0;align-items:stretch}#home>div{display:contents}#recent{order:2}#status:empty{display:none}}

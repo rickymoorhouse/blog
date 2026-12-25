@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quick Post</title>
+<meta name="apple-mobile-web-app-title" content="Quick Post">
+<link rel="apple-touch-icon" sizes="180x180" href="/quick/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="/quick/apple-touch-icon.png">
+<link rel="stylesheet" href="/quick/desk.css">
+<header><div class="actions"><img src="/quick/apple-touch-icon.png" alt=""><strong>rickymoorhouse.uk</strong></div>
+<div class="actions"><a href="/">Utils ↗</a></div></header>
+<nav aria-label="Dashboard"><a href="#home">Home</a><a href="#editorial">Editorial</a><a href="#publishing">Publishing</a><a href="#syndication">Syndication</a></nav>
+<main class="shell">
+<div id="alerts" role="alert"></div>
+<div id="home" class="grid"><div>
+<form autocomplete="off">
+<h1>Quick post</h1>
+<textarea aria-label="Microblog post" placeholder="What’s on your mind?" required maxlength="6000"></textarea>
+<label><input type="checkbox" autocomplete="off"> Also share on Bluesky after publication</label>
+<footer><button type="button" id="idea">Save idea</button><button type="button" id="draft">Save draft</button><button class="primary" type="submit">Post to blog</button></footer>
+<small id="hint"></small>
+</form>
+<p role="status" id="status"></p>
+<div id="recent"></div></div>
+<div><div id="attention"></div><div id="next"></div></div></div>
+<div id="view"></div>
+</main>
+<dialog aria-label="Editorial review"></dialog>
+<script>
+const $=s=>document.querySelector(s), note=$('textarea'),sky=$('input'),button=$('button[type=submit]'),statusLine=$('#status');
+let timer, id=localStorage.quickId||crypto.randomUUID().replaceAll('-','');
+note.value=localStorage.quickDraft||'';
+function reset(){sky.checked=false;button.textContent='Post to blog'}
+addEventListener('pageshow',reset);
+sky.onchange=()=>button.textContent=sky.checked?'Post to both':'Post to blog';
+note.oninput=()=>{localStorage.quickDraft=note.value;$('#hint').textContent=note.value?'Draft saved on this device':''};
+note.oninput();
+async function track(key){
+ clearTimeout(timer);
+ try{
+ const r=await fetch('/quick/status/'+key);
+ if(!r.ok)throw Error();
+ const j=await r.json();statusLine.textContent=j.Status;
+ if(j.Done){window.refresh?.();return;}
+ }catch{statusLine.textContent='Waiting to reconnect to Aerie…'}
+ timer=setTimeout(()=>track(key),10000)
+}
+if(localStorage.quickLast)track(localStorage.quickLast);
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(!note.value.trim()||button.disabled)return;
+ clearTimeout(timer);localStorage.quickId=id;
+ $('#idea').disabled=$('#draft').disabled=button.disabled=note.disabled=sky.disabled=true;statusLine.textContent='Sending to Aerie…';
+ try{
+ const r=await fetch('/quick/post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,text:note.value.trim(),bluesky:sky.checked})});
+ if(!r.ok)throw Error();
+ const j=await r.json();
+ if(j.error){
+  if(j.conflict){localStorage.quickLast=id;delete localStorage.quickId;id=crypto.randomUUID().replaceAll('-','')}
+  statusLine.textContent=j.error;return
+ }
+ localStorage.quickLast=id;track(id);refresh();delete localStorage.quickId;id=crypto.randomUUID().replaceAll('-','');
+ note.value='';note.oninput();reset()
+ }catch{statusLine.textContent='Could not confirm. Retry with the same text and options when connected.'}
+ finally{$('#idea').disabled=$('#draft').disabled=button.disabled=note.disabled=sky.disabled=false}
+};
+</script><script src="/quick/desk.js"></script></html>

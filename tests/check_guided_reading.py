@@ -15,6 +15,7 @@ from click.testing import CliRunner
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import add_book
+import book_form
 import atmosphere
 import bookhive_check
 import bluesky_publish as sky
@@ -75,6 +76,20 @@ class GuidedTests(unittest.TestCase):
         publish.git("-c", "core.hooksPath=/dev/null", "-c", "user.name=Test",
                     "-c", "user.email=test@example.invalid", "commit", "-qm", "baseline")
         self.key = f"{datetime.date.today().year}-the-map"
+
+    def test_book_form(self):
+        body = "Finished reading: [The Map](https://example.org) by Author 📚 ★★★★☆"
+        result = book_form.save("The Map", "Author", body)
+        self.assertEqual(result["event"], self.key)
+        event = json.loads(Path(publish.EVENTS).read_text())[self.key]
+        self.assertEqual(event["rating"], 4)
+        self.assertEqual(event["finishedAt"], event["posted"])
+        self.assertIn(result["note"], event["sources"])
+        self.assertIn(body, Path(result["note"]).read_text())
+        self.assertEqual(len(json.loads(Path(publish.CAT).read_text())), 1)
+        with self.assertRaisesRegex(add_book.click.ClickException, "Already finished"):
+            book_form.save("The Map", "Author", body)
+        self.login.assert_not_called()
 
     def run_command(self, command, answers, *args):
         result = self.runner.invoke(command, args, input=answers)

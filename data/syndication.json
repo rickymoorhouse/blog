@@ -3324,6 +3324,14 @@
   },
   "photos/2026-in-photos/index.md": {
     "destinations": {
+      "bluesky": {
+        "alt": "Nova in the bluebells, Birling gap and the eclipse",
+        "blobCid": "bafkreiam7vmty37wm6pz3g5rkb3tvhaf7koxiobtgplqyue64qdanigadu",
+        "source": "/photos/2026-in-photos/02-nova-bluebells_hu_a8521c6d89507128.jpg",
+        "sourceHash": "0cfd593c6ff6679f9d9bb150773a9c05fa9d74383333d70c509ee40606a0c01d",
+        "uri": "at://did:plc:r53zv4vpzeihop3aliwyejlu/app.bsky.feed.post/3n5beu66tp3td",
+        "url": "https://bsky.app/profile/did:plc:r53zv4vpzeihop3aliwyejlu/post/3n5beu66tp3td"
+      },
       "grain": {
         "items": [
           {

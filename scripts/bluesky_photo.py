@@ -17,6 +17,29 @@ import post_publish as post
 import publication_state as pub
 
 
+def same_record(actual, expected):
+    """The SDK may add lexicon types to nested objects during upload."""
+    from copy import deepcopy
+    record = deepcopy(actual)
+    if not isinstance(record, dict):
+        return False
+
+    def optional_type(item, name):
+        if item.get("$type") == name:
+            del item["$type"]
+
+    try:
+        for facet in record.get("facets", []):
+            optional_type(facet, "app.bsky.richtext.facet")
+            optional_type(facet["index"], "app.bsky.richtext.facet#byteSlice")
+        for image in record.get("embed", {}).get("images", []):
+            optional_type(image, "app.bsky.embed.images#image")
+            optional_type(image.get("aspectRatio", {}), "app.bsky.embed.defs#aspectRatio")
+    except (AttributeError, KeyError, TypeError):
+        return False
+    return record == expected
+
+
 def pending_path(key):
     return pub.ROOT / ".preview" / "bluesky" / (pub.digest(key) + ".pending.json")
 
@@ -96,7 +119,7 @@ def run(key, images, alt, dry_run, records, load):
         found = remote.get(receipt["uri"])
         if found:
             saved = records.get(key, {}).get("destinations", {}).get("bluesky")
-            if found["value"] != previous["record"] or (saved and saved != receipt):
+            if not same_record(found["value"], previous["record"]) or (saved and saved != receipt):
                 raise ValueError("Pending Bluesky delivery differs. Review before retrying.")
             print("Recovered verified Bluesky delivery")
             return receipt
@@ -137,7 +160,8 @@ def run(key, images, alt, dry_run, records, load):
             raise ValueError("Unexpected uploaded image")
         result = repo.create_record(dict(repo=post.DID, collection=sky.COLLECTION,
                                          rkey=rkey, record=attempt["record"]))
-        if result.uri != uri or post.public_records(sky.COLLECTION).get(uri, {}).get("value") != attempt["record"]:
+        if result.uri != uri or not same_record(
+                post.public_records(sky.COLLECTION).get(uri, {}).get("value"), attempt["record"]):
             raise ValueError("Bluesky read-back failed")
     except Exception as error:
         raise click.ClickException("Bluesky delivery unconfirmed. Retry the same command to verify.") from error

@@ -65,6 +65,21 @@ class FeaturedTests(unittest.TestCase):
             self.publish()
         self.repo.create_record.assert_called_once()
 
+    def test_recover_typed_record(self):
+        receipt = self.publish()
+        record = self.remote[receipt["uri"]]["value"]
+        facet = record["facets"][0]
+        facet["$type"] = "app.bsky.richtext.facet"
+        facet["index"]["$type"] = "app.bsky.richtext.facet#byteSlice"
+        image = record["embed"]["images"][0]
+        image["$type"] = "app.bsky.embed.images#image"
+        image["aspectRatio"]["$type"] = "app.bsky.embed.defs#aspectRatio"
+        self.assertEqual(self.publish(), receipt)
+        image["alt"] = "Edited"
+        with self.assertRaises(ValueError):
+            self.publish()
+        self.repo.create_record.assert_called_once()
+
     def test_guards(self):
         self.publish(True)
         html = bp.pending_path(self.key).with_name("test.html").read_text()
