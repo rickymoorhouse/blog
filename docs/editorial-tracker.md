@@ -6,13 +6,13 @@ The first three items are a suggested order. No publication dates are set.
 
 ## Up next
 
-- [ ] [Getting Hugo deploy working with Bunny Storage](../content/blog/2026/12-23-hugo-deploy-bunny.md) — decide whether to end on the two changing files or show a repeat build after fixing them.
+- [ ] [Getting Hugo deploy working with Bunny Storage](../content/blog/2026/12-29-hugo-deploy-bunny.md) — decide whether to end on the two changing files or show a repeat build after fixing them.
 - [ ] Publishing from my own website — follow *2026, in photos* from Hugo to Grain and Bluesky. Include the receipt mismatch and how to recover without posting twice.
 - [ ] [DataPower rate limiting](../content/blog/2026/12-07-nanogw-ratelimit/index.md) — check hard and burst limits separately. Capture the headers on each 429 before revising the claim.
 
 ## Drafts to revisit
 
-- [ ] [Cosgrove to Blisworth](../content/blog/2019/grand-union/day5.md) — finish the bridge caption, check the photographs and link from day four.
+- [ ] [Cosgrove to Blisworth](../content/blog/2019/grandunion-day5/index.md) — finish the bridge caption, check the photographs and link from day four.
 - [ ] [Arriving in Monteverde](../content/blog/2022/costa-rica-monteverde/index.md) — check the order against the Costa Rica itinerary and test the link to day two.
 - [ ] [Chennai](../content/blog/2025/chennai/index.md) — choose photographs and decide whether this belongs with Kochi or stands alone.
 

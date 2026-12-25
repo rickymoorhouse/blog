@@ -14,7 +14,15 @@ const option=(s,current,label=s)=>'<option value="'+esc(s)+'" '+(s===current?'se
 const active=()=>location.hash.slice(1)||'home'
 const matching=text=>text.toLocaleLowerCase().includes(query.toLocaleLowerCase())
 const search=()=>'<input type="search" placeholder="Search" aria-label="Search list" value="'+esc(query)+'" oninput="query=this.value;renderList()">'
-const cardRow=c=>row('<button class="link" data-edit="'+esc(c.id)+'">'+esc(c.title)+'</button>',c.note?c.note.slice(0,140)+(c.note.length>140?'…':''):c.category==='Private'||c.category===c.stage?'':c.category,active()==='editorial'?pill(c.stage):'')
+const scheduledCard=c=>c.source&&data?.scheduled.find(r=>r.source===c.source)
+const publishedURL=c=>c.source&&data?.published?.[c.source]
+function editorialStage(c){
+ if(c.stage==='Done')return 'Done'
+ if(scheduledCard(c))return 'Scheduled'
+ if(publishedURL(c))return 'Published'
+ return c.stage
+}
+const cardRow=c=>row('<button class="link" data-edit="'+esc(c.id)+'">'+esc(c.title)+'</button>',c.note?c.note.slice(0,140)+(c.note.length>140?'…':''):c.category==='Private'||c.category===c.stage?'':c.category,active()==='editorial'?pill(editorialStage(c)):'')
 const recent=n=>data.live?data.recent.slice(0,n).map(p=>row('<a target="_blank" rel="noopener" href="'+esc(p.url)+'">'+esc(p.title)+'</a>',p.date.slice(0,10)+' · '+p.source.split('/')[0])).join('')||muted('No recent entries.'):muted('Live inventory unavailable. Try refreshing.')
 function pending(){
  return data.queue.filter(j=>!j.done||j.errors>=5)
@@ -53,7 +61,7 @@ async function request(url,body){
  const res=await fetch('/quick/'+url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
  if(!res.ok)throw Error('Unable to reach Aerie. Try again.')
  const result=await res.json()
- if(result.error)throw Error(result.error)
+ if(result.error)throw Object.assign(Error(result.error),{conflict:result.conflict})
  return result
 }
 async function refresh(){
@@ -74,7 +82,7 @@ function render(){
  const v=$('#view')
  v.innerHTML=''
  if(page==='editorial'){
-  v.innerHTML=heading('Editorial')+'<div class="filters"><button class="primary" id="new">New idea</button><button id="show-drafts">Source drafts'+(data?' · '+data.drafts.length:'')+'</button><select aria-label="Editorial stage" onchange="filter=this.value;renderList()">'+['Active','Source drafts',...stages].map(s=>option(s,filter)).join('')+'</select>'+search()+'</div><div id="list"></div>'
+  v.innerHTML=heading('Editorial')+'<div class="filters"><button class="primary" id="new">New idea</button><button id="show-drafts">Source drafts'+(data?' · '+data.drafts.length:'')+'</button><select aria-label="Editorial stage" onchange="filter=this.value;renderList()">'+['Active','Source drafts',...stages,'Scheduled','Published'].map(s=>option(s,filter)).join('')+'</select>'+search()+'</div><div id="list"></div>'
   $('#new').onclick=()=>review({stage:'Idea'})
   $('#show-drafts').onclick=()=>{filter='Source drafts';query='';render()}
   renderList();return
@@ -85,12 +93,12 @@ function render(){
   let alerts=''
   if(publisher()!=='Checked'||data.retry)alerts+=row(link(publisher(),'publishing'),date(data.checked))
   if(jobs.length)alerts+=row(link('Quick posts','publishing'),jobs[0].status,pill(jobs.length))
-  const reviewCount=cards.filter(c=>c.stage==='Review').length
+  const reviewCount=cards.filter(c=>editorialStage(c)==='Review').length
   if(reviewCount)alerts+=row(link('Editorial review','editorial'),'Waiting for your review',pill(reviewCount))
   if(problems.length)alerts+=row(link('Check delivery matches','syndication'),[...new Set(problems.map(x=>networks[x.key]))].join(' · '),pill(problems.length,true))
   if(!data.report)alerts+=row(link('No syndication report','syndication'),'Refresh the inventory')
   $('#attention').innerHTML=panel('Needs attention',alerts||muted('No outstanding checks.'),'<button class="link" onclick="refresh()">Refresh</button>')
-  $('#next').innerHTML=panel('Up next',cards.filter(c=>c.stage==='Up next').map(cardRow).join('')||muted('Choose an idea in Editorial.'),link('Editorial →','editorial'))
+  $('#next').innerHTML=panel('Up next',cards.filter(c=>editorialStage(c)==='Up next').map(cardRow).join('')||muted('Choose an idea in Editorial.'),link('Editorial →','editorial'))
   $('#recent').innerHTML=panel('Recently published',recent(5),link('More →','publishing'))
  }else if(page==='publishing'){
   const log=data.queue.map(j=>row(esc(j.text.slice(0,100)),date(j.stamp)+' · '+(j.bluesky?'Blog + Bluesky':'Blog only')+' · '+j.status,pill(j.errors>=5?'Review':j.done?'Live':'Queued',j.errors>=5))).join('')
@@ -108,8 +116,8 @@ function render(){
 function renderList(){
  if(active()==='editorial'){
   const drafts=data?.drafts||[]
-  const items=cards.filter(c=>(filter==='Active'?c.stage!=='Done':c.stage===filter)&&matching(c.title+' '+c.note+' '+c.category))
-  $('#list').innerHTML=filter==='Source drafts'?panel('Source drafts',drafts.filter(d=>matching(d.title+d.source)).map(d=>row('<button class="link" data-src="'+esc(d.source)+'">'+esc(d.title)+'</button>',d.date+' · '+d.source,pill(d.snapshot?'Snapshot':'Draft'))).join('')||muted(data?'No matching drafts.':'Loading drafts…')):
+  const items=cards.filter(c=>(filter==='Active'?!['Done','Scheduled','Published'].includes(editorialStage(c)):editorialStage(c)===filter)&&matching(c.title+' '+c.note+' '+c.category))
+  $('#list').innerHTML=filter==='Source drafts'?panel('Source drafts',drafts.filter(d=>matching(d.title+d.source)).map(d=>row('<button class="link" data-src="'+esc(d.source)+'">'+esc(d.title)+'</button>',d.date+' · '+d.source,pill('Draft'))).join('')||muted(data?'No matching drafts.':'Loading drafts…')):
    panel('Editorial list',items.map(cardRow).join('')||muted('No matching items.'),pill(items.length))
  }else{
   if(destination==='bookhive'){$('#list').innerHTML=bookList();return}
@@ -123,14 +131,21 @@ async function save(card){
  catch{ $('#alerts').textContent='Saved. Refresh to see your editorial list.' }
 }
 function review(c){
- const d=data?.drafts.find(r=>r.source===c.source), live=data?.recent.find(r=>r.source===c.source), dialog=$('dialog')
- const source=d?'<details open><summary>Read draft · '+(d.body.trim()?d.body.trim().split(/\s+/).length:0)+' words</summary>'+muted(d.snapshot?'Private snapshot from the author’s Mac':'Publisher checkout')+muted(d.checks.length?'Check '+d.checks.join(', ').toLowerCase():'Summary, image preference and tags present')+'<pre>'+esc(d.body||'No body yet.')+'</pre></details>':live?'<p><a target="_blank" rel="noopener" href="'+esc(live.url)+'">Read published article ↗</a></p>':''
+ const d=data?.drafts.find(r=>r.source===c.source), live=publishedURL(c), scheduled=scheduledCard(c), dialog=$('dialog')
+ const source=d?'<details open><summary>Read draft · '+(d.body.trim()?d.body.trim().split(/\s+/).length:0)+' words</summary>'+muted('Publisher checkout')+muted(d.checks.length?'Check '+d.checks.join(', ').toLowerCase():'Summary, image preference and tags present')+'<pre>'+esc(d.body||'No body yet.')+'</pre></details>':scheduled?'<p>Scheduled for '+date(scheduled.date)+'</p>':live?'<p><a target="_blank" rel="noopener" href="'+esc(live)+'">Read published article ↗</a></p>':''
  dialog.innerHTML='<div class="bar"><h2>Editorial review</h2><button id="close">Close</button></div>'+muted(c.source||'Private on Aerie')+source+
- '<label>Working title or idea<textarea rows="2" maxlength="6000" id="title">'+esc(c.title)+'</textarea></label><label>Stage <select id="stage">'+stages.map(s=>option(s,c.stage)).join('')+'</select></label><label>Notes and next steps<textarea maxlength="10000" id="notes">'+esc(c.note)+'</textarea></label>'+muted('Changes stay private. Marking an item ready does not publish it.')+'<p role="alert" id="error"></p><footer><button id="copy">Copy to Quick Post</button><button class="primary" id="save">Save changes</button></footer>'
+ '<label>Working title or idea<textarea rows="2" maxlength="6000" id="title">'+esc(c.title)+'</textarea></label><label>Private stage <select id="stage">'+stages.map(s=>option(s,c.stage)).join('')+'</select></label><label>Notes and next steps<textarea maxlength="10000" id="notes">'+esc(c.note)+'</textarea></label>'+muted('Done hides this card from Active. Reopen it under Done by changing its private stage. Publishing follows the source file.')+'<p role="alert" id="error"></p><footer>'+(c.id&&c.stage!=='Done'?'<button id="done">Mark done</button>':'')+'<button id="copy">Copy to Quick Post</button><button class="primary" id="save">Save changes</button></footer>'
  $('#close').onclick=()=>dialog.close()
  $('#copy').onclick=()=>{
-  if(note.value.trim()&&!confirm('Replace the draft saved on this device?'))return
-  note.value=$('#title').value;note.oninput();reset();dialog.close();location.hash='home';note.focus()
+  if((note.value.trim()||kind)&&!confirm('Replace the draft saved on this device?'))return
+  const attachment=c.attachment?JSON.parse(c.attachment):null
+  const title=$('#title').value
+  restoreComposer(attachment?.fallback===title?'':title, attachment)
+  dialog.close();location.hash='home';note.focus()
+ }
+ if($('#done'))$('#done').onclick=()=>{
+  $('#stage').value='Done'
+  $('#save').click()
  }
  $('#save').onclick=async e=>{
   e.target.disabled=true
@@ -144,17 +159,5 @@ document.addEventListener('click',e=>{
  if(edit)review(cards.find(c=>c.id===edit))
  if(src)review(cards.find(c=>c.source===src)||{source:src,title:data.drafts.find(d=>d.source===src).title,stage:'Draft'})
 })
-for(const stage of ['Idea','Draft']){
- $('#'+stage.toLowerCase()).onclick=async()=>{
-  if(!note.value.trim()){note.focus();return}
-  $('#idea').disabled=$('#draft').disabled=button.disabled=note.disabled=sky.disabled=true
-  clearTimeout(timer)
-  try{
-   await save({title:note.value.trim(),note:'',stage})
-   note.value='';note.oninput();reset();statusLine.textContent=stage+' saved privately in Editorial.'
-  }catch(err){statusLine.textContent=err.message}
-  finally{$('#idea').disabled=$('#draft').disabled=button.disabled=note.disabled=sky.disabled=false}
- }
-}
 addEventListener('hashchange',()=>{query='';filter='Active';render();scrollTo(0,0)})
 render();refresh()

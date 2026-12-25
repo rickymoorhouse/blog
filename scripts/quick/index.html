@@ -11,54 +11,48 @@
 <main class="shell">
 <div id="alerts" role="alert"></div>
 <div id="home" class="grid"><div>
-<form autocomplete="off">
+<form autocomplete="off"><fieldset id="composer">
 <h1>Quick post</h1>
-<textarea aria-label="Microblog post" placeholder="What’s on your mind?" required maxlength="6000"></textarea>
-<label><input type="checkbox" autocomplete="off"> Also share on Bluesky after publication</label>
+<textarea aria-label="Microblog post" placeholder="What’s on your mind?" maxlength="6000"></textarea>
+<div id="types" role="group" aria-label="Post type">
+<button type="button" data-kind="photo"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg>Photo</button>
+<button type="button" data-kind="link"><svg viewBox="0 0 24 24"><path d="M10 7l3-3a5 5 0 0 1 7 7l-3 3M14 17l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8"/></svg>Link</button>
+<button type="button" data-kind="book"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Book</button>
+<button type="button" data-kind="place"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="2.7"/></svg>Place</button>
+</div>
+<div id="fields">
+<fieldset data-pane="photo" hidden disabled>
+<label>Choose one photo<input type="file" accept="image/*" id="file"></label>
+<img id="preview" alt="Selected photograph" hidden>
+<label>Image description<input id="alt" maxlength="1000" required placeholder="Describe the photo for screen readers"></label>
+<small>Location and camera metadata are removed.</small>
+</fieldset>
+<fieldset data-pane="link" hidden disabled>
+<label>Web address<input type="url" id="url" placeholder="https://" required maxlength="2000"></label>
+<label>Link text (optional)<input id="label" maxlength="250"></label>
+</fieldset>
+<fieldset data-pane="book" hidden disabled>
+<label>Book title<input id="bookTitle" required maxlength="200"></label>
+<label>Author<input id="author" required maxlength="200"></label>
+<label>Book link (optional)<input id="bookURL" type="url" placeholder="https://" maxlength="2000"></label>
+<label>Rating<select id="rating"><option value="">Unrated</option><option value="1">★</option><option value="2">★★</option><option value="3">★★★</option><option value="4">★★★★</option><option value="5">★★★★★</option></select></label>
+<small>Adds a finished read to your journal and a microblog note. Share separately from Syndication.</small>
+</fieldset>
+<fieldset data-pane="place" hidden disabled>
+<label>Place name<input id="place" required maxlength="250" placeholder="Where are you?"></label>
+<label>Map link (optional)<input type="url" id="map" maxlength="2000" placeholder="https://"></label>
+<small>Without a map link, the place name opens a map search. No GPS location is collected.</small>
+</fieldset>
+</div>
+<label id="local-only" hidden><input id="dry" type="checkbox"> Dry run · write book files locally only</label>
+<label id="share"><input id="sky" type="checkbox" autocomplete="off"> Also share on Bluesky after publication</label>
 <footer><button type="button" id="idea">Save idea</button><button type="button" id="draft">Save draft</button><button class="primary" type="submit">Post to blog</button></footer>
 <small id="hint"></small>
-</form>
+</fieldset></form>
 <p role="status" id="status"></p>
 <div id="recent"></div></div>
 <div><div id="attention"></div><div id="next"></div></div></div>
 <div id="view"></div>
 </main>
 <dialog aria-label="Editorial review"></dialog>
-<script>
-const $=s=>document.querySelector(s), note=$('textarea'),sky=$('input'),button=$('button[type=submit]'),statusLine=$('#status');
-let timer, id=localStorage.quickId||crypto.randomUUID().replaceAll('-','');
-note.value=localStorage.quickDraft||'';
-function reset(){sky.checked=false;button.textContent='Post to blog'}
-addEventListener('pageshow',reset);
-sky.onchange=()=>button.textContent=sky.checked?'Post to both':'Post to blog';
-note.oninput=()=>{localStorage.quickDraft=note.value;$('#hint').textContent=note.value?'Draft saved on this device':''};
-note.oninput();
-async function track(key){
- clearTimeout(timer);
- try{
- const r=await fetch('/quick/status/'+key);
- if(!r.ok)throw Error();
- const j=await r.json();statusLine.textContent=j.Status;
- if(j.Done){window.refresh?.();return;}
- }catch{statusLine.textContent='Waiting to reconnect to Aerie…'}
- timer=setTimeout(()=>track(key),10000)
-}
-if(localStorage.quickLast)track(localStorage.quickLast);
-$('form').onsubmit=async e=>{
- e.preventDefault();if(!note.value.trim()||button.disabled)return;
- clearTimeout(timer);localStorage.quickId=id;
- $('#idea').disabled=$('#draft').disabled=button.disabled=note.disabled=sky.disabled=true;statusLine.textContent='Sending to Aerie…';
- try{
- const r=await fetch('/quick/post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,text:note.value.trim(),bluesky:sky.checked})});
- if(!r.ok)throw Error();
- const j=await r.json();
- if(j.error){
-  if(j.conflict){localStorage.quickLast=id;delete localStorage.quickId;id=crypto.randomUUID().replaceAll('-','')}
-  statusLine.textContent=j.error;return
- }
- localStorage.quickLast=id;track(id);refresh();delete localStorage.quickId;id=crypto.randomUUID().replaceAll('-','');
- note.value='';note.oninput();reset()
- }catch{statusLine.textContent='Could not confirm. Retry with the same text and options when connected.'}
- finally{$('#idea').disabled=$('#draft').disabled=button.disabled=note.disabled=sky.disabled=false}
-};
-</script><script src="/quick/desk.js"></script></html>
+<script src="/quick/composer.js"></script><script src="/quick/desk.js"></script></html>

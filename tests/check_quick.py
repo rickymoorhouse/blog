@@ -91,6 +91,23 @@ class Quick(unittest.TestCase):
         self.assertFalse(json.loads(self.path.read_text())["done"])
         self.assertNotIn("unreviewed", w.git("show", "origin/main:data/syndication.json"))
 
+    def test_photo(self):
+        self.enterContext(patch.object(w, "HOME", Path.cwd()))
+        buf = w.BytesIO()
+        w.Image.new("RGB", (2200, 40)).save(buf, format="JPEG", comment=b"private")
+        key = w.upload(buf.getvalue())["media"]
+        self.assertNotIn(b"private", w.photo_bytes(key))
+        self.assertEqual(w.Image.open(w.BytesIO(w.photo_bytes(key))).width, 1920)
+        req = dict(self.req, text="", media=key)
+        self.assertIn("error", w.submit(req))
+        w.submit(dict(req, alt="Sea"))
+        note = Path("content") / self.live_page()
+        image, = Path("static/images/quick").glob("*.jpg")
+        self.assertIn(f"![Sea](/images/quick/{image.name})", note.read_text())
+        w.git("ls-files", "--error-unmatch", str(image))
+        w.drain()
+        self.login.assert_not_called()
+
     def test_invalid(self):
         for extra in ({"bluesky":"true"},{"id":"../test"},{"bluesky":True,"text":"x"*310}):
             self.assertIn("error",w.submit(dict(self.req,**extra)))

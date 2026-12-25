@@ -107,8 +107,8 @@ Open `/reading/` and the relevant annual archive in the preview. Check the title
 
 ## Local utilities Book form
 
-Use the Book tab for a finished book with a public note. Supply the title,
-link and author. The comment can include a rating such as ★★★★☆. The form
+Select Book in Quick Post for a finished book with a public note. Supply the title
+and author. The link is optional. The comment can include a rating such as ★★★★☆. The form
 uses the blog checkout's virtual environment and `scripts/book_form.py`.
 It matches the title and author against the catalogue, reuses the work for
 a later year's reread and saves the note, reading event, annual list and

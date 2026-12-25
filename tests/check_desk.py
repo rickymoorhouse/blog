@@ -33,6 +33,21 @@ class Dashboard(unittest.TestCase):
         self.assertFalse((desk.BASE/"queue").exists())
         self.assertIn("draft: true",(desk.BASE/"content/blog/story.md").read_text())
 
+    def test_moved_cards(self):
+        (desk.BASE/"bunny.md").write_text("---\ndraft: true\n---\nObsolete")
+        old, bunny = desk.MOVED
+        self.db.execute("UPDATE cards SET source=?", (old,))
+        self.db.commit()
+        card, = desk.cards(self.db)
+        self.assertEqual(card["source"], desk.MOVED[old])
+        self.assertEqual(card["note"], "edit")
+        with patch.object(desk.pub, "deployed", return_value={
+                desk.pub.digest(card["source"]): {"url": "/story/"}}):
+            result = desk.snapshot()
+        self.assertEqual(result["published"][card["source"]], desk.pub.SITE + "/story/")
+        self.assertEqual(result["recent"], [])
+        self.assertNotIn(bunny, [r["source"] for r in result["drafts"]])
+
     def test_inventory(self):
         desk.REPORT.write_text('<tr data-state="Live" data-bluesky="Local only"><td>A &amp; B<small>date</small></td></tr>'
                                '<tr data-state="Draft" data-bluesky="Review"><td>Draft</td></tr>')

@@ -2,7 +2,14 @@
 
 Open `/quick/` on the private Aerie Serve address. Add it to the phone’s Home
 Screen for direct access. The root URL forwards to the existing utilities.
-The existing home-network URL and its original forms are unchanged.
+Utils links to the same composer over Tailscale. Flight and Photo Gallery stay in Utils.
+
+Write a plain note or select Photo, Link, Book or Place. Tap the selected type
+again to return to a plain note. Photos require alt text and are resized and
+re-encoded without camera metadata. Places use an optional map URL or an
+OpenStreetMap search. Books use the reading journal and can be shared later
+from Syndication. Save idea and Save draft keep details private in Editorial.
+Saved photos stay in the private media directory on Aerie.
 
 The composer remembers one draft in this browser's local storage. It never
 saves a Bluesky preference. The post button sends the text to Aerie and clears
@@ -94,8 +101,10 @@ desk.js and the touch icon. Rebuild the gateway after changing any of them.
   The copy uses the working title or idea field. Notes stay private.
 - **Editorial** tracks Idea, Up next, Draft, Review, Ready and Done. Source
   drafts show Markdown from the publisher checkout and advisory checks.
-  The Bunny article is a one-time local snapshot until its source appears
-  in that checkout. Editorial status never edits a Hugo file.
+  Scheduled and Published filters show linked cards outside Active using
+  publisher dates and the live manifest. Record renamed paths in MOVED in
+  desk.py. Mark done keeps the notes under Done. Change the private stage
+  there to restore a card. Editorial never edits a Hugo file.
 - **Publishing** reads the publisher checkpoint, failure marker, active
   lock, dates, quick-post queue and the live publication inventory. Change
   publication dates in the source as usual. Refresh to reread those sources.
@@ -105,8 +114,7 @@ desk.js and the touch icon. Rebuild the gateway after changing any of them.
   predate a local reconciliation. Review and Unrecorded are surfaced on Home.
   Missing historical records can be filtered by destination.
 
-Keep desk.py, tracker.md (initially docs/editorial-tracker.md) and the optional
-bunny.md snapshot beside the gateway in the private ~/blog-quick directory.
+Keep desk.py, tracker.md (initially docs/editorial-tracker.md) beside the gateway in the private ~/blog-quick directory.
 Keep tracker.md stable after installation. The SQLite file editorial.sqlite
 is authoritative for subsequent private changes and should be backed up with
 SQLite's backup command. Never add these private files to the published checkout.

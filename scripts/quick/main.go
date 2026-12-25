@@ -24,6 +24,9 @@ var page []byte
 //go:embed apple-touch-icon.png
 var icon []byte
 
+//go:embed composer.js
+var composer []byte
+
 //go:embed desk.js
 var js []byte
 
@@ -87,6 +90,39 @@ func main() {
 		}
 	}()
 	q := http.NewServeMux()
+	q.HandleFunc("GET /quick/composer.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Write(composer)
+	})
+	q.HandleFunc("POST /quick/media", func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Content-Type") != "image/jpeg" {
+			http.Error(w, "Expected JPEG", 415)
+			return
+		}
+		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<20))
+		if err != nil {
+			http.Error(w, "Photo too large", 413)
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 25*time.Second)
+		defer cancel()
+		out, err := run(ctx, "upload", data)
+		if err != nil {
+			http.Error(w, "Could not process this photo", 400)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(out)
+	})
+	q.HandleFunc("GET /quick/media/{id}", func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		if !idPattern.MatchString(id) {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		http.ServeFile(w, r, filepath.Join(dir, "media", id+".jpg"))
+	})
 	q.HandleFunc("GET /quick/desk.js", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		w.Write(js)
@@ -101,7 +137,7 @@ func main() {
 	})
 	q.HandleFunc("GET /quick/{$}", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")
 		w.Write(page)
 	})
 	for route, action := range map[string]string{"GET /quick/books": "inventory", "GET /quick/overview": "overview", "GET /quick/cards": "cards", "POST /quick/cards": "edit"} {

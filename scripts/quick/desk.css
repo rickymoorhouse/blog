@@ -51,3 +51,15 @@ details{margin:14px 0}summary{cursor:pointer;color:var(--green)}
 #alerts{color:#884423}.row small{margin-top:3px}
 @media(max-width:740px){.grid{display:block}header{padding:16px 0 10px}.shell{padding-top:18px}nav{justify-content:space-between;gap:4px}nav a{font-size:clamp(.75rem,3.5vw,.94rem)}h1{font-size:1.8rem}form textarea{min-height:136px}footer button{padding:10px 9px;font-size:.84rem}header img{width:30px}form label{font-size:.86rem}.bar{flex-wrap:wrap}.row{gap:9px}}
 @media(max-width:740px){#home.grid{display:flex;flex-direction:column;gap:0;align-items:stretch}#home>div{display:contents}#recent{order:2}#status:empty{display:none}}
+#composer,#fields fieldset{border:0;margin:0;padding:0;min-width:0}
+#composer [hidden]{display:none}
+#types{display:flex;gap:6px;margin:8px 0 14px}
+#types button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;padding:9px 4px;color:var(--green);background:transparent;border-color:transparent}
+#types svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#types button:hover,#types button[aria-pressed=true]{background:var(--tint);border-color:#98c2b3}
+#fields fieldset{padding:12px 15px;background:#eff4ee;border-radius:10px}
+#fields label{display:block;margin:0 0 10px;font-weight:550}
+#fields input,#fields select{margin-top:4px;display:block;font-weight:400;font-size:16px}
+#fields input[type=file]{padding:8px;font-size:.84rem}
+#preview{display:block;width:100%;max-height:240px;object-fit:contain;border-radius:6px;margin-bottom:10px}
+@media(max-width:500px){#types button{font-size:.8rem;flex-direction:column;padding:7px 0;gap:3px}#types{gap:2px}#composer footer{gap:6px}}

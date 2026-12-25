@@ -20,6 +20,20 @@ sys.path.insert(0, str(Path.cwd() / "scripts"))
 import publication_state as pub
 
 
+# Tracker paths saved before the articles moved. Preserve private edits and IDs.
+MOVED = {
+    "blog/2019/grand-union/day5.md": "blog/2019/grandunion-day5/index.md",
+    "blog/2026/12-23-hugo-deploy-bunny.md": "blog/2026/12-29-hugo-deploy-bunny.md",
+}
+
+
+def cards(db):
+    for row in db.execute("SELECT * FROM cards ORDER BY modified DESC,rowid"):
+        card = dict(row)
+        card["source"] = MOVED.get(card["source"], card["source"])
+        yield card
+
+
 def connect():
     db = sqlite3.connect(BASE / "editorial.sqlite")
     db.row_factory = sqlite3.Row
@@ -27,6 +41,8 @@ def connect():
         db.execute("""CREATE TABLE IF NOT EXISTS cards
             (id TEXT PRIMARY KEY, title TEXT, note TEXT, stage TEXT, category TEXT,
              source TEXT UNIQUE, rev INTEGER DEFAULT 1, modified TEXT DEFAULT CURRENT_TIMESTAMP)""")
+        if "attachment" not in {r[1] for r in db.execute("PRAGMA table_info(cards)")}:
+            db.execute("ALTER TABLE cards ADD COLUMN attachment TEXT")
         group = ""
         for i, line in enumerate((BASE / "tracker.md").read_text().splitlines()):
             if line.startswith("## "):
@@ -57,8 +73,12 @@ def change(db, req):
             src = req.get("source") or None
             if src and src not in {row["source"] for row in articles()[0]}:
                 return {"error":"Draft unavailable."}
-            db.execute("INSERT INTO cards(title,note,stage,id,category,source) VALUES(?,?,?,?,?,?)",
-                       (*args, uuid.uuid4().hex, "Private", src))
+            attachment = req.get("attachment")
+            if attachment and (not isinstance(attachment, dict) or attachment.get("kind") not in
+                               {"photo", "book", "place", "link"} or len(json.dumps(attachment)) > 16000):
+                return {"error":"Invalid attachment."}
+            db.execute("INSERT INTO cards(title,note,stage,id,category,source,attachment) VALUES(?,?,?,?,?,?,?)",
+                       (*args, uuid.uuid4().hex, "Private", src, json.dumps(attachment) if attachment else None))
     return {"ok":True}
 
 
@@ -67,9 +87,6 @@ def articles():
     content = SITE / "content"
     files = {p.relative_to(content).as_posix(): p for section in
              ("blog","microblog","photos","talks","shows","reading") for p in (content/section).rglob("*.md")}
-    snapshot = BASE / "bunny.md"
-    if snapshot.exists():
-        files.setdefault("blog/2026/12-23-hugo-deploy-bunny.md", snapshot)
     for src, path in files.items():
         if path.name == "_index.md" or path.is_symlink():
             continue
@@ -84,7 +101,7 @@ def articles():
             row = dict(title=str(meta.get("title") or body.strip()[:95] or path.stem),
                        date=date[:10], source=src)
             if meta.get("draft"):
-                row.update(body=body.strip(), snapshot=path == snapshot,
+                row.update(body=body.strip(),
                            checks=[name for name, ok in (("Summary",meta.get("summary") or meta.get("description")),
                            ("Featured image",meta.get("featured") or meta.get("hideImages")),
                            ("Tags",meta.get("tags"))) if not ok])
@@ -143,6 +160,18 @@ def snapshot():
         report_date = REPORT.stat().st_mtime * 1000
     pages = pub.deployed()
     recent = []
+    published = {}
+    # Editorial can refer to articles well outside the recent activity window.
+    if pages:
+        db = connect()
+        try:
+            for card in cards(db):
+                src = card["source"]
+                entry = src and pages.get(pub.digest(src))
+                if entry:
+                    published[src] = pub.SITE + entry["url"]
+        finally:
+            db.close()
     if pages:
         for row in posts:
             entry = pages.get(pub.digest(row["source"]))
@@ -150,7 +179,7 @@ def snapshot():
                 recent.append(dict(row, url=pub.SITE+entry["url"]))
             if len(recent) == 30:
                 break
-    return dict(drafts=drafts, scheduled=scheduled, recent=recent, live=bool(pages), skipped=skipped,
+    return dict(drafts=drafts, scheduled=scheduled, recent=recent, published=published, live=bool(pages), skipped=skipped,
                 checked=info.get("checked"), commit=info.get("deployed_commit","")[:8],
                 failed=(scheduler/"failure").exists(), busy=busy, retry=len(info.get("retry",[])),
                 queue=sorted(queue,key=lambda j:j["stamp"],reverse=True),
@@ -164,7 +193,7 @@ def main():
         return snapshot()
     db = connect()
     if action == "cards":
-        return [dict(row) for row in db.execute("SELECT * FROM cards ORDER BY modified DESC,rowid")]
+        return list(cards(db))
     if action == "edit":
         try:
             req = json.load(sys.stdin)
