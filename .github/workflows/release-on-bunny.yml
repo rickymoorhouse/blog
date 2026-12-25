@@ -1,10 +1,13 @@
 
-name: Deploy Bunny Scripting Script
+name: Deploy MCP Server to Bunny Scripting
 
 on:
   push:
     branches:
       - main
+    paths:
+      - 'mcp/**'
+
 
 permissions:
   id-token: write
