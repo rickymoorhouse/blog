@@ -362,5 +362,6 @@
   "2024-the-devil-s-code": {"book": "the-devil-s-code", "year": 2024, "sources": ["books.json#281/yearRead/1"]},
   "2016-the-burning-throne": {"book": "the-burning-throne", "year": 2016, "sources": ["books.json#282/yearRead/1"], "format": "Kindle"},
   "2019-the-immortal-hindus": {"book": "the-immortal-hindus", "year": 2019, "sources": ["books.json#283/yearRead/1"]},
-  "2026-the-hunger-games": {"book": "the-hunger-games", "year": 2026, "post": "/microblog/2026-12-15-hunger-games/", "posted": "2026-12-15T07:14:00+01:00", "rating": 5, "sources": ["2026.md:31", "books.json#341/yearRead/1", "content/microblog/2026-12-15-hunger-games.md"], "bookHiveHash": "5379e410c846b91dc50283e4f86450b2d7f16cab2859e1cf1972883d17f8ab59"}
+  "2026-the-hunger-games": {"book": "the-hunger-games", "year": 2026, "post": "/microblog/2026-12-15-hunger-games/", "posted": "2026-12-15T07:14:00+01:00", "rating": 5, "sources": ["2026.md:31", "books.json#341/yearRead/1", "content/microblog/2026-12-15-hunger-games.md"], "bookHiveHash": "5379e410c846b91dc50283e4f86450b2d7f16cab2859e1cf1972883d17f8ab59"},
+  "2026-mockingjay": {"book": "mockingjay", "year": 2026, "sources": ["2026.md:32", "content/microblog/2026-12-25-finished-reading-mockingjay.md", "books.json#158/yearRead/2"], "post": "/microblog/2026-12-25-finished-reading-mockingjay/", "posted": "2026-12-25T03:42:53Z"}
 }
