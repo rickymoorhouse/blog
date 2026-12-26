@@ -168,6 +168,12 @@ curl -s http://127.0.0.1:8766/mcp -H 'content-type: application/json' -H 'accept
 
 ## Deploying to Bunny Edge Scripting
 
+From the repository root, run `./mcp/deploy.sh --dry-run` to type-check and prepare the upload without credentials. Run `./mcp/deploy.sh` to publish the local copy of `main.ts` to production script `96568`, including any uncommitted edits.
+
+Requires Deno, jq and curl 7.76+. The script reads `BUNNY_API_KEY`, then `BUNNYCDN_APIKEY`, then the macOS Keychain service `bunny-apikey`.
+
+### Initial setup
+
 1. Make sure the site has been deployed with `search.json`. Check that https://rickymoorhouse.uk/search.json loads.
 2. In the Bunny dashboard, go to Edge Platform → Scripts → Add script, and choose a Standalone script. Either paste in `main.ts`, or connect the GitHub repository with `mcp/main.ts` as the entry file.
 3. You only need to set environment variables if you want something other than the defaults.
