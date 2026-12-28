@@ -37,9 +37,12 @@ def clean_main():
 
 def sync():
     clean_main()
-    subprocess.run(["git", "fetch", "--quiet", "origin", "refs/heads/main"], check=True, timeout=90)
+    subprocess.run(
+        ["git", "pull", "--ff-only", "--quiet", "origin", "main"],
+        check=True,
+        timeout=90,
+    )
     target = output("git", "rev-parse", "FETCH_HEAD")
-    subprocess.run(["git", "merge", "--ff-only", "--quiet", target], check=True)
     clean_main()
     if output("git", "rev-parse", "HEAD") != target:
         raise RuntimeError("Publisher is ahead of origin/main")
@@ -59,6 +62,12 @@ def candidates(listing, since, now):
             continue
         if published >= since:
             yield row["path"].removeprefix("content/")
+
+
+def record_status(name, value):
+    temp = STATE / (name + ".tmp")
+    temp.write_text(value)
+    temp.replace(STATE / name)
 
 
 def save(state):
@@ -138,7 +147,12 @@ def check(publish):
 
     if changed or due:
         deploy(commit, due, {**previous, "checked": since.isoformat()})
-    save({"checked": now.isoformat(), "deployed_commit": commit})
+    checkpoint_data = {"checked": now.isoformat(), "deployed_commit": commit}
+    if changed or due:
+        checkpoint_data["deployed_at"] = datetime.now(timezone.utc).isoformat()
+    elif previous.get("deployed_at"):
+        checkpoint_data["deployed_at"] = previous["deployed_at"]
+    save(checkpoint_data)
     if changed or due:
         notify(f"Published and verified main {commit[:10]} ({len(due)} scheduled)" if changed
                else "Published and verified scheduled posts")
@@ -179,13 +193,17 @@ def main():
         failed = STATE / "failure"
         try:
             print(datetime.now(timezone.utc).isoformat(), "publish" if args.publish else "dry run", flush=True)
+            if args.publish:
+                record_status("attempted", datetime.now(timezone.utc).isoformat())
             check(args.publish)
             if args.publish:
                 failed.unlink(missing_ok=True)
-        except Exception:
-            if args.publish and not failed.exists():
-                failed.touch()
-                notify("Blog publication check failed. See the publisher log.")
+        except Exception as error:
+            if args.publish:
+                first_failure = not failed.exists()
+                record_status("failure", str(error)[:1000] or type(error).__name__)
+                if first_failure:
+                    notify("Blog publication check failed. See the publisher log.")
             raise
 
 

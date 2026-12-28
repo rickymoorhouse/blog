@@ -75,7 +75,7 @@ def change(db, req):
                 return {"error":"Draft unavailable."}
             attachment = req.get("attachment")
             if attachment and (not isinstance(attachment, dict) or attachment.get("kind") not in
-                               {"photo", "book", "place", "link"} or len(json.dumps(attachment)) > 16000):
+                               {"photo", "book", "place", "link", "quote"} or len(json.dumps(attachment)) > 16000):
                 return {"error":"Invalid attachment."}
             db.execute("INSERT INTO cards(title,note,stage,id,category,source,attachment) VALUES(?,?,?,?,?,?,?)",
                        (*args, uuid.uuid4().hex, "Private", src, json.dumps(attachment) if attachment else None))
@@ -145,6 +145,16 @@ def snapshot():
     scheduler = SITE / ".preview/scheduler"
     checkpoint = scheduler / "checkpoint.json"
     info = json.loads(checkpoint.read_text()) if checkpoint.exists() else {}
+    def status(name):
+        try:
+            return (scheduler / name).read_text().strip()
+        except FileNotFoundError:
+            return None
+
+    error = status("failure")
+    retry = info.get("retry", [])
+    titles = {pub.digest(r["source"]): r["title"] for group in (posts, scheduled, drafts)
+              for r in group} if retry else {}
     busy = False
     if (scheduler / "lock").exists():
         with (scheduler / "lock").open() as lock:
@@ -181,7 +191,9 @@ def snapshot():
                 break
     return dict(drafts=drafts, scheduled=scheduled, recent=recent, published=published, live=bool(pages), skipped=skipped,
                 checked=info.get("checked"), commit=info.get("deployed_commit","")[:8],
-                failed=(scheduler/"failure").exists(), busy=busy, retry=len(info.get("retry",[])),
+                failed=error is not None, publisher_error=error, busy=busy, retry=len(retry),
+                attempted=status("attempted"), deployed_at=info.get("deployed_at"),
+                retry_titles=[titles.get(key, "Title unavailable") for key in retry],
                 queue=sorted(queue,key=lambda j:j["stamp"],reverse=True),
                 report=report_date, rows=inventory.rows)
 

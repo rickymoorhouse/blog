@@ -100,6 +100,23 @@ class PublisherTests(unittest.TestCase):
         self.deploy.assert_called_once()
         self.assertIn(self.key, self.deploy.call_args.args[1])
 
+    def test_attempt_failure_and_recovery(self):
+        self.output.return_value = HEADER
+        self.sync.side_effect = RuntimeError("Cannot sync")
+        with patch.object(sys, "argv", ["publisher", "--publish"]), patch.object(job.os, "chdir"), patch.dict(job.os.environ):
+            with self.assertRaises(RuntimeError):
+                job.main()
+            self.assertEqual((self.state/"failure").read_text(), "Cannot sync")
+            datetime.fromisoformat((self.state/"attempted").read_text())
+            self.sync.side_effect = None
+            job.main()
+            self.assertFalse((self.state/"failure").exists())
+            checkpoint = self.state/"checkpoint.json"
+            deployed = json.loads(checkpoint.read_text())["deployed_at"]
+            job.main()
+            self.assertEqual(json.loads(checkpoint.read_text())["deployed_at"], deployed)
+            self.deploy.assert_called_once()
+
     def test_retry_partial_upload(self):
         self.live.return_value = {self.key: {"version": "uploaded"}}
         job.save({"checked": (self.now - timedelta(hours=1)).isoformat(), "deployed_commit": "abc", "retry": [self.key]})

@@ -5,11 +5,13 @@ Open [Quick Post on Tailscale](https://aerie.tawny-monitor.ts.net/quick/) or
 URL for a phone shortcut. Browser drafts are per origin. Private Editorial cards
 and jobs are shared. Utils also hosts Flight and Photo Gallery.
 
-Write a plain note or select Photo, Link, Book or Place. Tap the selected type
+Write a plain note or select Photo, Link, Book, Place or Quote. Tap the selected type
 again to return to a plain note. Photos require alt text and are resized and
 re-encoded without camera metadata. Places use an optional map URL or an
 OpenStreetMap search. Books use the reading journal and can be shared later
 from Syndication. Save idea and Save draft keep details private in Editorial.
+For Quote, paste the quotation into the main box. An optional attribution and
+source link appear below the blockquote, followed by your own comment.
 Saved photos stay in the private media directory on Aerie.
 
 The composer remembers one draft in this browser's local storage. It never
