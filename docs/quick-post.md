@@ -1,8 +1,9 @@
 # Quick post
 
-Open `/quick/` on the private Aerie Serve address. Add it to the phone’s Home
-Screen for direct access. The root URL forwards to the existing utilities.
-Utils links to the same composer over Tailscale. Flight and Photo Gallery stay in Utils.
+Open [Quick Post on Tailscale](https://aerie.tawny-monitor.ts.net/quick/) or
+[Quick Post on the LAN](https://utils.aerie.api.me.uk/quick/). Use the Tailscale
+URL for a phone shortcut. Browser drafts are per origin. Private Editorial cards
+and jobs are shared. Utils also hosts Flight and Photo Gallery.
 
 Write a plain note or select Photo, Link, Book or Place. Tap the selected type
 again to return to a plain note. Photos require alt text and are resized and
@@ -19,13 +20,16 @@ drops before acknowledgement, retry with the same text and sharing option.
 
 ## Publication
 
-The user LaunchAgent `uk.rickymoorhouse.blog-quick` runs the Go gateway on
-127.0.0.1:18998. Tailscale Serve terminates HTTPS on 8443. The gateway checks
-the configured host, the login supplied by Serve and the origin for writes.
-Keep the listener on loopback and use Serve directly. Do not expose the
-listener through a general proxy that passes arbitrary identity headers.
+The user LaunchAgent `uk.rickymoorhouse.utils` serves the dashboard and the
+other utilities on 127.0.0.1:18999. Caddy terminates HTTPS for both names.
+Its tailnet site uses `tls { get_certificate tailscale }` and restricts clients
+to Tailscale address ranges. Network access replaces the old individual login
+check. The Quick Post handler checks the host and requires a matching HTTPS
+origin for writes. Syndication management still requires a separate login.
 
-The worker runs every 30 seconds from the shared authoring checkout.
+After the Utils listener binds, a goroutine starts `worker.py drain` from
+the shared authoring checkout. Each drain has a four-minute timeout. Utils
+waits 30 seconds after completion before starting the next one.
 On Aerie, `~/blog-quick/site` is a symlink to `~/blog-syndication`.
 It uses the authoring virtual environment and the
 blog's existing publication inventory and AT Protocol login. Keep the
@@ -57,7 +61,7 @@ installation, build the site before the first commit for the validation hook.
 If main lacks scripts/book_form.py, install that helper as
 scripts/_installed_book_form.py and exclude it locally in .git/info/exclude.
 
-Both services take an exclusive nonblocking flock on the authoring directory
+The Python worker and Utils handlers take an exclusive nonblocking flock on the authoring directory
 itself for writes. Busy requests return 409. Quick Post leaves the job queued
 without counting a retry. The worker waits for manual review of any pending
 syndication map edits before sharing to Bluesky. Keep manual editing in the
@@ -66,35 +70,19 @@ The publisher follows main independently and reads no authoring drafts.
 
 ## Operations
 
-From the blog root, run the offline checks and build for an Apple silicon Mac.
+Run `venv/bin/python tests/check_quick.py` and `venv/bin/python tests/check_desk.py`
+from the blog checkout. Deploy worker.py and desk.py to ~/blog-quick. The
+sibling venv and site links point to the shared authoring environment.
+The Utils repository holds the embedded assets, Go handlers and Caddy site in
+`handlers/quick/`. See its SPEC.md for the quick configuration. Rebuild Utils
+when changing the UI. The old gateway and LaunchAgent are retired.
 
 ```sh
-venv/bin/python tests/check_quick.py
-go test scripts/quick/*.go
-go build -o /tmp/blog-quick scripts/quick/main.go
+launchctl print "gui/$(id -u)/uk.rickymoorhouse.utils"
+curl -fsS https://aerie.tawny-monitor.ts.net/quick/ -o /dev/null
 ```
-
-The gateway embeds index.html. Deploy the executable as ~/blog-quick/gateway
-and worker.py beside it. The sibling venv links to ~/blog-syndication/venv.
-Generate the LaunchAgent once with agent.py, supplying the owner's login and
-the Serve hostname including port. Inspect the agent and stop private routing
-independently of the home service on Aerie with these commands.
-
-```sh
-launchctl print "gui/$(id -u)/uk.rickymoorhouse.blog-quick"
-tail ~/Library/Logs/uk.rickymoorhouse.blog-quick.log
-/Applications/Tailscale.app/Contents/MacOS/Tailscale serve status
-/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --https=8443 off
-```
-
-Disabling Serve leaves accepted jobs running. To stop the worker too, use
-`launchctl bootout "gui/$(id -u)/uk.rickymoorhouse.blog-quick"`.
 
 ## Dashboard
-
-The existing shortcut opens Home. Editorial, Publishing and Syndication use
-the same private gateway. The embedded assets include index.html, desk.css,
-desk.js and the touch icon. Rebuild the gateway after changing any of them.
 
 - **Save idea** and **Save draft** write only to Aerie's private editorial
   database. Sharing is always off when copying an entry back to Quick Post.
@@ -114,7 +102,7 @@ desk.js and the touch icon. Rebuild the gateway after changing any of them.
   predate a local reconciliation. Review and Unrecorded are surfaced on Home.
   Missing historical records can be filtered by destination.
 
-Keep desk.py, tracker.md (initially docs/editorial-tracker.md) beside the gateway in the private ~/blog-quick directory.
+Keep desk.py, tracker.md (initially docs/editorial-tracker.md) beside worker.py in the private ~/blog-quick directory.
 Keep tracker.md stable after installation. The SQLite file editorial.sqlite
 is authoritative for subsequent private changes and should be backed up with
 SQLite's backup command. Never add these private files to the published checkout.

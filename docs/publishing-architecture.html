@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Publishing architecture · rickymoorhouse.uk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#193d35;font:16px/1.44 system-ui}
+main{max-width:1340px;margin:auto;padding:34px 52px}
+header,footer,.key{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{border-bottom:1px solid #bccdc4;padding-bottom:17px}
+.title{display:flex;align-items:center;gap:12px;letter-spacing:-.5px;font-size:18px}
+img{width:36px;border-radius:9px}
+.key,footer{font-size:14px;color:#49665e}
+.key span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
+.private{--c:#007361}.git{--c:#a56315}.public{--c:#415f98}
+h1,h2,h3{font:normal 44px/1.1 Georgia,serif;letter-spacing:-1px;margin:22px 0 7px}
+p{margin:0;color:#49665e}
+section{display:grid;grid-template-columns:165px 1fr 46px 1fr 46px 1fr;align-items:stretch;margin-top:22px}
+aside{align-self:center;padding-right:15px}
+small{font:650 12px system-ui;letter-spacing:1.4px;text-transform:uppercase;color:var(--c,#007361)}
+h2{font-size:27px;margin:7px 0}
+article{padding:16px 20px 18px;background:#fffefa;border:1px solid #d6e0da;border-top:3px solid var(--c);border-radius:13px}
+h3{font-size:24px;letter-spacing:-.6px;margin:7px 0 9px}
+article p{font-size:15px}
+i{align-self:center;text-align:center;font:28px Georgia;color:#628477}
+i:after{content:'→'}
+.note{background:#e3f1e9;border-radius:12px;padding:16px 21px;display:grid;grid-template-columns:1fr 1fr;gap:36px;margin:23px 0 18px;font-size:15px}
+.note b{display:block;margin-bottom:4px;color:#193d35}
+footer{border-top:1px solid #bccdc4;padding-top:15px}
+@media screen and (max-width:960px){main{padding:22px}section,.note{grid-template-columns:1fr}i:after{content:'↓'}h1{font-size:35px}}
+@page{size:1340px 1080px;margin:0}
+</style>
+<main>
+<header><div class="title"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAFpmlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNS41LjAiPgogPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIgogICAgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIgogICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIgogICAgeG1sbnM6ZXhpZj0iaHR0cDovL25zLmFkb2JlLmNvbS9leGlmLzEuMC8iCiAgICB4bWxuczp0aWZmPSJodHRwOi8vbnMuYWRvYmUuY29tL3RpZmYvMS4wLyIKICAgIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIgogICAgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIKICAgeG1wOkNyZWF0ZURhdGU9IjIwMjUtMDItMjJUMTI6MTA6MTNaIgogICB4bXA6TW9kaWZ5RGF0ZT0iMjAyNS0wMi0yMlQxNjozMzoxOFoiCiAgIHhtcDpNZXRhZGF0YURhdGU9IjIwMjUtMDItMjJUMTY6MzM6MThaIgogICBwaG90b3Nob3A6RGF0ZUNyZWF0ZWQ9IjIwMjUtMDItMjJUMTI6MTA6MTNaIgogICBwaG90b3Nob3A6Q29sb3JNb2RlPSIzIgogICBwaG90b3Nob3A6SUNDUHJvZmlsZT0ic1JHQiBJRUM2MTk2Ni0yLjEiCiAgIGV4aWY6UGl4ZWxYRGlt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" alt=""><strong>rickymoorhouse.uk</strong></div>
+<div class="key"><span class="private">Private service or device</span><span class="git">Versioned in Git</span><span class="public">Public service</span></div></header>
+<h1>From Quick Post to the open web</h1>
+<p>Aerie runs the private dashboard, coordinates writes and publishes the site. Each row starts where the previous one leaves off.</p>
+<section>
+<aside><small>01</small><h2>Author</h2>On demand</aside>
+<article class="private"><small>Phone or desktop</small><h3>Quick Post</h3><p>Caddy connects LAN and tailnet browsers to Utils. Write a note, add a photo, link or place, or log a book. Save unfinished work in Editorial.</p></article>
+<i></i>
+<article class="private"><small>Aerie · shared checkout</small><h3>Worker &amp; Utils</h3><p>The worker checks queued posts every 30 seconds. Utils handles books, galleries, flights and Micropub. A shared lock lets one service write at a time.</p></article>
+<i></i>
+<article class="git"><small>Blog repository</small><h3>GitHub · main</h3><p>Services commit and push Markdown, images and journal data. Long-form articles enter here too, once the author pushes them to this branch.</p></article>
+</section>
+<section>
+<aside><small>02</small><h2>Publish</h2>Every 5 minutes</aside>
+<article class="private"><small>Aerie · production checkout</small><h3>Scheduled publisher</h3><p>Checks GitHub main for changes and looks for posts whose publication date has arrived. Builds and validates the whole Hugo site in isolation.</p></article>
+<i></i>
+<article class="public"><small>Hosting</small><h3>Bunny Storage &amp; CDN</h3><p>The publisher uploads the validated build, purges the cache and checks the live deployment ID and scheduled pages.</p></article>
+<i></i>
+<article class="public"><small>Canonical site</small><h3>rickymoorhouse.uk</h3><p>Readers see the public pages. The publication manifest and page markers let the worker verify the exact version and URL before sharing.</p></article>
+</section>
+<section>
+<aside><small>03</small><h2>Share</h2>Optional</aside>
+<article class="private"><small>Aerie · delivery controls</small><h3>Worker or dashboard</h3><p>Quick Post defaults to blog only. Opting in queues Bluesky delivery after live verification. For other deliveries, preview and confirm in Utils.</p></article>
+<i></i>
+<article class="public"><small>External records</small><h3>AT Protocol services</h3><p>Bluesky for social posts, Standard.site for publications, Grain for galleries, Sifa for talks and BookHive for reading activity.</p></article>
+<i></i>
+<article class="git"><small>Back to GitHub · main</small><h3>Delivery receipts</h3><p>Verified results are committed and pushed to the blog repository. BookHive receipts live with reading data. Other destinations use the syndication map.</p></article>
+</section>
+<div class="note">
+<p><b>What stays private?</b>The current draft stays in the browser. Editorial cards, saved media and queued jobs live on Aerie outside the blog checkout.</p>
+<p><b>What counts as success?</b>Queued, pushed, live and shared are separate states. If a dashboard delivery succeeds but its Git push fails, retry Git sync to save the receipt without posting again.</p>
+</div>
+<footer><span>Editorial · private work &nbsp; / &nbsp; Publishing · deployment status &nbsp; / &nbsp; Syndication · delivery review</span><span>Blog architecture &nbsp; · &nbsp; Aerie</span></footer>
+</main></html>
