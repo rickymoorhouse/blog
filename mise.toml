@@ -1,6 +1,7 @@
 [tools]
 python = "3.13"
 jq = "1.8.1"
+"github:Pagefind/pagefind" = "1.5.2"
 
 [tools."github:gohugoio/hugo"]
 version = "0.173.0"
